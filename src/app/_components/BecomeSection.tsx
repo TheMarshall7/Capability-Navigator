@@ -236,7 +236,7 @@ export default function BecomeSection() {
             Find out →
           </button>
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 28 }}>
-            {['No CV judgement', 'Delete your data anytime'].map(t => (
+            {['Delete your data anytime'].map(t => (
               <span key={t} style={{ fontSize: 13, color: '#3F4F6B', background: '#FFFFFF', border: '1px solid #D3E0F5', borderRadius: 999, padding: '6px 14px' }}>{t}</span>
             ))}
           </div>
