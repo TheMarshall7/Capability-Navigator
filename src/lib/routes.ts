@@ -4,7 +4,7 @@ export const PROTECTED_ROUTES = [
   '/generating', '/profile', '/pathways', '/roadmap', '/feedback', '/share', '/settings',
   '/coach', '/outcome',
   '/tools', '/library', '/jobs', '/tracker', '/interview', '/momentum', '/stories', '/portfolio',
-  '/network', '/practice', '/badges', '/sprints', '/journal', '/runway', '/checkin', '/mentors', '/cohort',
+  '/network', '/practice', '/badges', '/sprints', '/journal', '/runway', '/checkin', '/mentors', '/cohort', '/brain', '/discover', '/assessment',
 ]
 
 export const isProtected = (pathname?: string | null) =>

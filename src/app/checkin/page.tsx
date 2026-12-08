@@ -1,4 +1,5 @@
 'use client'
+import { learnFromText } from '@/lib/brain-client'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Bot, CheckCircle2, HeartPulse, Sparkles, Sun, Zap } from 'lucide-react'
@@ -56,6 +57,8 @@ export default function CheckInPage() {
       const history = items.slice(0, 4).map(i => `${i.created_at.slice(0, 10)} conf ${i.data.confidence} energy ${i.data.energy}: ${i.data.wins}`).join('; ')
       const { data } = await callAi<CheckIn['coach']>('checkin', { ...form, history })
       await add({ ...form, coach: data })
+      learnFromText('Weekly check-in', `Win this week: ${form.wins}
+What is getting in the way: ${form.blockers}`)
       celebrate(null, data?.tone === 'celebrate' ? 40 : 16)
       setForm({ confidence: 3, energy: 3, wins: '', blockers: '' })
     } catch (e) {

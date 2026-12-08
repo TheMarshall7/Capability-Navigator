@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase-browser'
 
 export interface Item<T> {
@@ -55,6 +55,8 @@ const uid = () =>
 export function useItems<T extends object>(kind: string) {
   const supabase = useMemo(() => createClient(), [])
   const [items, setItems] = useState<Item<T>[]>([])
+  const itemsRef = useRef(items)
+  itemsRef.current = items
   const [mode, setMode] = useState<Mode>('loading')
   const [userId, setUserId] = useState<string | null>(null)
 
@@ -113,17 +115,17 @@ export function useItems<T extends object>(kind: string) {
   const update = useCallback(
     async (id: string, patch: Partial<T>) => {
       const now = new Date().toISOString()
-      let merged: T | null = null
+      // Compute the merged record from the latest items (not inside the state
+      // updater, which React may run later, after the cloud write is skipped).
+      const current = itemsRef.current.find(it => it.id === id)
+      if (!current) return
+      const merged = { ...current.data, ...patch } as T
       setItems(prev => {
-        const next = prev.map(it => {
-          if (it.id !== id) return it
-          merged = { ...it.data, ...patch }
-          return { ...it, data: merged as T, updated_at: now }
-        })
+        const next = prev.map(it => (it.id === id ? { ...it, data: merged, updated_at: now } : it))
         if (mode !== 'cloud') writeLocal(kind, next)
         return next
       })
-      if (mode === 'cloud' && merged) {
+      if (mode === 'cloud') {
         await supabase.from('user_items').update({ data: merged, updated_at: now }).eq('id', id)
       }
     },

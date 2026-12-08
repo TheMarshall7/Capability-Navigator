@@ -2,7 +2,7 @@ import type { ToolDef } from './types'
 
 const PATHWAY_FIELD = { name: 'target', label: 'Target role', type: 'text' as const, placeholder: 'e.g. Learning Designer', prefill: 'topPathway' as const, required: true }
 
-export const TOOLS: ToolDef[] = [
+const BASE_TOOLS: ToolDef[] = [
   // ── No-paper pathways ──────────────────────────────────────────────────────
   {
     slug: 'credential-bridge',
@@ -146,7 +146,9 @@ Sections: "list" style "number" titled "Questions to sharpen this" (3-5 probing 
     context: ['pathways'],
     cta: 'Write my wording',
     instructions: `Never require the user to disclose health details. Keep it short, positive, forward-looking.
-Sections: "copy" titled "CV line"; "copy" titled "LinkedIn wording"; "copy" titled "Interview answer (30 seconds)"; "list" style "check" titled "Skills you can honestly claim from this time"; "list" style "warn" titled "Avoid saying".`,
+Describe the gap ONLY with what the user selected and wrote. Never call it "planned", "intentional", "resolved" or anything else they did not say. If they gave little detail, keep the wording neutral and add a [what you did during this time] placeholder.
+No value judgements about the gap either ("valuable period", "the right decision", "gave me clarity", "now behind me") unless the user said so. Confident and matter-of-fact beats spin.
+Sections: "copy" titled "CV line"; "copy" titled "LinkedIn wording"; "copy" titled "Interview answer (30 seconds)"; "list" style "check" titled "Skills you can honestly claim from this time" (only from what they wrote they did; if they wrote nothing useful, title it "Questions to jog your memory" and list 4-5 questions that help them find real skills from that time instead); "list" style "warn" titled "Avoid saying".`,
   },
 
   // ── Get seen ───────────────────────────────────────────────────────────────
@@ -255,7 +257,7 @@ Sections: "copy" titled "CV line"; "copy" titled "LinkedIn wording"; "copy" titl
     live: 'salary',
     cta: 'Check pay',
     instructions: `If LIVE SALARY DATA is provided, use it and cite it. Otherwise give ranges clearly labelled as estimates.
-Sections: "compare" titled "Pay by stage" columns ["Range","Notes"] rows Entry, 2-3 years, Senior; "meter" titled "Compared with now" (if current salary given: bars for Entry, Year 2, Year 5 as % of a scale where current = 50); "text" titled "The honest picture" (dip or not, when you'd pass current pay); "list" style "check" titled "Ways to enter at a higher level".`,
+Sections: "compare" titled "Pay by stage" columns ["Range","Notes"] rows Entry, 2-3 years, Senior; "meter" titled "Compared with now" ONLY when the user gave a current salary (bars for Entry, Year 2, Year 5 as % of a scale where current = 50); if no current salary was given, OMIT this section entirely, never guess one; "text" titled "The honest picture" (dip or not, when you'd pass current pay; without a current salary, say what figure to compare against); "list" style "check" titled "Ways to enter at a higher level" (each item says what to do and roughly how long it takes, e.g. "2-3 weeks").`,
   },
 
   // ── Decisions ──────────────────────────────────────────────────────────────
@@ -292,6 +294,54 @@ Sections: "compare" titled "Pay by stage" columns ["Range","Notes"] rows Entry, 
     context: ['profile'],
     cta: 'Coach me',
     instructions: `Sections: "compare" titled "Your numbers" columns ["Amount","Why"] rows Ask, Target, Walk-away (estimates labelled); "copy" titled "Opening script (phone or video)"; "copy" titled "Email version"; "cards" titled "If they say…" (title = push-back, body = your response); "list" style "check" titled "Beyond salary to negotiate".`,
+  },
+  {
+    slug: 'income-keeper',
+    title: 'Income Keeper',
+    tagline: 'Change career without losing the pay you need.',
+    category: 'decisions',
+    icon: 'PiggyBank',
+    howTo: 'Tell us what you earn now and the least you could live on. We’ll compare your pathways and show which routes keep your income safe, and how.',
+    fields: [
+      { name: 'current', label: 'What you earn now (per year)', type: 'text', required: true, placeholder: 'e.g. £32,000' },
+      { name: 'floor', label: 'The least you could live on (per year)', type: 'text', required: true, placeholder: 'e.g. £27,000' },
+      { name: 'location', label: 'Where you’ll work', type: 'text', placeholder: 'e.g. Bristol, UK or remote' },
+      { name: 'target', label: 'Pathway to focus on (optional)', type: 'text', prefill: 'topPathway' },
+    ],
+    context: ['pathways', 'profile', 'role'],
+    live: 'salary',
+    cta: 'Protect my income',
+    instructions: `Help a career changer protect their income. Use the user's real figures; if LIVE SALARY DATA is given, use it and say so, otherwise label figures as estimates.
+Sections in order:
+1. "compare" titled "Your pathways vs your pay floor" with columns ["Entry pay","vs now","Above your floor?","Back to current pay in"] and one row per pathway from context (and the focus pathway if not listed).
+2. "score" titled "Income safety for <focus pathway>" (100 = no pay drop at all; 0 = falls well below their floor), note explains.
+3. "cards" titled "Routes that keep your income" (3-5): e.g. internal move, bridge role, part-time study while employed, contract or freelance work, negotiating a higher starting point. title = route, body = how it works for THIS person and how long it takes (e.g. "3-6 months"), tag = expected pay effect, meta = effort.
+4. "steps" titled "Month-by-month money plan" (4-6 steps, when = month range) covering savings buffer, when to apply, when to switch.
+5. "list" style "warn" titled "Watch out for".
+6. "copy" titled "What to say when asked about salary expectations".`,
+  },
+  {
+    slug: 'career-compare',
+    title: 'Career Compare',
+    tagline: 'Put 2 or 3 careers side by side and see which really suits you.',
+    category: 'decisions',
+    icon: 'GitCompare',
+    howTo: 'Pick two or three careers. We compare pay, time to get there, cost, day-to-day work and fit with you, then simulate a week in each.',
+    fields: [
+      { name: 'careerA', label: 'Career 1', type: 'text', required: true, prefill: 'topPathway' },
+      { name: 'careerB', label: 'Career 2', type: 'text', required: true, prefill: 'pathway2' },
+      { name: 'careerC', label: 'Career 3 (optional)', type: 'text', prefill: 'pathway3' },
+      { name: 'priorities', label: 'What matters most to you', type: 'chips', max: 4, options: ['Pay', 'Speed to switch', 'Low cost', 'Work-life balance', 'Job security', 'Meaningful work', 'Remote work', 'Growth', 'Using my strengths'] },
+    ],
+    context: ['profile', 'pathways', 'role', 'cv'],
+    cta: 'Compare them',
+    instructions: `Compare the careers for THIS person, using their real experience. Label market figures as estimates.
+Sections in order:
+1. "compare" titled "Side by side" with one column per career (column header = career name) and rows: "Your match", "Time to job-ready", "Retraining cost", "Entry pay", "Pay after 3 years", "Day-to-day work", "Job security", "Fit with your priorities".
+2. "meter" titled "Overall fit for you" with one bar per career (0-100), note = the main reason.
+3. "cards" titled "A week in each" (one card per career): body = a realistic Monday-to-Friday sketch in 3-4 sentences, what they'd enjoy and what might frustrate them based on their energy and values; tag = "Best for: …".
+4. "cards" titled "What if it goes wrong?" (one per career): the fallback plan and what transfers.
+5. "text" titled "Our honest recommendation": which to try first and why, and a cheap way to test it in 2 weeks.`,
   },
   {
     slug: 'side-step-finder',
@@ -392,5 +442,29 @@ Sections: "cards" titled "Recommended" (title = course/provider, body = why, tag
     instructions: `Sections: "score" titled "Promotion readiness"; "meter" titled "By competency" (5-7 competencies for the next level); "list" style "check" titled "Already showing"; "list" style "warn" titled "Gaps"; "steps" titled "90-day plan"; "copy" titled "How to ask for the promotion".`,
   },
 ]
+
+/** High-stakes tools run on the stronger "pro" model and get a self-review pass. */
+const PRO_TOOLS = new Set([
+  'income-keeper', 'career-compare',
+  'credential-bridge', 'capability-heatmap', 'achievement-miner', 'star-story', 'gap-explainer',
+  'linkedin-makeover', 'pitch-builder', 'job-tailor', 'salary-reality', 'offer-compare',
+  'negotiation-coach', 'promotion-readiness', 'internal-move',
+])
+
+/** Tools grounded in the official ESCO skills taxonomy for the target role. */
+const SKILL_GROUNDED = new Set([
+  'credential-bridge', 'capability-heatmap', 'what-if', 'linkedin-makeover', 'jd-decoder',
+  'side-step-finder', 'course-finder', 'promotion-readiness', 'internal-move', 'job-tailor',
+])
+
+/** Extra live market data beyond what each tool declares. */
+const EXTRA_LIVE: Record<string, ToolDef['live']> = { 'negotiation-coach': 'salary' }
+
+export const TOOLS: ToolDef[] = BASE_TOOLS.map(t => ({
+  ...t,
+  tier: t.tier ?? (PRO_TOOLS.has(t.slug) ? 'pro' : 'fast'),
+  skills: t.skills ?? SKILL_GROUNDED.has(t.slug),
+  live: t.live ?? EXTRA_LIVE[t.slug],
+}))
 
 export const TOOL_MAP: Record<string, ToolDef> = Object.fromEntries(TOOLS.map(t => [t.slug, t]))

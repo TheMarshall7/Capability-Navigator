@@ -1,6 +1,7 @@
 import 'server-only'
 import type { CapabilityReport, GenerateReportInput } from '@/types'
 import { getGeminiClient, getGeminiModel } from '@/lib/gemini-client'
+import { callGeminiJson } from '@/lib/gemini-json'
 import { CAPABILITY_SYSTEM_PROMPT } from '@/lib/prompts/capability-system'
 import { buildCapabilityUserPrompt } from '@/lib/prompts/capability-user'
 import { getMockCapabilityReport } from '@/lib/mock-capability-report'
@@ -17,35 +18,31 @@ export async function generateCapabilityReport(
 
   const userPrompt = buildCapabilityUserPrompt(input)
 
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 55_000)
-
-  try {
-    const response = await client.models.generateContent({
-      model: getGeminiModel(),
-      contents: userPrompt,
-      config: {
-        systemInstruction: CAPABILITY_SYSTEM_PROMPT,
-        temperature: 0.7,
-        maxOutputTokens: 4000,
-        responseMimeType: 'application/json',
-        abortSignal: controller.signal,
-      },
-    })
-    clearTimeout(timeout)
-
-    const content = response.text
-    if (!content) throw new Error('Empty response from Gemini')
-
-    return JSON.parse(content) as CapabilityReport
-  } catch (err: unknown) {
-    clearTimeout(timeout)
-    const error = err as { name?: string; message?: string }
-    if (error.name === 'AbortError' || error.message?.includes('abort')) {
-      console.error('[AI Service] Gemini request timed out after 55s — falling back to mock')
-    } else {
-      console.error('[AI Service] Generation failed:', err)
-    }
-    return getMockCapabilityReport()
-  }
+  // The capability analysis is the foundation of everything else, so it runs on
+  // the stronger model first and falls back to the fast chain (then demo data).
+  const result = await callGeminiJson<CapabilityReport>(
+    client,
+    getGeminiModel(),
+    {
+      systemInstruction: CAPABILITY_SYSTEM_PROMPT,
+      userPrompt,
+      temperature: 0.6,
+      maxOutputTokens: 8000,
+      timeoutMs: 24_000,
+      totalTimeoutMs: 57_000,
+      maxAttempts: 3,
+      tier: 'pro',
+      firstModelTimeoutMs: 32_000,
+      thinkingBudget: 1536,
+    },
+    raw => {
+      const r = raw as Partial<CapabilityReport> | null
+      return r && typeof r.capabilitySummary === 'string' && Array.isArray(r.coreCapabilities) && Array.isArray(r.careerPathways) && r.careerPathways.length
+        ? (r as CapabilityReport)
+        : null
+    },
+  )
+  if (result.ok) return result.data
+  console.error('[AI Service] Generation failed, falling back to demo data:', result.failure, result.detail)
+  return getMockCapabilityReport()
 }

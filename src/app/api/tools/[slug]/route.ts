@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
 import { rateLimit } from '@/lib/rate-limit'
 import { TOOL_MAP } from '@/lib/tools/registry'
-import { aiJson, buildToolPrompts, demoResult, getUserContext, sanitizeResult } from '@/lib/tools/server'
+import { buildToolPrompts, demoResult, getUserContext, runTool } from '@/lib/tools/server'
 import { countryCode, postingsForPrompt, salaryForPrompt, searchPostings } from '@/lib/live-jobs'
+import { adzunaCountry, escoForPrompt, escoSkillsForRole, salaryHistogram } from '@/lib/grounding'
 
 export const maxDuration = 60
 
@@ -38,22 +39,35 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
 
   const ctx = await getUserContext(supabase, user.id)
 
-  // Optional live market data
-  let live: string | undefined
+  // Grounding: live market data + official skills taxonomy, fetched in parallel
   const sources: string[] = []
-  const what = String(inputs.target || inputs.role || '').trim()
-  if (tool.live && what) {
-    const country = countryCode(String(inputs.country || inputs.location || ''))
-    const where = tool.live === 'salary' ? String(inputs.location || '').split(',')[0] : undefined
-    const search = await searchPostings({ what, where, country, perPage: 50 })
-    if (search && search.postings.length) {
-      live = tool.live === 'postings' ? postingsForPrompt(search) : salaryForPrompt(search)
-      sources.push(`${search.count.toLocaleString()} live job postings (Adzuna, ${search.country.toUpperCase()})`)
-    }
-  }
+  const what = String(inputs.target || inputs.next || inputs.role || '').trim()
+  const placeHint = String(inputs.country || inputs.location || '')
+  const country = placeHint ? countryCode(placeHint) : adzunaCountry(ctx.country)
 
-  const { system, user: userPrompt } = buildToolPrompts(tool, inputs, ctx, live)
-  const res = await aiJson(system, userPrompt, sanitizeResult)
+  const [market, histogram, esco] = await Promise.all([
+    tool.live && what
+      ? searchPostings({ what, where: tool.live === 'salary' ? String(inputs.location || '').split(',')[0] || undefined : undefined, country, perPage: 50 })
+      : Promise.resolve(null),
+    tool.live === 'salary' && what ? salaryHistogram(what, country) : Promise.resolve(null),
+    tool.skills && what ? escoSkillsForRole(what) : Promise.resolve(null),
+  ])
+
+  const liveParts: string[] = []
+  if (market && market.postings.length) {
+    liveParts.push(tool.live === 'postings' ? postingsForPrompt(market) : salaryForPrompt(market))
+    sources.push(`${market.count.toLocaleString()} live job postings (Adzuna, ${market.country.toUpperCase()})`)
+  }
+  if (histogram) liveParts.push(histogram)
+  if (esco && esco.essential.length) {
+    liveParts.push(escoForPrompt(esco, what))
+    sources.push(`Official skills for “${esco.occupation}” (ESCO)`)
+  }
+  if (ctx.brain) sources.push('Your Youbility memory')
+
+  const { system, user: userPrompt } = buildToolPrompts(tool, inputs, ctx, liveParts.join('\n\n') || undefined)
+  // The prompt holds everything the user (or their record) told us: used to catch invented figures
+  const res = await runTool(tool, system, userPrompt, userPrompt)
   if (!res.ok) {
     if (res.noKey) return NextResponse.json({ result: demoResult(tool) })
     return NextResponse.json({ error: res.error }, { status: 502 })

@@ -17,6 +17,10 @@ import { useUserBasics } from '@/lib/use-user-basics'
 import { printDocument, safeFilename } from '@/lib/export/print'
 import { resultToHtml } from '@/lib/export/result-html'
 import type { SavedResult, Story } from '@/lib/records'
+import type { BrainFact } from '@/lib/brain-types'
+import { inputsToText, learnFromText } from '@/lib/brain-client'
+import { FeedbackBar } from '@/components/ai/FeedbackBar'
+import { BrainLearned } from '@/components/brain/BrainLearned'
 
 
 
@@ -32,6 +36,8 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
   const [result, setResult] = useState<ToolResult | null>(null)
   const [saved, setSaved] = useState(false)
   const [storySaved, setStorySaved] = useState(false)
+  const [learned, setLearned] = useState<BrainFact[]>([])
+  const [runId, setRunId] = useState(0)
   const library = useItems<SavedResult>('tool_result')
   const stories = useItems<Story>('story')
   const resultRef = useRef<HTMLDivElement>(null)
@@ -45,10 +51,12 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
         if (next[f.name] != null) continue
         if (f.prefill === 'topPathway' && basics.topPathway) next[f.name] = basics.topPathway
         if (f.prefill === 'role' && basics.role) next[f.name] = basics.role
+        if (f.prefill === 'pathway2' && basics.pathways[1]) next[f.name] = basics.pathways[1].title
+        if (f.prefill === 'pathway3' && basics.pathways[2]) next[f.name] = basics.pathways[2].title
       }
       return next
     })
-  }, [basics.ready, basics.topPathway, basics.role, tool.fields])
+  }, [basics.ready, basics.topPathway, basics.role, basics.pathways, tool.fields])
 
   const run = async () => {
     setError('')
@@ -63,6 +71,7 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
     setResult(null)
     setSaved(false)
     setStorySaved(false)
+    setLearned([])
     try {
       const res = await fetch(`/api/tools/${tool.slug}`, {
         method: 'POST',
@@ -72,6 +81,9 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
       const json = await res.json()
       if (!res.ok) throw new Error(json.error || 'Something went wrong. Please try again.')
       setResult(json.result)
+      setRunId(n => n + 1)
+      // Let the Brain learn from what the user typed (in the background)
+      if (!json.result?.demo) learnFromText(tool.title, inputsToText(tool.fields, inputs)).then(setLearned)
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.')
@@ -171,6 +183,8 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
               )}
             </div>
             <ToolOutput result={result} />
+            <BrainLearned facts={learned} />
+            {!result.demo && <FeedbackBar key={runId} tool={tool.slug} resultTitle={result.title} promptVersion={result.promptVersion} />}
           </>
         )}
       </div>

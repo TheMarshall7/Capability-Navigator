@@ -36,8 +36,14 @@ export default function JobsPage() {
   const [open, setOpen] = useState<string | null>(null)
   const [savedIds, setSavedIds] = useState<string[]>([])
 
+  // ?what= from Discovery or a pathway wins over the default top pathway
+  const [fromLink, setFromLink] = useState('')
   useEffect(() => {
-    if (basics.topPathway && !what) setWhat(basics.topPathway)
+    const q = new URLSearchParams(window.location.search).get('what')
+    if (q) { setFromLink(q); setWhat(q) }
+  }, [])
+  useEffect(() => {
+    if (basics.topPathway && !what && !fromLink) setWhat(basics.topPathway)
   }, [basics.topPathway]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const search = async (w = what) => {

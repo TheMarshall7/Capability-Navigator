@@ -167,15 +167,45 @@ If `GEMINI_API_KEY` is not set in `.env.local`, the app automatically returns th
 
 ---
 
-## Gemini Configuration
+## Career Discovery Assessment (YCDA)
 
-- Model: `gemini-2.0-flash` (default; override with `GEMINI_MODEL` in `.env.local`)
-- API key: [Google AI Studio](https://aistudio.google.com/apikey)
-- Profile generation uses JSON mode (`responseMimeType: application/json`)
-- Coach chat uses streaming via `generateContentStream`
-- Gemini Flash is typically lower cost than GPT-4o for development and production
+`/assessment` → `/assessment/report`. A 20-30 minute, 50-question guided assessment (background, working style, strengths, interests, practical needs) that saves after every answer and resumes where the user left off.
 
-The system prompt was originally written for GPT-4o. Minor prompt tuning may help if JSON output is occasionally malformed.
+- **Question bank and scoring metadata:** `src/lib/assessment/questions.ts`. Behaviour and example questions, with “not sure / not experienced” recorded as unknown, never as weakness.
+- **Fixed scoring rules:** `src/lib/assessment/scoring.ts`. Six dimensions (analytical, creative, social, execution, leadership, adaptability). Written examples count 65%, self-report 35%. Match = 35% capabilities + 25% experience + 20% interests + 10% style + 10% constraints, with hard filters for excluded industries.
+- **Career library:** `src/lib/assessment/careers.ts`, about 100 careers with capability needs, interests, style, retraining time and regulation. No salaries: pay only ever comes from live Adzuna data.
+- **AI's role:** `src/lib/assessment/engine.ts`. It rates the evidence in examples and the CV, names capabilities, explains matches and writes 30/60/90-day plans adapted to the user's constraints. It never sets personality scores, salaries or demand.
+- **Storage:** `user_items` (kind `assessment`), private under RLS, with a permanent delete control on the assessment page.
+- **Test harness:** `npx tsx --require ./scripts/ai-eval/preload.cjs scripts/ai-eval/assessment.ts` (needs AI credits) and `npx tsx scripts/ai-eval/scoring-check.ts` (rules only, no AI).
+
+It is a career discovery and capability assessment, not a validated psychometric test. Validate with real career changers and an occupational psychologist before making stronger claims.
+
+## The AI "brain"
+
+Every AI feature goes through the same layers, so improvements apply everywhere.
+
+| Layer | What it does | Where |
+|---|---|---|
+| **Model tiers** | Fast model (`gemini-3.8-flash`) for most features; stronger model (`gemini-3.1-pro-preview`) for the capability analysis, CV, cover letter, CV review and 13 high-stakes tools. Automatic fallback to the fast chain on slowness, quota or retirement. | `src/lib/gemini-client.ts`, `GEMINI_MODEL`, `GEMINI_MODEL_PRO` |
+| **Youbility Brain (memory)** | Facts learned from what each user types (achievements, goals, limits, values) plus a live digest of their STAR stories, applications, practice scores, check-ins and AI feedback. Injected into every prompt. Users see, pin, add, delete or switch it off at `/brain`. | `src/lib/brain.ts`, `/api/brain/learn`, `src/app/brain` |
+| **Strict structured output** | A strict JSON Schema (one variant per section type) keeps answers valid, tight and fast. | `src/lib/ai/quality.ts` |
+| **Quality rubric + examples** | A shared six-point quality bar and a short worked example per key tool. | `quality.ts`, `src/lib/tools/exemplars.ts` |
+| **Automatic review** | Deterministic checks for clichés, figures that do not appear in the user's information (possible invention) and missing sections, then a focused rewrite pass when anything is found. | `lintResult` / `runTool` |
+| **Grounding** | ESCO (official EU skills taxonomy, free, no key) for skill names and gaps; Adzuna live postings and salary distributions; user's country sets spelling, currency and local training routes. | `src/lib/grounding.ts`, `src/lib/live-jobs.ts` |
+| **Feedback loop** | 👍/👎 with reasons on every tool result (stored as `user_items` kind `ai_feedback`). A user's complaints feed into their own future prompts. | `src/components/ai/FeedbackBar.tsx` |
+| **Eval set** | 20 fictional people × any tools, scored by automatic checks and an AI judge using the same rubric. Run before and after every prompt change. | `npm run eval:ai`, `scripts/ai-eval/` |
+
+Review feedback across all users in the Supabase SQL editor:
+
+```sql
+select data->>'tool' as tool, data->>'promptVersion' as version,
+       count(*) filter (where (data->>'rating')::int > 0) as up,
+       count(*) filter (where (data->>'rating')::int < 0) as down
+from user_items where kind = 'ai_feedback'
+group by 1, 2 order by down desc;
+```
+
+When you change prompts, bump `PROMPT_VERSION` in `src/lib/ai/quality.ts` and run `npm run eval:ai -- --personas=20`.
 
 ---
 

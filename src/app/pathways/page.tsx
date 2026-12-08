@@ -13,6 +13,8 @@ import {
   parseQuestionnaireRole,
 } from '@/lib/transitions'
 import SimilarTransitions from '@/components/transitions/SimilarTransitions'
+import { MatchProvider, MatchStatusBar, PathwayExplain } from '@/components/match/Match'
+import { Telescope } from 'lucide-react'
 
 const DIFF: Record<string, { label: string; cls: string; bars: number }> = {
   Low: { label: 'Low', cls: 'text-emerald-700 bg-emerald-50 ring-emerald-200', bars: 1 },
@@ -74,12 +76,20 @@ export default async function PathwaysPage() {
         title="Choosing a pathway"
         encouragement="Curious about a role we didn’t suggest? Try the What-If Explorer in the Toolkit."
         steps={[
-          { icon: <Gauge />, title: 'Compare your overlap', text: 'The bar shows how much of each role your existing abilities already cover. Higher means a shorter jump.' },
+          { icon: <Gauge />, title: 'Compare your match', text: 'Each score is worked out from your own evidence. Press “Why this match?” to see exactly how, and correct anything that’s wrong.' },
           { icon: <Puzzle />, title: 'Check the gaps', text: 'Capability gaps are the specific skills to build. Most are learnable in weeks, not years.' },
           { icon: <Map />, title: 'Open the roadmap', text: 'Each pathway has a step-by-step 3, 6 and 12-month plan with milestones you can tick off.' },
           { icon: <PenLine />, title: 'Build a tailored CV', text: 'Generate a CV rewritten for that pathway, then download it as a polished PDF or Word file.' },
         ]}
       />
+
+      <MatchProvider>
+      <MatchStatusBar />
+      <Link href="/discover" className="mb-5 flex items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-brand-50/50 p-4 no-underline hover:border-brand-400" data-tour="discover-link">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-brand-600 shadow-card"><Telescope className="h-5 w-5" /></span>
+        <span className="flex-1"><span className="block text-[14.5px] font-semibold text-ink">Find careers you’d never have searched for</span><span className="block text-[12.5px] text-slate">Matched on what you actually did, not your job title.</span></span>
+        <span className="text-[13px] font-semibold text-brand-600">Discover →</span>
+      </Link>
 
       <SimilarTransitions
         transitions={similarTransitions}
@@ -122,6 +132,8 @@ export default async function PathwaysPage() {
                   </div>
                 </div>
 
+                <PathwayExplain pathwayId={p.id} title={p.title} />
+
                 {missing.length > 0 && (
                   <div className="mt-5">
                     <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-slate">Capability gaps to build</div>
@@ -161,6 +173,7 @@ export default async function PathwaysPage() {
           )
         })}
       </Stagger>
+      </MatchProvider>
     </div>
   )
 }

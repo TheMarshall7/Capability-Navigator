@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { AlertTriangle, ArrowRight, Check, CheckCircle2, Copy, Database, Info } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Check, CheckCircle2, Copy, Database, Info, ShieldCheck } from 'lucide-react'
 import type { Section, ToolResult } from '@/lib/tools/types'
 import { AnimatedBar, CountUp, ProgressRing, Stagger, StaggerItem } from '@/components/motion'
 
@@ -245,10 +245,15 @@ export function ToolOutput({ result }: { result: ToolResult }) {
         ))}
       </Stagger>
       {result.sources?.length ? (
-        <div className="mt-4 flex items-center gap-2 text-[12.5px] text-slate">
-          <Database className="h-3.5 w-3.5 text-brand-500" /> Based on {result.sources.join(' · ')}
+        <div className="mt-4 flex items-start gap-2 text-[12.5px] text-slate">
+          <Database className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-brand-500" /> <span>Based on {result.sources.join(' · ')}</span>
         </div>
       ) : null}
+      {result.reviewed && (
+        <div className="mt-1.5 flex items-center gap-2 text-[12.5px] text-slate">
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> Double-checked for invented facts, clichés and missing parts
+        </div>
+      )}
     </motion.div>
   )
 }

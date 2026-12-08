@@ -10,6 +10,7 @@ import SimilarTransitions from '@/components/transitions/SimilarTransitions'
 import ProfileExportButton from '@/components/export/ProfileExportButton'
 import { AnimatedBar, CountUp, Reveal, Stagger, StaggerItem } from '@/components/motion'
 import { PageGuide } from '@/components/motion/PageGuide'
+import { CapabilityProof, EvidenceProvider, EvidenceSummary } from '@/components/evidence/Evidence'
 import { ArrowRight, Brain, Compass, Eye, Quote, RefreshCw, Share2, Sparkles, Workflow } from 'lucide-react'
 
 export default async function ProfilePage() {
@@ -109,6 +110,8 @@ export default async function ProfilePage() {
         ]}
       />
 
+      <EvidenceProvider>
+      {capabilities.length > 0 && <EvidenceSummary capabilities={capabilities.map(c => c.title)} />}
       {/* Core capabilities */}
       {capabilities.length > 0 && (
         <section className="mb-8">
@@ -137,12 +140,15 @@ export default async function ProfilePage() {
                       <span>{c.evidence}</span>
                     </div>
                   )}
+                  <CapabilityProof capability={c.title} />
                 </div>
               </StaggerItem>
             ))}
           </Stagger>
         </section>
       )}
+
+      </EvidenceProvider>
 
       {/* Hidden strengths */}
       {hiddenStrengths.length > 0 && (

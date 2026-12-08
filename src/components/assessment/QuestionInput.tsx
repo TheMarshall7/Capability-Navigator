@@ -1,0 +1,183 @@
+'use client'
+import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { motion } from 'framer-motion'
+import { Check, FileText, Plus, Trash2, Upload } from 'lucide-react'
+import { clsx } from 'clsx'
+import { createClient } from '@/lib/supabase-browser'
+import { Input } from '@/components/ui/Input'
+import { Textarea } from '@/components/ui/Textarea'
+import { FREQUENCY, type Answer, type ExampleAnswer, type Question } from '@/lib/assessment/questions'
+
+const choice = (on: boolean) =>
+  clsx('w-full rounded-2xl border px-4 py-3.5 text-left text-[15px] font-medium cursor-pointer transition-all',
+    on ? 'border-brand-600 bg-brand-50 text-brand-800 shadow-[0_0_0_3px_rgba(0,97,249,.12)]' : 'border-line bg-white text-ink hover:border-brand-300 hover:bg-brand-50/40')
+
+export function QuestionInput({ q, value, onChange }: { q: Question; value: Answer | undefined; onChange: (v: Answer) => void }) {
+  switch (q.type) {
+    case 'single':
+      return (
+        <div className="grid gap-2.5">
+          {q.options!.map((o, i) => (
+            <motion.button key={o.id} type="button" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
+              onClick={() => onChange(o.id)} className={choice(value === o.id)} aria-pressed={value === o.id}>
+              <span className="flex items-center gap-3">
+                <span className={clsx('flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border-2', value === o.id ? 'border-brand-600 bg-brand-600' : 'border-slate-300')}>{value === o.id && <Check className="h-3 w-3 text-white" />}</span>
+                {o.label}
+              </span>
+            </motion.button>
+          ))}
+        </div>
+      )
+    case 'multi':
+    case 'chips': {
+      const sel = Array.isArray(value) ? (value as string[]) : []
+      const toggle = (id: string) => onChange(sel.includes(id) ? sel.filter(x => x !== id) : q.max && sel.length >= q.max ? sel : [...sel, id])
+      return (
+        <div>
+          <div className={clsx(q.type === 'chips' ? 'flex flex-wrap gap-2' : 'grid gap-2.5')}>
+            {q.options!.map(o => {
+              const on = sel.includes(o.id)
+              return q.type === 'chips' ? (
+                <button key={o.id} type="button" onClick={() => toggle(o.id)} aria-pressed={on}
+                  className={clsx('rounded-full border px-4 py-2 text-[14px] font-medium cursor-pointer transition', on ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-ink hover:border-brand-300')}>{o.label}</button>
+              ) : (
+                <button key={o.id} type="button" onClick={() => toggle(o.id)} className={choice(on)} aria-pressed={on}>
+                  <span className="flex items-center gap-3"><span className={clsx('flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-md border-2', on ? 'border-brand-600 bg-brand-600' : 'border-slate-300')}>{on && <Check className="h-3 w-3 text-white" />}</span>{o.label}</span>
+                </button>
+              )
+            })}
+          </div>
+          {q.max && <p className="mt-2 text-[12.5px] text-slate">{sel.length} of up to {q.max} chosen</p>}
+        </div>
+      )
+    }
+    case 'rank': {
+      const sel = Array.isArray(value) ? (value as string[]) : []
+      const toggle = (id: string) => onChange(sel.includes(id) ? sel.filter(x => x !== id) : sel.length >= (q.max ?? 3) ? sel : [...sel, id])
+      return (
+        <div>
+          <p className="mb-3 text-[13px] text-slate">Tap in order: your first tap is your #1.</p>
+          <div className="grid gap-2.5">
+            {q.options!.map(o => {
+              const pos = sel.indexOf(o.id)
+              return (
+                <button key={o.id} type="button" onClick={() => toggle(o.id)} className={choice(pos >= 0)}>
+                  <span className="flex items-center gap-3">
+                    <span className={clsx('flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold', pos >= 0 ? 'bg-brand-gradient text-white' : 'border-2 border-slate-300 text-transparent')}>{pos >= 0 ? pos + 1 : '·'}</span>
+                    {o.label}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )
+    }
+    case 'scale':
+      return (
+        <div>
+          <div className="grid grid-cols-5 gap-2">
+            {[1, 2, 3, 4, 5].map(n => (
+              <button key={n} type="button" onClick={() => onChange(n)} aria-label={`${n} of 5`} aria-pressed={value === n}
+                className={clsx('h-14 rounded-2xl border text-[18px] font-extrabold cursor-pointer transition', value === n ? 'border-brand-600 bg-brand-gradient text-white shadow-glow' : 'border-line bg-white text-ink hover:border-brand-300')}>{n}</button>
+            ))}
+          </div>
+          <div className="mt-2 flex justify-between text-[12.5px] font-medium text-slate"><span>{q.ends?.[0]}</span><span>{q.ends?.[1]}</span></div>
+          <button type="button" onClick={() => onChange('na')} className={clsx('mt-3 rounded-full border px-3 py-1.5 text-[13px] cursor-pointer', value === 'na' ? 'border-brand-600 bg-brand-50 text-brand-800' : 'border-line bg-white text-slate')}>Not sure</button>
+        </div>
+      )
+    case 'frequency':
+      return (
+        <div className="grid gap-2">
+          {FREQUENCY.map((label, n) => (
+            <button key={label} type="button" onClick={() => onChange(n)} className={choice(value === n)}>
+              <span className="flex items-center gap-3"><span className="flex gap-0.5">{[0, 1, 2, 3, 4].map(i => <span key={i} className={clsx('h-3 w-1.5 rounded-sm', i <= n ? 'bg-brand-600' : 'bg-line')} />)}</span>{label}</span>
+            </button>
+          ))}
+          <button type="button" onClick={() => onChange('na')} className={choice(value === 'na')}>
+            <span className="text-slate">Not experienced (that’s fine, it’s recorded as unknown)</span>
+          </button>
+        </div>
+      )
+    case 'text':
+      return <Textarea value={typeof value === 'string' ? value : ''} onChange={e => onChange(e.target.value)} placeholder={q.placeholder} maxLength={1500} className="min-h-[120px]" />
+    case 'example': {
+      const v = (value && typeof value === 'object' && !Array.isArray(value) ? value : {}) as ExampleAnswer
+      return (
+        <div className="space-y-3">
+          {q.detail!.map((d, i) => (
+            <motion.div key={d.name} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }}>
+              <label className="mb-1.5 flex items-center gap-2 text-[14px] font-semibold text-ink"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-50 text-[12px] font-bold text-brand-700">{i + 1}</span>{d.label}</label>
+              <Textarea value={v[d.name] ?? ''} onChange={e => onChange({ ...v, [d.name]: e.target.value })} maxLength={800} className="min-h-[72px]" />
+            </motion.div>
+          ))}
+        </div>
+      )
+    }
+    case 'list':
+      return <ListInput value={Array.isArray(value) ? (value as string[]) : []} onChange={onChange} placeholder={q.placeholder} />
+    case 'cv':
+      return <CvStatus />
+    default:
+      return null
+  }
+}
+
+function ListInput({ value, onChange, placeholder }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string }) {
+  const [draft, setDraft] = useState('')
+  const [loading, setLoading] = useState(false)
+  // Prefill from the CV the first time
+  useEffect(() => {
+    if (value.length) return
+    setLoading(true)
+    fetch('/api/discover/responsibilities', { method: 'POST' }).then(r => r.json()).then(j => { if (Array.isArray(j.items) && j.items.length) onChange(j.items) }).catch(() => {}).finally(() => setLoading(false))
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const add = () => { if (draft.trim().length > 3) { onChange([...value, draft.trim()]); setDraft('') } }
+  return (
+    <div>
+      {loading && <p className="mb-2 text-[13px] text-slate">Reading your CV to draft these…</p>}
+      <ul className="space-y-1.5 pl-0">
+        {value.map((it, i) => (
+          <li key={i} className="flex list-none items-center gap-2 rounded-xl border border-line bg-white px-3 py-2">
+            <Check className="h-4 w-4 flex-shrink-0 text-emerald-600" />
+            <input value={it} onChange={e => onChange(value.map((x, j) => (j === i ? e.target.value : x)))} aria-label={`Item ${i + 1}`} className="min-w-0 flex-1 border-none bg-transparent text-[14px] text-ink outline-none" />
+            <button type="button" aria-label="Remove" onClick={() => onChange(value.filter((_, j) => j !== i))} className="border-none bg-transparent p-1 text-slate-300 cursor-pointer hover:text-rose-600"><Trash2 className="h-4 w-4" /></button>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-2.5 flex gap-2">
+        <Input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add() } }} placeholder={placeholder} />
+        <button type="button" onClick={add} className="flex items-center gap-1 rounded-xl border border-line bg-white px-3 text-[14px] font-semibold text-ink cursor-pointer hover:border-brand-300"><Plus className="h-4 w-4" />Add</button>
+      </div>
+    </div>
+  )
+}
+
+function CvStatus() {
+  const supabase = useMemo(() => createClient(), [])
+  const [cv, setCv] = useState<{ name: string; at: string } | null | undefined>(undefined)
+  useEffect(() => {
+    ;(async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return setCv(null)
+      const { data } = await supabase.from('cv_uploads').select('file_name, created_at').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle()
+      setCv(data ? { name: data.file_name || 'Your CV', at: data.created_at } : null)
+    })()
+  }, [supabase])
+  if (cv === undefined) return <div className="h-20 animate-pulse rounded-2xl bg-canvas" />
+  return cv ? (
+    <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+      <FileText className="h-6 w-6 text-emerald-600" />
+      <div className="flex-1"><div className="text-[14.5px] font-semibold text-ink">We’ll use {cv.name}</div><div className="text-[12.5px] text-slate">Uploaded {new Date(cv.at).toLocaleDateString()}</div></div>
+      <Link href="/cv-upload" className="text-[13px] font-semibold text-brand-600 no-underline">Replace</Link>
+    </div>
+  ) : (
+    <div className="rounded-2xl border border-dashed border-brand-200 bg-brand-50/40 p-5 text-center">
+      <Upload className="mx-auto h-7 w-7 text-brand-600" />
+      <div className="mt-2 text-[14.5px] font-semibold text-ink">No CV yet</div>
+      <p className="mt-1 text-[13px] text-slate">Upload one for a stronger result, or press Next to describe your experience instead.</p>
+      <Link href="/cv-upload" className="mt-3 inline-block text-[13.5px] font-semibold text-brand-600 no-underline">Upload my CV →</Link>
+    </div>
+  )
+}

@@ -1,0 +1,56 @@
+// Client-safe result types for the Career Discovery Assessment.
+import type { Answers, Interest, SectionId, StyleAxis } from './questions'
+import type { DimResult, EvidenceStatus, MatchFactor } from './scoring'
+
+export interface CapabilityItem {
+  name: string
+  description: string
+  evidence: string[]
+  status: EvidenceStatus
+  confidence: 'high' | 'medium' | 'low'
+  industries: string[]
+}
+
+export interface ProfileResults {
+  generatedAt: string
+  workStyle: { summary: string; bestWhen: string[]; watchOut: string[]; axes: { axis: StyleAxis; left: string; right: string; value: number }[] }
+  dims: DimResult[]
+  capabilities: CapabilityItem[]
+  experience: { summary: string; demonstrates: string[] }
+  transferable: { capability: string; industries: string[]; roles: string[] }[]
+  hidden: { title: string; why: string }[]
+  motivation: { summary: string; interests: { key: Interest; label: string; score: number }[]; values: string[]; more: string[]; less: string[] }
+  boundaries: string[]
+}
+
+export interface CareerRec {
+  id: string
+  title: string
+  industry: string
+  score: number
+  factors: Record<MatchFactor, number>
+  notes: Record<MatchFactor, string>
+  why: string
+  have: string[]
+  develop: { skill: string; kind: 'quick' | 'formal' }[]
+  mandatory: string
+  entry: string
+  difficulty: string
+  months: [number, number]
+  remote: string
+  plan: { d30: string[]; d60: string[]; d90: string[] }
+  pay?: { mean?: number; postings?: number; source: string }
+  escoOccupation?: string
+}
+
+export interface AssessmentRecord {
+  version: string
+  answers: Answers
+  section: SectionId | 'review'
+  startedAt: string
+  updatedAt: string
+  completedAt?: string
+  profile?: ProfileResults
+  careers?: CareerRec[]
+  careersAt?: string
+}

@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase-server'
 import { rateLimit } from '@/lib/rate-limit'
 import { getGeminiClient, getGeminiModel } from '@/lib/gemini-client'
 import { callGeminiJson, geminiJsonFailureMessage } from '@/lib/gemini-json'
+import { loadBrainDigest } from '@/lib/brain'
 import {
   CV_BUILDER_CORE_PROMPT,
   CV_BUILDER_LETTER_PROMPT,
@@ -40,6 +41,16 @@ const GEMINI_PHASE_CONFIG = {
   timeoutMs: PHASE_TIMEOUT_MS,
   totalTimeoutMs: PHASE_TIMEOUT_MS,
   maxAttempts: 1,
+} as const
+
+/** CV and cover letter are the highest-stakes output: stronger model first, fast fallback. */
+const GEMINI_PRO_PHASE_CONFIG = {
+  timeoutMs: 24_000,
+  totalTimeoutMs: PHASE_TIMEOUT_MS,
+  maxAttempts: 2,
+  tier: 'pro',
+  firstModelTimeoutMs: 32_000,
+  thinkingBudget: 1024,
 } as const
 
 const VALID_REGIONS = new Set<CvRegion>(['UK', 'US', 'Canada', 'EU', 'Australia', 'International'])
@@ -478,7 +489,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'AI service unavailable' }, { status: 503 })
     }
 
-    const userPrompt = buildUserPrompt({
+    // Youbility Brain: real achievements/stories the user has told us elsewhere in the app
+    const brain = phase === 'core' ? await loadBrainDigest(supabase, user.id).catch(() => null) : null
+    const basePrompt = buildUserPrompt({
       name: name || 'Candidate',
       location,
       targetRole: targetRole || pathway.title,
@@ -492,6 +505,12 @@ export async function POST(req: NextRequest) {
       matchReason: pathway.match_reason || '',
       missingSkills: pathway.missing_skills_json || [],
     })
+    const userPrompt = brain?.block
+      ? `${basePrompt}
+
+${brain.block}
+You may use achievements and STAR stories above as CV evidence when they fit the target role. Never embellish them.`
+      : basePrompt
 
     const roleLabel = targetRole || pathway.title
     const inputs = {
@@ -519,7 +538,7 @@ export async function POST(req: NextRequest) {
           userPrompt,
           temperature: 0.5,
           maxOutputTokens: 6144,
-          ...GEMINI_PHASE_CONFIG,
+          ...GEMINI_PRO_PHASE_CONFIG,
         },
         (raw) => validateCoreDraft(raw) ?? validateCoreLenient(raw),
         1,
@@ -554,7 +573,7 @@ export async function POST(req: NextRequest) {
           userPrompt: `${contextPrompt}\n\nWrite tailoring_notes, 2 reframing_examples, and cover_letter.`,
           temperature: 0.5,
           maxOutputTokens: 3072,
-          ...GEMINI_PHASE_CONFIG,
+          ...GEMINI_PRO_PHASE_CONFIG,
         },
         (raw) => validateLetter(raw) ?? defaultLetter(roleLabel),
         1,

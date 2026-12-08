@@ -17,6 +17,7 @@ import { LiveBadge, LiveDot, ProgressRing, Reveal, Stagger, StaggerItem } from '
 import { PageGuide } from '@/components/motion/PageGuide'
 import { BadgeCheck, Dumbbell, KanbanSquare, LineChart, Mic, Search } from 'lucide-react'
 import ThisWeek from './ThisWeek'
+import { AssessmentCta } from '@/components/assessment/AssessmentCta'
 import { ArrowRight, Brain, Check, Compass, FileText, MessageCircle, PenLine, RefreshCw, ScanSearch, Star, Target, Trophy, Upload, Users } from 'lucide-react'
 
 const CareerVelocity = dynamic(() => import('./CareerVelocity'))
@@ -171,6 +172,7 @@ export default async function DashboardPage() {
       {/* Weekly step widget — primary CTA, above profile completion */}
       <WeeklyStepWidget />
 
+      <AssessmentCta />
       <ThisWeek />
 
       {/* Journey tracker */}

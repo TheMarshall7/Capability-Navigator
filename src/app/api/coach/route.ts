@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
 import { rateLimit } from '@/lib/rate-limit'
 import { getGeminiClient, getGeminiModel } from '@/lib/gemini-client'
+import { loadBrainDigest } from '@/lib/brain'
+import { localeLine } from '@/lib/grounding'
 import {
   getTransitionStats,
   getSimilarTransitions,
@@ -225,7 +227,8 @@ export async function POST(req: NextRequest) {
       return textStreamResponse(fallbackReply, limit.remaining)
     }
 
-    const systemPrompt = buildSystemPrompt({
+    const brain = await loadBrainDigest(supabase, user.id).catch(() => null)
+    const basePrompt = buildSystemPrompt({
       name: userData?.name || 'there',
       report: report || {},
       topPathway,
@@ -234,6 +237,12 @@ export async function POST(req: NextRequest) {
       transitionStat,
       similarTransitions,
     })
+    const systemPrompt = `${basePrompt}
+
+${localeLine(brain?.country)}${brain?.block ? `
+
+${brain.block}
+Use this memory naturally (refer to their real stories and goals), but don't recite it back.` : ''}`
 
     // Stream the response
     const controller = new AbortController()

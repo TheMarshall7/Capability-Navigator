@@ -25,7 +25,7 @@ const config: Config = {
         cyan: { DEFAULT: '#05C8FE', light: '#E0F8FF' },
         sky: { DEFAULT: '#0A8FE8', light: '#E3F4FE' },
         ink: '#0A2257',
-        slate: { DEFAULT: '#5B6B85', 50: '#F4F7FB' },
+        slate: { DEFAULT: '#5B6B85', 50: '#F4F7FB', 300: '#B6C2D6' },
         line: '#DCE6F5',
         canvas: '#F3F8FE',
         // legacy aliases (kept so older class names still resolve to the new palette)

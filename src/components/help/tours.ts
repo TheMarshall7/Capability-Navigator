@@ -18,6 +18,25 @@ const PAGE_INTRO: TourStep[] = [
 
 /** Page-specific extras, matched by route prefix. */
 const EXTRAS: { prefix: string; steps: TourStep[] }[] = [
+  { prefix: '/assessment/report', steps: [] },
+  { prefix: '/assessment', steps: [
+    { target: '[data-tour="assessment-start"]', title: 'Start when you’re ready', body: 'It takes 20 to 30 minutes, but it saves after every answer. Stop any time and continue later from your dashboard.' },
+  ] },
+  { prefix: '/discover', steps: [
+    { target: '[data-tour="discover-did"]', title: 'Check what you did', body: 'These are the real things you did, written without job titles. Edit any line, delete what’s wrong, add anything missing.' },
+    { target: '[data-tour="discover-run"]', title: 'Press Discover', body: 'We’ll find careers across every industry that use what you did, including ones you’d never think of.' },
+  ] },
+  { prefix: '/pathways', steps: [
+    { target: '[data-tour="match-status"]', title: 'Explained, always up to date', body: 'Every score is worked out from your own evidence and re-checked when your information changes.' },
+    { target: '[data-tour="why-match"]', title: 'See why', body: 'Open this to see how the score was worked out, your evidence, how far the move is, and how job-ready you are.' },
+  ] },
+  { prefix: '/profile', steps: [
+    { target: '[data-tour="evidence-summary"]', title: 'How proven are your skills?', body: 'Claimed, shown, proven or endorsed. Add stories, practise, or ask a colleague to confirm a skill to move it up.' },
+  ] },
+  { prefix: '/brain', steps: [
+    { target: '[data-tour="brain-status"]', title: 'Your AI memory', body: 'This shows how much Youbility remembers about you. Switch it off any time and answers will only use your profile.' },
+    { target: '[data-tour="brain-add"]', title: 'Teach it something', body: 'Type an achievement, goal or limit, like “I can only work school hours”. Every AI answer will take it into account.' },
+  ] },
   { prefix: '/tools/', steps: [
     { target: '[data-tour="tool-form"]', title: 'Answer a few questions', body: 'Fill in the boxes. Anything with a * is needed. We’ve already filled in what we know from your profile.' },
     { target: '[data-tour="tool-run"]', title: 'Press the blue button', body: 'Your personalised result appears below in about 20 seconds. You can save it, copy it or download it as a PDF.' },

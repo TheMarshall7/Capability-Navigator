@@ -1,4 +1,5 @@
 import 'server-only'
+import { ThinkingLevel } from '@google/genai'
 import { getGeminiModelCandidates } from '@/lib/gemini-client'
 
 /** Parse JSON from Gemini — handles fences and leading/trailing prose. */
@@ -27,9 +28,17 @@ export type GeminiJsonConfig = {
   totalTimeoutMs?: number
   /** Max API calls across all models. Defaults to models.length × attemptsPerModel. */
   maxAttempts?: number
+  /** Which model chain to use. Defaults to "fast". */
+  tier?: import('@/lib/gemini-client').ModelTier
+  /** Strict JSON Schema for the output. When set, the first attempt enforces it. */
+  responseSchema?: unknown
+  /** Cap on the model's hidden reasoning tokens (2.5 models). */
+  thinkingBudget?: number
+  /** Per-attempt timeout for the first (pro) model in the chain. */
+  firstModelTimeoutMs?: number
 }
 
-export type GeminiJsonFailure = 'timeout' | 'empty' | 'parse' | 'api' | 'api_key' | 'quota' | 'model'
+export type GeminiJsonFailure = 'timeout' | 'empty' | 'parse' | 'api' | 'api_key' | 'quota' | 'billing' | 'model'
 
 export type GeminiJsonResult<T> =
   | { ok: true; data: T }
@@ -86,6 +95,9 @@ function classifyApiError(apiError: GeminiApiError): GeminiJsonFailure {
   ) {
     return 'api_key'
   }
+  if (apiError.code === 402 || /credits are depleted|billing|payment required/i.test(apiError.message)) {
+    return 'billing'
+  }
   if (isModelNotFoundError(apiError.message, apiError.code)) {
     return 'model'
   }
@@ -98,6 +110,18 @@ function classifyApiError(apiError: GeminiApiError): GeminiJsonFailure {
     return 'quota'
   }
   return 'api'
+}
+
+/**
+ * Reasoning effort. 2.5 models take a token budget; Gemini 3+ models take a
+ * level, so small budgets map to LOW (fast) and larger ones keep the default.
+ */
+function thinkingFor(model: string, budget?: number) {
+  if (budget == null) return {}
+  if (model.includes('2.5')) return { thinkingConfig: { thinkingBudget: model.includes('pro') ? Math.max(128, budget) : budget } }
+  if (/gemini-(3|4|pro-latest|flash-latest|flash-lite-latest)/.test(model) && budget < 1024)
+    return { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+  return {}
 }
 
 async function generateStreamText(
@@ -117,6 +141,8 @@ async function generateStreamText(
       temperature: config.temperature ?? 0.5,
       maxOutputTokens: config.maxOutputTokens ?? 4096,
       ...(jsonMode ? { responseMimeType: 'application/json' as const } : {}),
+      ...(jsonMode && config.responseSchema ? { responseJsonSchema: config.responseSchema } : {}),
+      ...thinkingFor(model, config.thinkingBudget),
       abortSignal: signal,
     },
   })
@@ -157,18 +183,20 @@ export async function callGeminiJson<T>(
   parse: (raw: unknown) => T | null,
   attemptsPerModel = 2,
 ): Promise<GeminiJsonResult<T>> {
-  const models = getGeminiModelCandidates()
+  const models = getGeminiModelCandidates(config.tier)
   const perAttemptMs = config.timeoutMs ?? 25_000
   const totalBudgetMs = config.totalTimeoutMs ?? Infinity
   const maxAttempts = config.maxAttempts ?? models.length * attemptsPerModel
-  const modes: boolean[] = [false, true]
+  // With a schema, enforce it first; otherwise free text first, then JSON mode.
+  const modes: boolean[] = config.responseSchema ? [true, false] : [false, true]
   const startedAt = Date.now()
   let lastFailure: GeminiJsonFailure = 'api'
   let lastDetail = ''
   let apiCalls = 0
 
   for (const model of models) {
-    for (let i = 0; i < attemptsPerModel; i++) {
+    const tries = config.tier === 'pro' && model === models[0] ? 1 : attemptsPerModel
+    for (let i = 0; i < tries; i++) {
       if (apiCalls >= maxAttempts) break
 
       const elapsed = Date.now() - startedAt
@@ -177,7 +205,8 @@ export async function callGeminiJson<T>(
         return { ok: false, failure: 'timeout', detail: 'total budget exceeded before next attempt' }
       }
 
-      const attemptTimeoutMs = Math.min(perAttemptMs, remaining - 500)
+      const isFirstPro = config.tier === 'pro' && model === models[0] && config.firstModelTimeoutMs
+      const attemptTimeoutMs = Math.min(isFirstPro ? config.firstModelTimeoutMs! : perAttemptMs, remaining - 500)
       const jsonMode = modes[Math.min(i, modes.length - 1)]
       const controller = new AbortController()
       const timeout = setTimeout(() => controller.abort(), attemptTimeoutMs)
@@ -207,7 +236,9 @@ export async function callGeminiJson<T>(
         console.error(`[gemini-json] stream failed (${lastDetail})`)
 
         if (lastFailure === 'model') break
-        if (lastFailure === 'api_key' || lastFailure === 'quota') {
+        // Pro quotas are much smaller: drop to the fast chain instead of failing.
+        if (lastFailure === 'quota' && config.tier === 'pro' && model === models[0]) break
+        if (lastFailure === 'api_key' || lastFailure === 'quota' || lastFailure === 'billing') {
           return { ok: false, failure: lastFailure, detail: apiError.message }
         }
       }
@@ -236,8 +267,10 @@ export function geminiJsonFailureMessage(failure: GeminiJsonFailure, detail?: st
       return 'AI service unavailable, check GEMINI_API_KEY is valid and unrestricted for server use.'
     case 'quota':
       return 'AI quota exceeded. Please try again later.'
+    case 'billing':
+      return 'The AI service is temporarily unavailable (the account’s AI credits have run out). Please try again later.'
     case 'model':
-      return `Google AI model unavailable.${hint || ' The app tried gemini-2.5-flash and fallbacks automatically.'}`
+      return `Google AI model unavailable.${hint || ' The app tried the primary model and fallbacks automatically.'}`
     case 'api':
       return `AI service error.${hint || ' Please try again in a moment.'}`
   }

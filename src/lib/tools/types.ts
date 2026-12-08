@@ -24,7 +24,7 @@ export interface ToolField {
   max?: number
   required?: boolean
   /** prefill from the user's top pathway title */
-  prefill?: 'topPathway' | 'role'
+  prefill?: 'topPathway' | 'pathway2' | 'pathway3' | 'role'
 }
 
 export type ToolContext = 'profile' | 'pathways' | 'cv' | 'role'
@@ -48,6 +48,10 @@ export interface ToolDef {
   saveAs?: 'story'
   /** Short plain-English "how to use" line shown above the form */
   howTo: string
+  /** Model tier: "pro" for high-stakes output (set in the registry). */
+  tier?: 'pro' | 'fast'
+  /** Ground the answer in the ESCO skills taxonomy for the target role. */
+  skills?: boolean
 }
 
 // ── Output schema: every tool returns this shape ─────────────────────────────
@@ -73,6 +77,10 @@ export interface ToolResult {
   demo?: boolean
   /** live data sources used, shown as a note */
   sources?: string[]
+  /** Which prompt version produced this, so feedback can be tied to it */
+  promptVersion?: string
+  /** Quality notes from the automatic self-review */
+  reviewed?: boolean
 }
 
 export const CATEGORY_META: Record<ToolCategory, { label: string; blurb: string }> = {

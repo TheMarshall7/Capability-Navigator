@@ -3,6 +3,11 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { getGeminiClient, getGeminiModel } from '@/lib/gemini-client'
 import { callGeminiJson, geminiJsonFailureMessage } from '@/lib/gemini-json'
 import { parseQuestionnaireRole } from '@/lib/transitions'
+import { loadBrainDigest } from '@/lib/brain'
+import { localeLine } from '@/lib/grounding'
+import { PROMPT_VERSION, QUALITY_RUBRIC, TOOL_RESULT_SCHEMA, expectedSectionCount, lintResult, refinePrompt } from '@/lib/ai/quality'
+import type { ModelTier } from '@/lib/gemini-client'
+import { exemplarFor } from './exemplars'
 import type { Section, ToolContext, ToolDef, ToolResult } from './types'
 
 export interface UserContext {
@@ -13,10 +18,14 @@ export interface UserContext {
   strengths: { title: string; explanation?: string }[]
   pathways: { id: string; title: string; overlap: number; missing: string[] }[]
   cvText: string
+  /** Youbility Brain digest: remembered facts + activity ('' if none) */
+  brain: string
+  /** Saved country preference, e.g. "UK" */
+  country?: string
 }
 
 export async function getUserContext(supabase: SupabaseClient, userId: string): Promise<UserContext> {
-  const [{ data: user }, { data: report }, { data: pathways }, { data: cv }, { data: role }] = await Promise.all([
+  const [{ data: user }, { data: report }, { data: pathways }, { data: cv }, { data: role }, brain] = await Promise.all([
     supabase.from('users').select('name').eq('id', userId).maybeSingle(),
     supabase.from('capability_reports').select('summary, core_capabilities_json, hidden_strengths_json').eq('user_id', userId)
       .order('created_at', { ascending: false }).limit(1).maybeSingle(),
@@ -25,6 +34,7 @@ export async function getUserContext(supabase: SupabaseClient, userId: string): 
     supabase.from('cv_uploads').select('extracted_text').eq('user_id', userId)
       .order('created_at', { ascending: false }).limit(1).maybeSingle(),
     supabase.from('questionnaire_answers').select('answer_value').eq('user_id', userId).eq('question_key', 'role').maybeSingle(),
+    loadBrainDigest(supabase, userId).catch(() => ({ block: '', country: undefined, factCount: 0 })),
   ])
   return {
     name: user?.name || '',
@@ -39,6 +49,8 @@ export async function getUserContext(supabase: SupabaseClient, userId: string): 
       missing: p.missing_skills_json || [],
     })),
     cvText: (cv?.extracted_text || '').slice(0, 6000),
+    brain: brain.block,
+    country: brain.country,
   }
 }
 
@@ -54,17 +66,21 @@ export function contextBlock(ctx: UserContext, needs: ToolContext[]): string {
   if (needs.includes('pathways') && ctx.pathways.length)
     parts.push(`CAREER PATHWAYS:\n${ctx.pathways.map(p => `- ${p.title} (${p.overlap}% overlap; gaps: ${p.missing.join(', ') || 'none listed'})`).join('\n')}`)
   if (needs.includes('cv') && ctx.cvText) parts.push(`CV TEXT (truncated):\n${ctx.cvText}`)
+  if (ctx.brain) parts.push(ctx.brain)
   return parts.length ? parts.join('\n\n') : 'No profile data yet, work only from the inputs and say where more information would help.'
 }
 
-const BASE_SYSTEM = `You are Youbility's career-change specialist: a warm, honest, highly practical mentor for people moving into new careers.
+export function baseSystem(country?: string) {
+  return `You are Youbility's career-change specialist: a warm, honest, highly practical mentor for people moving into new careers.
 Rules:
 - Plain English a non-specialist understands. Short sentences. No jargon without explanation.
 - Empowering, never judgemental. Never rank a person's worth.
 - NEVER invent facts about the user (employers, numbers, qualifications). Use placeholders like [number] when needed.
-- Label any market figure you are not given as an estimate.
-- Use UK English unless the user's location suggests otherwise.
+- Label any market figure you are not given as an estimate. When LIVE or OFFICIAL data is provided, prefer it and say so.
+- Personalise from the user's context and memory: name their real roles, achievements and stories rather than generic examples.
+- ${localeLine(country)}
 - Never ask for or reference protected characteristics.`
+}
 
 const OUTPUT_SPEC = `Return ONLY valid JSON (no markdown) of this exact shape:
 {"title": string, "summary": string (1-2 sentences), "sections": Section[]}
@@ -83,6 +99,7 @@ Section is one of:
 In "compare", each row's values array has exactly one entry per column.`
 
 export function buildToolPrompts(tool: ToolDef, inputs: Record<string, unknown>, ctx: UserContext, live?: string) {
+  const country = typeof inputs.country === 'string' && inputs.country && inputs.country !== 'Other' ? inputs.country : ctx.country
   const inputText = tool.fields
     .map(f => {
       const v = inputs[f.name]
@@ -94,7 +111,7 @@ export function buildToolPrompts(tool: ToolDef, inputs: Record<string, unknown>,
     .filter(Boolean)
     .join('\n')
   return {
-    system: `${BASE_SYSTEM}\n\nTASK, ${tool.title}:\n${tool.instructions}\n\n${OUTPUT_SPEC}`,
+    system: `${baseSystem(country)}\n\nTASK, ${tool.title}:\n${tool.instructions}\n\n${QUALITY_RUBRIC}\n\n${exemplarFor(tool.slug)}\n\n${OUTPUT_SPEC}`,
     user: `USER INPUTS:\n${inputText || '(none)'}\n\nUSER CONTEXT:\n${contextBlock(ctx, tool.context)}${live ? `\n\n${live}` : ''}`,
   }
 }
@@ -192,7 +209,16 @@ export async function aiJson<T>(
   system: string,
   user: string,
   parse: (raw: unknown) => T | null,
-  opts: { temperature?: number; maxOutputTokens?: number; timeoutMs?: number } = {},
+  opts: {
+    temperature?: number
+    maxOutputTokens?: number
+    timeoutMs?: number
+    totalTimeoutMs?: number
+    maxAttempts?: number
+    tier?: ModelTier
+    responseSchema?: unknown
+    thinkingBudget?: number
+  } = {},
 ): Promise<AiOk<T> | AiErr> {
   const client = getGeminiClient()
   if (!client) return { ok: false, error: 'AI is not configured (GEMINI_API_KEY missing).', noKey: true }
@@ -205,11 +231,58 @@ export async function aiJson<T>(
       temperature: opts.temperature ?? 0.6,
       maxOutputTokens: opts.maxOutputTokens ?? 6000,
       timeoutMs: opts.timeoutMs ?? 45_000,
-      totalTimeoutMs: 55_000,
-      maxAttempts: 3,
+      totalTimeoutMs: opts.totalTimeoutMs ?? 55_000,
+      maxAttempts: opts.maxAttempts ?? 3,
+      tier: opts.tier,
+      responseSchema: opts.responseSchema,
+      thinkingBudget: opts.thinkingBudget ?? 512, // low effort by default: interactive features stay quick
+      firstModelTimeoutMs: opts.tier === 'pro' ? 26_000 : undefined,
     },
     parse,
   )
   if (res.ok) return { ok: true, data: res.data }
+  if (res.failure === 'timeout') return { ok: false, error: 'The AI took too long to answer. Please press the button again, it usually works second time.' }
   return { ok: false, error: geminiJsonFailureMessage(res.failure, res.detail).replace('CV generation', 'This request') }
+}
+
+/**
+ * Full tool pipeline: draft on the right model tier with enforced JSON schema,
+ * run automatic quality checks, then (time permitting) a focused self-review pass
+ * that fixes clichés, possibly invented figures and missing sections.
+ */
+export async function runTool(
+  tool: ToolDef,
+  system: string,
+  userPrompt: string,
+  sourceText: string,
+): Promise<AiOk<ToolResult> | AiErr> {
+  const started = Date.now()
+  const draft = await aiJson(system, userPrompt, sanitizeResult, {
+    tier: tool.tier ?? 'fast',
+    responseSchema: TOOL_RESULT_SCHEMA,
+    // Low reasoning effort keeps interactive tools around 10-15s; the rubric,
+    // examples and the review pass below carry most of the quality.
+    thinkingBudget: 512,
+    timeoutMs: 22_000,
+    totalTimeoutMs: 42_000,
+  })
+  if (!draft.ok) return draft
+  const result: ToolResult = { ...draft.data, promptVersion: PROMPT_VERSION }
+
+  // Money and offer tools quote market estimates on purpose: don't strip those figures
+  const issues = lintResult(result, sourceText, expectedSectionCount(tool.instructions), { checkFigures: tool.category !== 'decisions' })
+  const remaining = 56_000 - (Date.now() - started)
+  if (!issues.length || remaining < 12_000) return { ok: true, data: result }
+
+  const refined = await aiJson(system, refinePrompt(result, issues), sanitizeResult, {
+    tier: 'fast',
+    responseSchema: TOOL_RESULT_SCHEMA,
+    thinkingBudget: 0,
+    temperature: 0.3,
+    timeoutMs: remaining - 1500,
+    totalTimeoutMs: remaining - 500,
+    maxAttempts: 1,
+  })
+  if (!refined.ok || refined.data.sections.length < result.sections.length - 1) return { ok: true, data: result }
+  return { ok: true, data: { ...refined.data, promptVersion: PROMPT_VERSION, reviewed: true } }
 }
