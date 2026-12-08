@@ -87,7 +87,7 @@ export default function HomePage() {
           <div className="pointer-events-none absolute left-[12%] right-[12%] top-[38px] hidden h-px lg:block bg-[linear-gradient(90deg,transparent,#BCD2FD_15%,#BCD2FD_85%,transparent)]" />
           {STEPS.map(({ icon: Icon, t, d }, i) => (
             <StaggerItem key={t}>
-              <div className="card card-hover relative h-full p-6">
+              <div className="card card-hover relative h-full p-6 shadow-[0_26px_44px_-26px_rgba(10,34,87,.4),0_6px_14px_-8px_rgba(10,34,87,.12)]">
                 <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_8px_20px_-8px_rgba(0,97,249,.7)]">
                   <Icon className="h-5 w-5" />
                   <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-ink text-[11px] font-bold text-white">{i + 1}</span>
@@ -101,7 +101,7 @@ export default function HomePage() {
       </section>
 
       {/* Why CVs fail */}
-      <section className="border-y border-[#D3E0F5] bg-gradient-to-br from-[#EAF3FF] via-[#E9F2FC] to-[#E3EEFA] px-4 py-16 sm:py-20">
+      <section className="border-y border-[#D3E0F5] bg-gradient-to-br from-[#EAF3FF] via-[#E9F2FC] to-[#E3EEFA] px-4 py-16 shadow-[inset_0_24px_40px_-30px_rgba(10,34,87,.25),inset_0_-24px_40px_-30px_rgba(10,34,87,.2)] sm:py-20">
         <div className="mx-auto grid max-w-[960px] items-center gap-10 md:grid-cols-2">
           <Reveal>
             <span className="eyebrow">Why Youbility</span>

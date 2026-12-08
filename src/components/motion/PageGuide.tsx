@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Check, HelpCircle, MousePointer2, Sparkles, X } from 'lucide-react'
 import { clsx } from 'clsx'
+import { hasSeenTour, markTourSeen, syncSeenFromProfile } from '@/components/help/tour-state'
 
 export interface GuideStep {
   icon: ReactNode
@@ -11,22 +12,6 @@ export interface GuideStep {
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const
-
-function readDismissed(key: string) {
-  try {
-    return window.localStorage.getItem(`yb-guide:${key}`) === '1'
-  } catch {
-    return false
-  }
-}
-function writeDismissed(key: string, v: boolean) {
-  try {
-    if (v) window.localStorage.setItem(`yb-guide:${key}`, '1')
-    else window.localStorage.removeItem(`yb-guide:${key}`)
-  } catch {
-    /* storage unavailable — guide just shows again next time */
-  }
-}
 
 /**
  * Animated "how this page works" walkthrough.
@@ -48,14 +33,25 @@ export function PageGuide({
   className?: string
 }) {
   const reduce = useReducedMotion()
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false)
   const [ready, setReady] = useState(false)
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
 
+  // Open by itself only the first time this person sees the page; after that it stays
+  // as a small "Show me how" pill. Seen pages are saved to their profile.
   useEffect(() => {
-    setOpen(!readDismissed(id))
-    setReady(true)
+    let alive = true
+    syncSeenFromProfile().then(() => {
+      if (!alive) return
+      const key = `guide:${id}`
+      if (!hasSeenTour(key)) {
+        setOpen(true)
+        markTourSeen(key)
+      }
+      setReady(true)
+    })
+    return () => { alive = false }
   }, [id])
 
   useEffect(() => {
@@ -64,12 +60,8 @@ export function PageGuide({
     return () => clearInterval(t)
   }, [open, paused, reduce, steps.length])
 
-  const dismiss = () => {
-    writeDismissed(id, true)
-    setOpen(false)
-  }
+  const dismiss = () => setOpen(false)
   const reopen = () => {
-    writeDismissed(id, false)
     setActive(0)
     setOpen(true)
   }

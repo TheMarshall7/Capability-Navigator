@@ -10,7 +10,7 @@ import { isProtected } from '@/lib/routes'
 import { ToolIcon } from '@/components/tools/icons'
 import { TourOverlay } from './TourOverlay'
 import { tourFor, type TourStep } from './tours'
-import { hasSeenTour, markTourSeen, setToursDisabled, toursDisabled } from './tour-state'
+import { hasSeenTour, markTourSeen, setToursDisabled, syncSeenFromProfile, toursDisabled } from './tour-state'
 import { applyLargeText, getLargeText, setLargeText } from './a11y'
 
 const FAQ: { q: string; a: string }[] = [
@@ -46,16 +46,28 @@ export function HelpCenter() {
 
   useEffect(() => { const v = getLargeText(); setLarge(v); applyLargeText(v) }, [])
 
-  // Auto-start the tour on a first visit to each signed-in page
+  // First visit to a page: no pop-up, just a gentle pulse on the Help button.
+  // What a person has seen is saved to their profile so it never comes back.
   useEffect(() => {
     setTour(null)
-    if (!authed || toursDisabled()) return
+    setPulse(false)
+    if (!authed) return
     const t = tourFor(pathname)
-    if (!t || hasSeenTour(t.id)) return
-    setPulse(true)
-    const timer = setTimeout(() => setTour(t), 1400)
-    return () => clearTimeout(timer)
+    if (!t) return
+    let alive = true
+    syncSeenFromProfile().then(() => {
+      if (alive && !toursDisabled() && !hasSeenTour(t.id)) setPulse(true)
+    })
+    return () => { alive = false }
   }, [pathname, authed])
+
+  // Opening Help counts as having seen this page's hint.
+  useEffect(() => {
+    if (!open) return
+    const t = tourFor(pathname)
+    if (t) markTourSeen(t.id)
+    setPulse(false)
+  }, [open, pathname])
 
   const feature = useMemo(() => ALL_FEATURES.find(f => pathname === f.href || (f.href !== '/dashboard' && pathname.startsWith(f.href + '/'))) || ALL_FEATURES.find(f => pathname.startsWith(f.href)), [pathname])
   const results = useMemo(() => {
@@ -184,7 +196,7 @@ export function HelpCenter() {
               <button type="button" onClick={() => { const v = !large; setLarge(v); setLargeText(v) }} className={clsx('inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[13px] font-semibold cursor-pointer', large ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-line bg-white text-ink')}>
                 <Type className="h-4 w-4" /> Larger text {large ? 'on' : 'off'}
               </button>
-              {authed && <button type="button" onClick={() => { setToursDisabled(!toursDisabled()); setOpen(false) }} className="border-none bg-transparent text-[12px] text-slate underline-offset-2 hover:underline cursor-pointer">{toursDisabled() ? 'Turn auto-tours on' : 'Stop auto-tours'}</button>}
+              {authed && <button type="button" onClick={() => { setToursDisabled(!toursDisabled()); setOpen(false) }} className="border-none bg-transparent text-[12px] text-slate underline-offset-2 hover:underline cursor-pointer">{toursDisabled() ? 'Turn first visit hints on' : 'Stop first visit hints'}</button>}
             </div>
           </motion.div>
         )}
