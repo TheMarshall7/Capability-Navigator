@@ -12,6 +12,12 @@ import {
   getReadinessDelta,
 } from '@/lib/readiness'
 import TransitionReadiness from './TransitionReadiness'
+import { FeatureTile } from '@/components/ui/FeatureTile'
+import { LiveBadge, LiveDot, ProgressRing, Reveal, Stagger, StaggerItem } from '@/components/motion'
+import { PageGuide } from '@/components/motion/PageGuide'
+import { BadgeCheck, Dumbbell, KanbanSquare, LineChart, Mic, Search } from 'lucide-react'
+import ThisWeek from './ThisWeek'
+import { ArrowRight, Brain, Check, Compass, FileText, MessageCircle, PenLine, RefreshCw, ScanSearch, Star, Target, Trophy, Upload, Users } from 'lucide-react'
 
 const CareerVelocity = dynamic(() => import('./CareerVelocity'))
 const WeeklyStepWidget = dynamic(() => import('./WeeklyStepWidget'))
@@ -116,41 +122,88 @@ export default async function DashboardPage() {
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
 
+  const nextStep = steps.find(s => !s.done)
+
   return (
     <div className="page-shell">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="page-title mb-2">
-          {greeting}, {firstName} 👋
-        </h1>
-        <p className="text-[#7A756F]">
-          {reportData
-            ? 'Your capability profile is ready. Explore your pathways or share with a mentor.'
-            : 'Complete the steps below to generate your capability profile.'}
-        </p>
-      </div>
+      {/* Hero header */}
+      <Reveal>
+        <div className="relative mb-6 overflow-clip rounded-3xl bg-ink-gradient p-6 text-white shadow-[0_24px_60px_-30px_rgba(10,34,87,.6)] sm:p-8">
+          <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:16px_16px]" />
+          <div className="relative flex flex-wrap items-center justify-between gap-6">
+            <div className="min-w-0 max-w-[520px]">
+              <div className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-brand-200">
+                <LiveDot color="#5CC4FF" /> Your Youbility space
+              </div>
+              <h1 className="mt-2 font-display text-[28px] font-extrabold leading-tight tracking-tight sm:text-[34px]">
+                {greeting}, {firstName} 👋
+              </h1>
+              <p className="mt-2 text-[15px] leading-relaxed text-white/70">
+                {reportData
+                  ? 'Your capability profile is ready. Keep the momentum, explore pathways, sharpen your CV, or take this week’s step.'
+                  : 'You’re a few steps away from seeing what you’re really capable of. Let’s keep going.'}
+              </p>
+              {nextStep && (
+                <Link href={nextStep.href} data-tour="next-step" className="group mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-[14px] font-semibold text-brand-700 no-underline shadow-lg transition-transform hover:-translate-y-0.5">
+                  Next up: {nextStep.label}
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+              )}
+            </div>
+            <ProgressRing value={completionPct} size={124} stroke={10} color="#FFFFFF" track="rgba(255,255,255,.22)" sublabel="complete" light />
+          </div>
+        </div>
+      </Reveal>
+
+      <PageGuide
+        id="dashboard"
+        className="mb-6"
+        title="Your home base for the whole journey"
+        encouragement="Small steps, every week, add up fast."
+        steps={[
+          { icon: <Upload />, title: 'Add your CV and answers', text: 'Upload your CV and complete the questionnaire. This gives Youbility the evidence it needs to see your real abilities.' },
+          { icon: <Brain />, title: 'Generate your profile', text: 'We map your core capabilities, hidden strengths and the career pathways they open up.' },
+          { icon: <Target />, title: 'Take this week’s step', text: 'Each week you get one small, practical action. Tick it off and watch your readiness score climb.' },
+          { icon: <FileText />, title: 'Sharpen your CV', text: 'Use the CV analyzer and builder to produce a polished, pathway-tailored CV you can download.' },
+        ]}
+      />
 
       {/* Weekly step widget — primary CTA, above profile completion */}
       <WeeklyStepWidget />
 
-      {/* Progress */}
-      <Card className="mb-5 !p-5">
-        <div className="flex justify-between items-center mb-3">
-          <span className="font-semibold text-sm">Profile completion</span>
-          <span className="text-sm text-[#E07A5F] font-semibold">{completionPct}%</span>
+      <ThisWeek />
+
+      {/* Journey tracker */}
+      <Reveal>
+        <div data-tour="journey">
+        <Card className="mb-5 !p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <span className="font-display text-[15px] font-bold">Your journey</span>
+            <span className="text-[13px] font-semibold text-brand-600">{completedSteps} of {steps.length} steps · {completionPct}%</span>
+          </div>
+          <ProgressBar value={completionPct} />
+          <Stagger className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            {steps.map((s, i) => {
+              const isNext = s === nextStep
+              return (
+                <StaggerItem key={s.label}>
+                  <Link
+                    href={s.href}
+                    className={`group relative flex h-full flex-col gap-2 rounded-xl border p-3 no-underline transition-all hover:-translate-y-0.5 ${s.done ? 'border-brand-100 bg-brand-50/60' : isNext ? 'border-brand-300 bg-white shadow-glow' : 'border-line bg-canvas'}`}
+                  >
+                    <span className={`flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-bold ${s.done ? 'bg-brand-600 text-white' : isNext ? 'bg-white text-brand-600 ring-2 ring-brand-500' : 'bg-white text-slate ring-1 ring-line'}`}>
+                      {s.done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : i + 1}
+                    </span>
+                    <span className={`text-[12.5px] font-semibold leading-tight ${s.done ? 'text-brand-800' : 'text-ink'}`}>{s.label}</span>
+                    {isNext && <span className="text-[11px] font-semibold text-brand-600">Up next →</span>}
+                  </Link>
+                </StaggerItem>
+              )
+            })}
+          </Stagger>
+        </Card>
         </div>
-        <ProgressBar value={completionPct} />
-        <div className="flex flex-wrap gap-2 mt-4">
-          {steps.map(s => (
-            <Link key={s.label} href={s.href}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium no-underline transition-all"
-              style={{ background: s.done ? '#EBF5F3' : '#F8F6F1', color: s.done ? '#3D8A7A' : '#7A756F', border: `1px solid ${s.done ? '#3D8A7A' : '#E8E3DA'}` }}>
-              <span>{s.done ? '✓' : '○'}</span>
-              {s.label}
-            </Link>
-          ))}
-        </div>
-      </Card>
+      </Reveal>
 
       {/* Career velocity + readiness widgets */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
@@ -166,121 +219,132 @@ export default async function DashboardPage() {
         )}
       </div>
 
-      {/* CV Review — shown when CV uploaded */}
-      {cvData && (
-        <Link
-          href={
-            reportData && pathwaysData
-              ? `/cv-review?reanalyze=1&pathwayId=${pathwaysData.id}`
-              : '/cv-review'
-          }
-          className="no-underline block mb-5"
-        >
-          <Card className="!border-l-4 !border-l-[#7C6AF0] hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between flex-wrap gap-3">
-              <div>
-                <div className="text-2xl mb-2">◎</div>
-                <div className="font-semibold mb-1">CV analyzer</div>
-                <div className="text-xs text-[#7A756F] leading-relaxed">
-                  {reportData && pathwaysData
-                    ? `ATS audit, career-change diagnostics, and reframing advice — reviewed against your ${pathwaysData.title} pathway.`
-                    : 'ATS audit, bullet-craft review, career-change diagnostics, and regional conventions — section by section.'}
-                </div>
-              </div>
-              <span className="text-sm font-medium flex-shrink-0" style={{ color: '#7C6AF0' }}>
-                {reportData && pathwaysData ? 'Re-analyse CV →' : 'Open analyzer →'}
-              </span>
-            </div>
-          </Card>
-        </Link>
-      )}
-
-      {/* CV Builder — shown when profile + pathways exist */}
-      {reportData && pathwaysData && (
-        <Link href={`/cv-builder?pathwayId=${pathwaysData.id}`} className="no-underline block mb-5">
-          <Card className="!border-l-4 !border-l-[#E8A838] hover:shadow-md transition-shadow">
-            <div className="flex items-center justify-between flex-wrap gap-3">
-              <div>
-                <div className="text-2xl mb-2">✎</div>
-                <div className="font-semibold mb-1">Your CV, rewritten for {pathwaysData.title}</div>
-                <div className="text-xs text-[#7A756F] leading-relaxed">
-                  Pathway-tailored, ATS-safe CV in hybrid career-changer format — with a cover letter and reframing teach-back.
-                </div>
-              </div>
-              <span className="text-sm font-medium text-[#E8A838] flex-shrink-0">Open CV Builder →</span>
-            </div>
-          </Card>
-        </Link>
-      )}
-
-      {/* Action cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-        <Link href="/profile" className="no-underline">
-          <Card className="h-full !border-l-4 !border-l-[#E07A5F] hover:shadow-md transition-shadow">
-            <div className="text-2xl mb-2">◎</div>
-            <div className="font-semibold mb-2">Capability Profile</div>
-            <div className="text-xs text-[#7A756F] leading-relaxed mb-4">
-              {reportData ? '6 core capabilities · 4 hidden strengths · Work style summary' : 'Not yet generated'}
-            </div>
-            <span className="text-sm text-[#E07A5F] font-medium">
-              {reportData ? 'View profile →' : 'Generate now →'}
-            </span>
-          </Card>
-        </Link>
-
-        <Link href="/coach" className="no-underline">
-          <Card className="h-full !border-l-4 !border-l-[#7C6AF0] hover:shadow-md transition-shadow">
-            <div className="text-2xl mb-2">◎</div>
-            <div className="font-semibold mb-2">Career Coach</div>
-            <div className="text-xs text-[#7A756F] leading-relaxed mb-4">
-              Ask anything. Personalized to your capability profile and target pathway.
-            </div>
-            <span className="text-sm font-medium" style={{ color: '#7C6AF0' }}>Talk to coach →</span>
-          </Card>
-        </Link>
-
-        <Link href={reportData ? '/pathways' : '/generating'} className="no-underline">
-          <Card className="h-full !border-l-4 !border-l-[#3D8A7A] hover:shadow-md transition-shadow">
-            <div className="text-2xl mb-2">◈</div>
-            <div className="font-semibold mb-2">Career Pathways</div>
-            <div className="text-xs text-[#7A756F] leading-relaxed mb-4">
-              {pathwaysData ? `Top match: ${pathwaysData.title} (${pathwaysData.capability_overlap}%)` : 'Complete your profile to unlock'}
-            </div>
-            <span className="text-sm text-[#3D8A7A] font-medium">
-              {pathwaysData ? 'Explore pathways →' : 'Unlock pathways →'}
-            </span>
-          </Card>
-        </Link>
-      </div>
+      {/* Tools */}
+      <Reveal>
+        <div className="mb-3 mt-8 flex items-center justify-between">
+          <h2 data-tour="toolkit" className="font-display text-[18px] font-bold text-ink">Your toolkit</h2>
+          <Link href="/tools" className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-brand-600 no-underline hover:underline">All 40+ tools <ArrowRight className="h-3.5 w-3.5" /></Link>
+        </div>
+      </Reveal>
+      <Stagger className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" >
+        <StaggerItem>
+          <FeatureTile href="/tools/credential-bridge" icon={<BadgeCheck />} tone="#0050D6" title="Credential Bridge" text="Missing a qualification? See if it’s really required, and how to qualify without it." cta="Build my bridge" badge={<span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">Popular</span>} />
+        </StaggerItem>
+        <StaggerItem>
+          <FeatureTile href="/jobs" icon={<Search />} tone="#0A8FE8" title="Live job matches" text="Real openings for your pathways, ranked by how well you fit." cta="Find jobs" badge={<LiveBadge />} />
+        </StaggerItem>
+        <StaggerItem>
+          <FeatureTile href="/tracker" icon={<KanbanSquare />} tone="#0061F9" title="Application tracker" text="Every application, follow-up and interview on one board." cta="Open tracker" />
+        </StaggerItem>
+        <StaggerItem>
+          <FeatureTile href="/practice" icon={<Dumbbell />} tone="#05A8F0" title="Try the job" text="Realistic work simulations with scored feedback, pass one to earn a badge." cta="Start practising" />
+        </StaggerItem>
+        <StaggerItem>
+          <FeatureTile href="/interview" icon={<Mic />} tone="#1A7CFA" title="Interview practice" text="Answer real questions out loud and get instant feedback." cta="Practise now" />
+        </StaggerItem>
+        <StaggerItem>
+          <FeatureTile href="/momentum" icon={<LineChart />} tone="#0050D6" title="Momentum" text="Your streak, applications and progress over time." cta="See progress" />
+        </StaggerItem>
+      </Stagger>
+      <Stagger className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerItem>
+          <FeatureTile
+            href="/profile"
+            icon={<Brain />}
+            title="Capability profile"
+            text={reportData ? '6 core capabilities · 4 hidden strengths · work-style summary' : 'Not generated yet, finish your CV and questionnaire first.'}
+            cta={reportData ? 'View profile' : 'Generate now'}
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <FeatureTile
+            href={reportData ? '/pathways' : '/generating'}
+            icon={<Compass />}
+            tone="#0A8FE8"
+            title="Career pathways"
+            text={pathwaysData ? `Top match: ${pathwaysData.title}` : 'Complete your profile to unlock your pathways.'}
+            cta={pathwaysData ? 'Explore pathways' : 'Unlock pathways'}
+            badge={pathwaysData ? <span className="rounded-full bg-sky-light px-2 py-0.5 text-[11.5px] font-bold text-sky">{pathwaysData.capability_overlap}% match</span> : undefined}
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <FeatureTile
+            href="/coach"
+            icon={<MessageCircle />}
+            tone="#0A84F0"
+            title="Career coach"
+            text="Ask anything, answers are personalised to your profile and target pathway."
+            cta="Talk to your coach"
+            badge={<LiveBadge label="Online" />}
+          />
+        </StaggerItem>
+        {cvData && (
+          <StaggerItem>
+            <FeatureTile
+              href={reportData && pathwaysData ? `/cv-review?reanalyze=1&pathwayId=${pathwaysData.id}` : '/cv-review'}
+              icon={<ScanSearch />}
+              tone="#0070E0"
+              title="CV analyzer"
+              text={reportData && pathwaysData
+                ? `ATS audit and career-change diagnostics, reviewed against your ${pathwaysData.title} pathway.`
+                : 'ATS audit, bullet-craft review and career-change diagnostics, section by section.'}
+              cta={reportData && pathwaysData ? 'Re-analyse CV' : 'Open analyzer'}
+            />
+          </StaggerItem>
+        )}
+        {reportData && pathwaysData && (
+          <StaggerItem>
+            <FeatureTile
+              href={`/cv-builder?pathwayId=${pathwaysData.id}`}
+              icon={<PenLine />}
+              tone="#0050D6"
+              title={`CV builder for ${pathwaysData.title}`}
+              text="A polished, ATS-safe CV and cover letter, download as PDF or Word."
+              cta="Open CV builder"
+            />
+          </StaggerItem>
+        )}
+        <StaggerItem>
+          <FeatureTile
+            href="/transitions"
+            icon={<Users />}
+            tone="#05B4F0"
+            title="Transition stories"
+            text="See real moves people have made, with timelines and what worked."
+            cta="Browse stories"
+          />
+        </StaggerItem>
+      </Stagger>
 
       {/* Outcome prompt — shown only when they have a profile and haven't logged yet */}
       {reportData && !outcomeData && (
-        <Card className="mb-5 !bg-[#EBF5F3] !border-[#3D8A7A]">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <div className="font-semibold text-[#3D8A7A] mb-1">🎯 Made the move?</div>
-              <p className="text-sm text-[#7A756F] leading-relaxed">
-                Log how your transition is going. Your data helps future users see what real career changes look like.
-              </p>
+        <Reveal>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand-100 bg-gradient-to-r from-brand-50 to-sky-light p-5">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-card"><Trophy className="h-5 w-5" /></span>
+              <div>
+                <div className="font-display font-bold text-ink">Made the move?</div>
+                <p className="mt-0.5 text-sm leading-relaxed text-slate">
+                  Log how your transition is going, your story helps the next person see what’s possible.
+                </p>
+              </div>
             </div>
-            <Link href="/outcome">
-              <span className="inline-block px-4 py-2 bg-[#3D8A7A] text-white text-sm font-medium rounded-xl no-underline hover:bg-[#2E6B5E] transition-colors">
-                Log outcome →
-              </span>
+            <Link href="/outcome" className="no-underline">
+              <Btn size="sm">Log outcome</Btn>
             </Link>
           </div>
-        </Card>
+        </Reveal>
       )}
 
       {/* Quick actions */}
       <Card className="!p-5">
-        <div className="font-semibold mb-4 text-sm">Quick actions</div>
+        <div className="mb-4 font-display text-sm font-bold">Quick actions</div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/cv-upload"><Btn variant="outline" size="sm">{cvData ? '↑ Update CV' : '↑ Upload CV'}</Btn></Link>
-          {cvData && <Link href="/cv-review"><Btn variant="outline" size="sm">◎ CV analyzer</Btn></Link>}
-          <Link href="/questionnaire"><Btn variant="outline" size="sm">✎ {questionnaireComplete ? 'Edit answers' : 'Start questionnaire'}</Btn></Link>
-          {reportData && <Link href="/generating"><Btn variant="outline" size="sm">⟳ Regenerate profile</Btn></Link>}
-          {reportData && !feedbackData && <Link href="/feedback"><Btn variant="outline" size="sm">◆ Give feedback</Btn></Link>}
+          <Link href="/cv-upload"><Btn variant="outline" size="sm"><Upload className="h-3.5 w-3.5" />{cvData ? 'Update CV' : 'Upload CV'}</Btn></Link>
+          {cvData && <Link href="/cv-review"><Btn variant="outline" size="sm"><ScanSearch className="h-3.5 w-3.5" />CV analyzer</Btn></Link>}
+          <Link href="/questionnaire"><Btn variant="outline" size="sm"><PenLine className="h-3.5 w-3.5" />{questionnaireComplete ? 'Edit answers' : 'Start questionnaire'}</Btn></Link>
+          {reportData && <Link href="/generating"><Btn variant="outline" size="sm"><RefreshCw className="h-3.5 w-3.5" />Regenerate profile</Btn></Link>}
+          {reportData && !feedbackData && <Link href="/feedback"><Btn variant="outline" size="sm"><Star className="h-3.5 w-3.5" />Give feedback</Btn></Link>}
         </div>
       </Card>
     </div>

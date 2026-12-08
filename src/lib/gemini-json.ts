@@ -227,13 +227,13 @@ export function geminiJsonFailureMessage(failure: GeminiJsonFailure, detail?: st
 
   switch (failure) {
     case 'timeout':
-      return 'CV generation timed out — the AI took too long to respond. Please try again. If it keeps failing, shorten your work history or remove the job description.'
+      return 'CV generation timed out, the AI took too long to respond. Please try again. If it keeps failing, shorten your work history or remove the job description.'
     case 'empty':
       return 'The AI returned an empty response. Please try again.'
     case 'parse':
       return 'The AI returned an invalid response. Please try again.'
     case 'api_key':
-      return 'AI service unavailable — check GEMINI_API_KEY is valid and unrestricted for server use.'
+      return 'AI service unavailable, check GEMINI_API_KEY is valid and unrestricted for server use.'
     case 'quota':
       return 'AI quota exceeded. Please try again later.'
     case 'model':

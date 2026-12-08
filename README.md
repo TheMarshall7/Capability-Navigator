@@ -1,4 +1,4 @@
-# Capability Navigator
+# Youbility
 
 > Discover what you're capable of becoming — not just what you've already done.
 
@@ -6,7 +6,7 @@
 
 ## What This Is
 
-Capability Navigator is an AI-powered capability discovery and career transition platform.
+Youbility is an AI-powered capability discovery and career transition platform.
 
 It is **not** a job board.  
 It is **not** a recruiter.  
@@ -54,7 +54,7 @@ Every piece of output should read like it was written by a brilliant, honest men
 ## Project Structure
 
 ```
-capability-navigator/
+youbility/
 ├── src/
 │   ├── app/
 │   │   ├── api/
@@ -359,7 +359,7 @@ Requires Node.js 18+.
 
 **Do not turn this into a generic job board.**
 
-The core value of Capability Navigator is capability discovery and career transition mapping. The moment it becomes a job matching service or a recruiter tool, it loses its entire reason to exist.
+The core value of Youbility is capability discovery and career transition mapping. The moment it becomes a job matching service or a recruiter tool, it loses its entire reason to exist.
 
 The platform competes with self-reflection and career coaches — not with LinkedIn or Indeed. That is the correct moat. Protect it.
 
@@ -382,4 +382,4 @@ Every feature decision should be filtered through one question: *Does this help 
 
 ---
 
-*Built with Capability Navigator v0.1.0*
+*Built with Youbility v0.1.0*

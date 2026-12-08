@@ -1,4 +1,7 @@
 'use client'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { PageGuide } from '@/components/motion/PageGuide'
+import { ClipboardList, Download, PenLine, Sparkles, Target } from 'lucide-react'
 import { useState, useEffect, useCallback, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
@@ -20,9 +23,9 @@ type ViewMode = 'input' | 'output'
 
 const REGIONS: { value: CvRegion; label: string }[] = [
   { value: 'UK', label: 'UK (CV, A4, British English)' },
-  { value: 'US', label: 'US (Résumé, 1–2 pages)' },
-  { value: 'Canada', label: 'Canada (Résumé, 1–2 pages)' },
-  { value: 'Australia', label: 'Australia (Résumé, 2–4 pages)' },
+  { value: 'US', label: 'US (Résumé, 1 to 2 pages)' },
+  { value: 'Canada', label: 'Canada (Résumé, 1 to 2 pages)' },
+  { value: 'Australia', label: 'Australia (Résumé, 2 to 4 pages)' },
   { value: 'EU', label: 'EU / Europe' },
   { value: 'International', label: 'International / Other' },
 ]
@@ -158,7 +161,7 @@ function CVBuilderContent() {
       return {
         found: false,
         warning: isMissingDraftsTable(draftError)
-          ? "Draft saving is not set up yet — run migration 004_cv_drafts.sql in Supabase. You can still build a CV below; it just won't be saved between visits."
+          ? "Draft saving is not set up yet, run migration 004_cv_drafts.sql in Supabase. You can still build a CV below; it just won't be saved between visits."
           : 'Could not load your saved draft. You can still build a new CV below.',
       }
     }
@@ -398,7 +401,7 @@ function CVBuilderContent() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#E8E3DA] rounded-full animate-spin" style={{ borderTopColor: '#E07A5F' }} />
+        <div className="w-8 h-8 border-2 border-[#DCE6F5] rounded-full animate-spin" style={{ borderTopColor: '#0061F9' }} />
       </div>
     )
   }
@@ -407,7 +410,7 @@ function CVBuilderContent() {
     return (
       <div className="max-w-[600px] mx-auto px-6 py-16">
         <Card className="!py-10 text-center">
-          <h1 className="text-2xl mb-3" style={{ fontFamily: 'var(--font-lora)' }}>Could not load CV Builder</h1>
+          <h1 className="text-2xl mb-3" style={{ fontFamily: 'var(--font-display)' }}>Could not load CV Builder</h1>
           <p className="text-sm text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-4 py-3 mb-6 leading-relaxed text-left">{loadError}</p>
           <div className="flex gap-3 justify-center flex-wrap">
             <Btn onClick={() => setInitKey(k => k + 1)}>Try again</Btn>
@@ -423,9 +426,9 @@ function CVBuilderContent() {
       <div className="max-w-[600px] mx-auto px-6 py-16 text-center">
         <Card className="!py-12">
           <div className="text-4xl mb-4">◎</div>
-          <h1 className="text-2xl mb-3" style={{ fontFamily: 'var(--font-lora)' }}>CV Builder needs your profile first</h1>
-          <p className="text-[#7A756F] leading-relaxed mb-6 max-w-md mx-auto">
-            The builder translates your experience into the language of your target pathway — but it needs your capability profile to know how.
+          <h1 className="text-2xl mb-3" style={{ fontFamily: 'var(--font-display)' }}>CV Builder needs your profile first</h1>
+          <p className="text-[#5B6B85] leading-relaxed mb-6 max-w-md mx-auto">
+            The builder translates your experience into the language of your target pathway, but it needs your capability profile to know how.
           </p>
           <Btn onClick={() => router.push('/generating')}>Generate my profile →</Btn>
         </Card>
@@ -440,23 +443,35 @@ function CVBuilderContent() {
       {generating && generatingPhase > 0 && (
         <CvBuilderGenerationProgress phase={generatingPhase} />
       )}
-      <div className="mb-8">
-        <h1 className="page-title mb-2">CV Builder</h1>
-        <p className="text-[#7A756F] text-sm leading-relaxed">
-          Hybrid career-change format — ATS-optimised, regionally correct, with a cover letter.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={<><PenLine className="h-3.5 w-3.5" /> CV builder</>}
+        title={selectedPathway ? <>Your CV, rewritten for <span className="text-gradient">{selectedPathway.title}</span></> : 'CV Builder'}
+        subtitle="Career-change hybrid format, ATS-optimised, regionally correct, with a matching cover letter. Download it as a designed PDF or Word file."
+      />
+
+      <PageGuide
+        id="cv-builder"
+        className="mb-6"
+        title="From experience to a CV that gets interviews"
+        encouragement="You’re translating, not inventing, your experience is enough."
+        steps={[
+          { icon: <Target />, title: 'Pick your target pathway', text: 'Your CV is rewritten in the language of that role so recruiters and ATS systems see the fit.' },
+          { icon: <ClipboardList />, title: 'Add your details', text: 'Confirm your contact details and history. Paste a job description for even sharper tailoring.' },
+          { icon: <Sparkles />, title: 'Generate and review', text: 'See your CV, cover letter, what changed and why, plus an ATS checklist.' },
+          { icon: <Download />, title: 'Download and apply', text: 'Pick a template, Modern, Executive or Minimal, and download as PDF or Word.' },
+        ]}
+      />
 
       {error && <ErrorBanner message={error} onRetry={viewMode === 'input' ? generate : undefined} />}
       {warning && <WarningBanner message={warning} />}
 
       {pathways.length > 1 && (
         <div className="mb-6">
-          <label className="text-xs font-semibold text-[#7A756F] tracking-wide mb-2 block">TARGET PATHWAY</label>
+          <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate mb-2 block">Target pathway</label>
           <select
             value={pathwayId}
             onChange={e => handlePathwayChange(e.target.value)}
-            className="w-full px-4 py-3 border border-[#E8E3DA] rounded-xl text-[15px] bg-white text-[#2D2926] outline-none focus:border-[#E07A5F] transition-colors cursor-pointer"
+            className="w-full px-4 py-3 border border-[#DCE6F5] rounded-xl text-[15px] bg-white text-[#0A2257] outline-none focus:border-[#0061F9] focus:shadow-glow transition-all cursor-pointer shadow-card"
           >
             {pathways.map(p => (
               <option key={p.id} value={p.id}>
@@ -475,8 +490,8 @@ function CVBuilderContent() {
             regenerating={generating}
           />
           {confirmRegenerate && !generating && (
-            <Card className="mt-4 !bg-[#FEF2F2] !border-[#FECACA]">
-              <p className="text-sm text-[#2D2926] mb-4">This will replace your current draft.</p>
+            <Card className="mt-4 ![background:#FEF2F2] !border-[#FECACA]">
+              <p className="text-sm text-[#0A2257] mb-4">This will replace your current draft.</p>
               <div className="flex gap-3">
                 <Btn size="sm" onClick={generate}>Yes, regenerate</Btn>
                 <Btn size="sm" variant="outline" onClick={() => setConfirmRegenerate(false)}>Cancel</Btn>
@@ -486,7 +501,7 @@ function CVBuilderContent() {
           <button
             type="button"
             onClick={() => setViewMode('input')}
-            className="mt-4 text-sm text-[#7A756F] hover:text-[#2D2926] bg-transparent border-none cursor-pointer underline-offset-2 hover:underline"
+            className="mt-4 text-sm text-[#5B6B85] hover:text-[#0A2257] bg-transparent border-none cursor-pointer underline-offset-2 hover:underline"
           >
             Edit inputs
           </button>
@@ -495,11 +510,11 @@ function CVBuilderContent() {
         <Card>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="text-xs font-semibold text-[#7A756F] mb-1.5 block">Name</label>
+              <label className="text-xs font-semibold text-[#5B6B85] mb-1.5 block">Name</label>
               <Input value={name} onChange={e => setName(e.target.value)} placeholder="Your name" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#7A756F] mb-1.5 block">Location</label>
+              <label className="text-xs font-semibold text-[#5B6B85] mb-1.5 block">Location</label>
               <Input value={location} onChange={e => {
                 setLocation(e.target.value)
                 setTargetRegion(inferRegion(e.target.value))
@@ -508,7 +523,7 @@ function CVBuilderContent() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="text-xs font-semibold text-[#7A756F] mb-1.5 block">Target role</label>
+              <label className="text-xs font-semibold text-[#5B6B85] mb-1.5 block">Target role</label>
               <Input
                 value={targetRole}
                 onChange={e => setTargetRole(e.target.value)}
@@ -516,11 +531,11 @@ function CVBuilderContent() {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#7A756F] mb-1.5 block">Target region</label>
+              <label className="text-xs font-semibold text-[#5B6B85] mb-1.5 block">Target region</label>
               <select
                 value={targetRegion}
                 onChange={e => setTargetRegion(e.target.value as CvRegion)}
-                className="w-full px-4 py-3 border border-[#E8E3DA] rounded-xl text-[15px] bg-white text-[#2D2926] outline-none focus:border-[#E07A5F] transition-colors cursor-pointer"
+                className="w-full px-4 py-3 border border-[#DCE6F5] rounded-xl text-[15px] bg-white text-[#0A2257] outline-none focus:border-[#0061F9] focus:shadow-glow transition-all cursor-pointer shadow-card"
               >
                 {REGIONS.map(r => (
                   <option key={r.value} value={r.value}>{r.label}</option>
@@ -529,12 +544,12 @@ function CVBuilderContent() {
             </div>
           </div>
           <div className="mb-4">
-            <label className="text-xs font-semibold text-[#7A756F] mb-1.5 block">Work history</label>
-            <p className="text-xs text-[#7A756F] mb-2">Rough notes are fine. The builder does the rewriting.</p>
+            <label className="text-xs font-semibold text-[#5B6B85] mb-1.5 block">Work history</label>
+            <p className="text-xs text-[#5B6B85] mb-2">Rough notes are fine. The builder does the rewriting.</p>
             <Textarea
               value={historyText}
               onChange={e => setHistoryText(e.target.value)}
-              placeholder="Paste or type your CV, roles, responsibilities, achievements — anything about your work history."
+              placeholder="Paste or type your CV, roles, responsibilities, achievements, anything about your work history."
               className="min-h-[200px]"
             />
           </div>
@@ -543,23 +558,23 @@ function CVBuilderContent() {
               <button
                 type="button"
                 onClick={() => setShowJdInput(true)}
-                className="text-xs text-[#7A756F] hover:text-[#2D2926] bg-transparent border-none cursor-pointer underline-offset-2 hover:underline"
+                className="text-xs text-[#5B6B85] hover:text-[#0A2257] bg-transparent border-none cursor-pointer underline-offset-2 hover:underline"
               >
                 + Paste a job description to tailor keywords and language (optional)
               </button>
             ) : (
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-[#7A756F]">Job description (optional)</label>
+                  <label className="text-xs font-semibold text-[#5B6B85]">Job description (optional)</label>
                   <button
                     type="button"
                     onClick={() => { setShowJdInput(false); setJobDescription('') }}
-                    className="text-xs text-[#7A756F] bg-transparent border-none cursor-pointer hover:text-[#2D2926]"
+                    className="text-xs text-[#5B6B85] bg-transparent border-none cursor-pointer hover:text-[#0A2257]"
                   >
                     Remove
                   </button>
                 </div>
-                <p className="text-xs text-[#7A756F] mb-2">The builder will mirror the posting's exact keywords and terminology.</p>
+                <p className="text-xs text-[#5B6B85] mb-2">The builder will mirror the posting's exact keywords and terminology.</p>
                 <Textarea
                   value={jobDescription}
                   onChange={e => setJobDescription(e.target.value)}
@@ -584,7 +599,7 @@ export default function CVBuilderPage() {
   return (
     <Suspense fallback={
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#E8E3DA] rounded-full animate-spin" style={{ borderTopColor: '#E07A5F' }} />
+        <div className="w-8 h-8 border-2 border-[#DCE6F5] rounded-full animate-spin" style={{ borderTopColor: '#0061F9' }} />
       </div>
     }>
       <CVBuilderContent />

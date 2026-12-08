@@ -6,7 +6,7 @@ export interface CoachMessage {
 }
 
 export const COACH_STARTERS = [
-  "I'm not sure where to start — what should I do first?",
+  "I'm not sure where to start, what should I do first?",
   "How do I explain my career change to employers?",
   "I'm struggling to find time to work on this. Help.",
   "Should I apply for jobs now or wait until I have more experience?",

@@ -3,11 +3,6 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --font-dm-sans: 'DM Sans', system-ui, sans-serif;
-    --font-lora: 'Lora', Georgia, serif;
-  }
-
   * {
     box-sizing: border-box;
   }
@@ -17,35 +12,61 @@
   }
 
   body {
-    background-color: #F8F6F1;
+    background-color: #EEF5FE;
     overflow-x: hidden;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background: #D4E8FF;
+    color: #0A2257;
   }
 
   ::-webkit-scrollbar {
-    width: 6px;
+    width: 8px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #F8F6F1;
+    background: #EEF5FE;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #E8E3DA;
-    border-radius: 3px;
+    background: #CBD5E5;
+    border-radius: 4px;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0061F9;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
   .font-serif {
-    font-family: var(--font-lora);
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
   .fade-in {
-    animation: fadeIn 0.4s ease forwards;
+    animation: fadeIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(12px); }
+    from { opacity: 0; transform: translateY(14px); }
     to   { opacity: 1; transform: translateY(0); }
   }
 
@@ -66,24 +87,100 @@
     50%       { opacity: 0.5; }
   }
 
+  /* Brand surfaces */
+  .card {
+    @apply rounded-2xl border shadow-card;
+    border-color: #D9E3F2;
+    background:
+      radial-gradient(420px circle at var(--mx, -400px) var(--my, -400px), rgba(0,97,249, 0.08), transparent 45%),
+      linear-gradient(180deg, #FFFFFF 0%, #FBFCFF 100%);
+  }
+
+  .card-hover {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s, border-color 0.3s;
+    will-change: transform;
+  }
+  .card-hover:hover {
+    @apply shadow-lift;
+    border-color: #A9C4F8;
+  }
+
+  /* Tinted surface for secondary panels */
+  .surface-tint {
+    @apply rounded-2xl border;
+    border-color: #D3E0F5;
+    background: linear-gradient(135deg, #EAF3FF 0%, #E6F2FB 100%);
+  }
+
+  .yb-ripple {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: currentColor;
+    opacity: 0.22;
+    transform: scale(0);
+    animation: ybRipple 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes ybRipple {
+    to { transform: scale(1); opacity: 0; }
+  }
+
+  [data-magnetic], .btn-magnetic {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, #0061F9 0%, #1A7CFA 45%, #0A9BFA 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .bg-brand-gradient {
+    background: linear-gradient(135deg, #0050F4 0%, #0061F9 45%, #0A9BFA 80%, #05C8FE 100%);
+  }
+
+  /* Signature band — mirrors the logo tile: electric blue with cyan light */
+  .bg-ink-gradient {
+    background:
+      radial-gradient(520px 320px at 100% 0%, rgba(5, 220, 254, 0.55), transparent 60%),
+      radial-gradient(460px 300px at 0% 100%, rgba(4, 180, 254, 0.40), transparent 60%),
+      linear-gradient(135deg, #0055F2 0%, #0066FA 50%, #0A84F8 100%);
+  }
+
+  .shimmer {
+    background: linear-gradient(90deg, #EEF2F8 0%, #F8FAFE 40%, #EEF2F8 80%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand-600;
+  }
+
   .page-shell {
-    @apply max-w-[900px] mx-auto px-4 sm:px-6 py-8 sm:py-10;
+    @apply max-w-[960px] mx-auto px-4 sm:px-6 py-8 sm:py-12;
   }
 
   .page-shell-wide {
-    @apply max-w-[860px] mx-auto px-4 sm:px-6 py-8 sm:py-10;
+    @apply max-w-[900px] mx-auto px-4 sm:px-6 py-8 sm:py-12;
   }
 
   .page-shell-medium {
-    @apply max-w-[780px] mx-auto px-4 sm:px-6 py-8 sm:py-10;
+    @apply max-w-[800px] mx-auto px-4 sm:px-6 py-8 sm:py-12;
   }
 
   .page-shell-narrow {
-    @apply max-w-[620px] mx-auto px-4 sm:px-6 py-8 sm:py-12;
+    @apply max-w-[640px] mx-auto px-4 sm:px-6 py-8 sm:py-14;
   }
 
   .page-title {
-    @apply text-2xl sm:text-3xl;
-    font-family: var(--font-lora);
+    @apply text-[28px] sm:text-[36px] leading-[1.15];
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.025em;
   }
 }
+
+/* Larger-text accessibility mode (Settings / Help) */
+html.yb-large body { zoom: 1.12; }

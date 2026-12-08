@@ -6,7 +6,11 @@ export function Card({ children, className, onClick, style }: { children: ReactN
     <div
       onClick={onClick}
       style={style}
-      className={clsx('bg-white border border-[#E8E3DA] rounded-2xl p-6', onClick && 'cursor-pointer hover:shadow-sm transition-shadow', className)}
+      className={clsx(
+        'card p-6',
+        onClick && 'cursor-pointer card-hover',
+        className,
+      )}
     >
       {children}
     </div>

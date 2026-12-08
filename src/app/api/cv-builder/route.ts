@@ -293,7 +293,7 @@ const DEFAULT_CHECKLIST: CvChecklistItem[] = [
   { item: 'Hybrid format used (not pure functional)', passed: true },
   { item: 'ATS-safe: single-column structure implied', passed: true },
   { item: 'Standard section headings used', passed: true },
-  { item: 'Dates formatted as Mon YYYY – Mon YYYY', passed: false, note: 'Review date formatting' },
+  { item: 'Dates formatted as Mon YYYY to Mon YYYY', passed: false, note: 'Review date formatting' },
   { item: 'Bullets start with strong action verbs', passed: false, note: 'Some bullets may need strengthening' },
 ]
 
@@ -371,7 +371,7 @@ function buildUserPrompt(data: {
   return `TARGET PATHWAY: ${data.pathwayTitle}
 Match reason: ${data.matchReason}
 Missing skills to surface in "developing": ${gaps || 'None listed'}
-TARGET REGION: ${data.targetRegion} — apply all regional conventions for this region throughout.
+TARGET REGION: ${data.targetRegion}, apply all regional conventions for this region throughout.
 ${jdSection}
 CAPABILITY PROFILE SUMMARY:
 ${data.reportSummary || 'Not available'}
@@ -387,7 +387,7 @@ Name: ${data.name}
 Location: ${data.location}
 Target role: ${data.targetRole}
 
-WORK HISTORY (raw — translate into capability language for the target pathway using hybrid career-changer format):
+WORK HISTORY (raw, translate into capability language for the target pathway using hybrid career-changer format):
 ${data.historyText}
 
 Keep the JSON concise per OUTPUT LIMITS in your instructions.`
@@ -624,8 +624,8 @@ export async function POST(req: NextRequest) {
         draft,
         saved: false,
         warning: isMissingTable
-          ? 'Your CV was generated but could not be saved — the database table may not exist yet. Run migration 004_cv_drafts.sql in Supabase.'
-          : 'Your CV was generated but could not be saved. You can still copy it — it will be lost if you leave this page.',
+          ? 'Your CV was generated but could not be saved, the database table may not exist yet. Run migration 004_cv_drafts.sql in Supabase.'
+          : 'Your CV was generated but could not be saved. You can still copy it, it will be lost if you leave this page.',
       })
     }
 

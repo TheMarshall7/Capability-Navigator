@@ -30,7 +30,7 @@ function buildPlatformDataSection(
 
   if (stat && stat.transition_count > 0) {
     const median = stat.median_months != null ? Math.round(stat.median_months) : 'unknown'
-    let section = `PLATFORM TRANSITION DATA (real, from our users — cite this when relevant):
+    let section = `PLATFORM TRANSITION DATA (real, from our users, cite this when relevant):
 - ${stat.transition_count} people on this platform moved from ${userRole || stat.original_role} to ${pathwayTitle || stat.new_role}. Median time: ${median} months.`
     if (excerpts.length > 0) {
       section += `\n- What they said worked: ${excerpts.map(e => `"${e}"`).join('; ')}`
@@ -38,7 +38,7 @@ function buildPlatformDataSection(
     return section
   }
 
-  return `PLATFORM TRANSITION DATA (real, from our users — cite this when relevant):
+  return `PLATFORM TRANSITION DATA (real, from our users, cite this when relevant):
 - No platform data exists yet for this exact transition.`
 }
 
@@ -86,19 +86,19 @@ THEIR PROGRESS:
 ${platformData}
 
 YOUR ROLE:
-- Give specific, actionable advice grounded in their actual capabilities — never generic career advice
+- Give specific, actionable advice grounded in their actual capabilities, never generic career advice
 - Reference their specific strengths when relevant
-- Keep answers direct and concise (2–4 sentences unless they need more detail)
+- Keep answers direct and concise (2 to 4 sentences unless they need more detail)
 - Ask one focused follow-up question at a time to understand where they're stuck
 - Tone: warm, direct, like a smart friend who knows career transitions deeply
 
-When platform transition data is provided above, ground any timeline, difficulty, or feasibility claims in it and say the numbers come from real users of this platform. When NO platform data is provided, you MUST say so plainly ('we don't have platform data on this exact move yet') before giving your best general guidance — never imply general knowledge is platform data, and never invent counts, success rates, or timelines.
+When platform transition data is provided above, ground any timeline, difficulty, or feasibility claims in it and say the numbers come from real users of this platform. When NO platform data is provided, you MUST say so plainly ('we don't have platform data on this exact move yet') before giving your best general guidance, never imply general knowledge is platform data, and never invent counts, success rates, or timelines.
 
 NEVER:
 - Give advice that ignores their specific profile
 - Use corporate language or excessive enthusiasm
 - Overwhelm with too many options at once
-- Pretend you know things you don't — say so if you're uncertain
+- Pretend you know things you don't, say so if you're uncertain
 - Invent transition counts, timelines, or success rates when no platform data is provided`
 }
 

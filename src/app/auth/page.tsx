@@ -1,4 +1,8 @@
 'use client'
+import { motion } from 'framer-motion'
+import { ArrowRight, Brain, Compass, MailCheck, Map, ShieldCheck } from 'lucide-react'
+import { Logo, LogoMark } from '@/components/brand/Logo'
+import { Stagger, StaggerItem } from '@/components/motion'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
@@ -55,43 +59,72 @@ export default function AuthPage() {
 
   if (confirmed) return (
     <div className="min-h-[80vh] flex items-center justify-center p-6">
-      <div className="text-center max-w-sm">
-        <div className="text-5xl mb-4">✉️</div>
-        <h2 className="text-2xl font-semibold mb-3" style={{ fontFamily: 'var(--font-lora)' }}>Check your email</h2>
-        <p className="text-[#7A756F] leading-relaxed mb-6">
-          We sent a confirmation link to <strong>{email}</strong>. Click it to activate your account.
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="card text-center max-w-sm p-8">
+        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_12px_28px_-10px_rgba(0,97,249,.8)] animate-float"><MailCheck className="h-8 w-8" /></div>
+        <h2 className="font-display text-2xl font-bold mb-3">Check your email</h2>
+        <p className="text-slate leading-relaxed mb-6">
+          We sent a confirmation link to <strong className="text-ink">{email}</strong>. Click it to activate your account.
         </p>
-        <p className="text-sm text-[#7A756F]">
+        <p className="text-sm text-slate">
           No email?{' '}
-          <button onClick={() => setConfirmed(false)} className="text-[#E07A5F] cursor-pointer bg-transparent border-none underline">
+          <button onClick={() => setConfirmed(false)} className="text-brand-600 font-semibold cursor-pointer bg-transparent border-none underline">
             Try again
           </button>
         </p>
-      </div>
+      </motion.div>
     </div>
   )
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center p-6">
-      <div className="w-full max-w-[420px]">
+    <div className="min-h-[calc(100vh-64px)] grid lg:grid-cols-2">
+      {/* Brand panel */}
+      <div className="relative hidden overflow-hidden bg-ink-gradient p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:18px_18px]" />
+        <Logo light className="relative" />
+        <div className="relative max-w-[420px]">
+          <h2 className="font-display text-[36px] font-extrabold leading-tight tracking-tight">
+            Your ability is bigger than your job title.
+          </h2>
+          <Stagger className="mt-8 space-y-3">
+            {[
+              { i: <Brain className="h-4 w-4" />, t: 'A capability profile that sees past your CV' },
+              { i: <Compass className="h-4 w-4" />, t: 'Realistic pathways with real overlap scores' },
+              { i: <Map className="h-4 w-4" />, t: 'A step-by-step roadmap and tailored CV' },
+              { i: <ShieldCheck className="h-4 w-4" />, t: 'Private by default, delete anytime' },
+            ].map(x => (
+              <StaggerItem key={x.t}>
+                <div className="flex items-center gap-3 rounded-xl bg-white/[0.07] px-4 py-3 ring-1 ring-white/10">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-brand-200">{x.i}</span>
+                  <span className="text-[14.5px] text-white/90">{x.t}</span>
+                </div>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+        <p className="relative text-[13px] text-white/50">“This understands me better than my CV.”, the feeling we design for.</p>
+      </div>
+
+      <div className="flex items-center justify-center p-6">
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="w-full max-w-[420px]">
         <div className="text-center mb-8">
-          <div className="w-12 h-12 bg-[#FDF0EA] rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">◎</div>
+          <div className="mx-auto mb-4 flex justify-center"><LogoMark size={48} /></div>
           <h1 className="page-title mb-2">
             {mode === 'signup' ? 'Create your profile' : 'Welcome back'}
           </h1>
-          <p className="text-[#7A756F]">
-            {mode === 'signup' ? 'Start discovering what you\'re capable of.' : 'Continue your capability journey.'}
+          <p className="text-slate">
+            {mode === 'signup' ? 'Start discovering what you’re able to become.' : 'Pick up where you left off.'}
           </p>
         </div>
 
-        <Card>
+        <Card className="!p-7">
           {/* Tab switcher */}
-          <div className="flex bg-[#F8F6F1] rounded-xl p-1 mb-6">
+          <div className="flex bg-[#EAF0FA] rounded-xl p-1 mb-6">
             {(['signup', 'login'] as const).map(m => (
               <button key={m} onClick={() => { setMode(m); setError('') }}
-                className="flex-1 py-2 rounded-lg text-sm font-medium cursor-pointer border-none transition-all"
-                style={{ background: mode === m ? '#fff' : 'transparent', color: mode === m ? '#2D2926' : '#7A756F', boxShadow: mode === m ? '0 1px 4px rgba(0,0,0,.08)' : 'none' }}>
-                {m === 'signup' ? 'Sign up' : 'Log in'}
+                className="relative flex-1 py-2.5 rounded-lg text-sm font-semibold cursor-pointer border-none bg-transparent transition-colors"
+                style={{ color: mode === m ? '#0A2257' : '#5B6B85' }}>
+                {mode === m && <motion.span layoutId="auth-mode" className="absolute inset-0 rounded-lg bg-white shadow-card" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+                <span className="relative">{m === 'signup' ? 'Sign up' : 'Log in'}</span>
               </button>
             ))}
           </div>
@@ -110,14 +143,15 @@ export default function AuthPage() {
             )}
 
             <Btn className="w-full justify-center mt-1" size="lg" onClick={handleAuth} loading={loading}>
-              {mode === 'signup' ? 'Create my profile →' : 'Log in →'}
+              {mode === 'signup' ? 'Create my profile' : 'Log in'} <ArrowRight className="h-4 w-4" />
             </Btn>
           </div>
 
-          <p className="text-xs text-[#7A756F] text-center mt-4 leading-relaxed">
+          <p className="text-xs text-slate text-center mt-4 leading-relaxed">
             By continuing you agree to our terms. We do not sell personal data. You can delete your account at any time.
           </p>
         </Card>
+      </motion.div>
       </div>
     </div>
   )

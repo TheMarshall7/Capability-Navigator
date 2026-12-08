@@ -1,4 +1,8 @@
 'use client'
+import { motion } from 'framer-motion'
+import { ArrowRightCircle, ClipboardPaste, FileCheck2, Lock, ScanSearch, UploadCloud } from 'lucide-react'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { PageGuide } from '@/components/motion/PageGuide'
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
@@ -132,18 +136,34 @@ export default function CVUploadPage() {
 
   return (
     <div className="page-shell-narrow max-w-[600px]">
-      <h1 className="page-title mb-2">Upload your CV</h1>
-      <p className="text-[#7A756F] mb-8 leading-relaxed">
-        Your CV is the starting point — not the whole story. We use it as evidence alongside your questionnaire answers.
-      </p>
+      <PageHeader
+        eyebrow={<>Step 1 of 3</>}
+        title="Upload your CV"
+        subtitle="Your CV is the starting point, not the whole story. We use it as evidence alongside your questionnaire answers."
+        className="!mb-6"
+      />
+
+      <PageGuide
+        id="cv-upload"
+        className="mb-6"
+        title="Getting your CV in"
+        encouragement="No perfect CV needed, rough is fine."
+        steps={[
+          { icon: <UploadCloud />, title: 'Drop in your file', text: 'PDF, Word or text. We extract the content automatically, formatting doesn’t matter.' },
+          { icon: <ClipboardPaste />, title: 'Or paste the text', text: 'Copy from LinkedIn or anywhere else. Even a rough list of roles works.' },
+          { icon: <ScanSearch />, title: 'Get an instant review', text: 'We’ll run a section-by-section CV review while you continue.' },
+          { icon: <ArrowRightCircle />, title: 'Move to the questionnaire', text: 'Next, tell us what your CV can’t, your interests, energy and goals.' },
+        ]}
+      />
 
       {/* Tab */}
-      <div className="flex bg-[#F8F6F1] rounded-xl p-1 mb-6">
+      <div className="flex bg-[#EAF0FA] rounded-xl p-1 mb-6">
         {(['upload', 'paste'] as const).map(m => (
           <button key={m} onClick={() => setMode(m)}
-            className="flex-1 py-2.5 rounded-lg text-sm font-medium cursor-pointer border-none transition-all"
-            style={{ background: mode === m ? '#fff' : 'transparent', color: mode === m ? '#2D2926' : '#7A756F' }}>
-            {m === 'upload' ? 'Upload file' : 'Paste text'}
+            className="relative flex-1 py-2.5 rounded-lg text-sm font-semibold cursor-pointer border-none bg-transparent transition-colors"
+            style={{ color: mode === m ? '#0A2257' : '#5B6B85' }}>
+            {mode === m && <motion.span layoutId="upload-mode" className="absolute inset-0 rounded-lg bg-white shadow-card" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+            <span className="relative inline-flex items-center gap-1.5">{m === 'upload' ? <><UploadCloud className="h-4 w-4" /> Upload file</> : <><ClipboardPaste className="h-4 w-4" /> Paste text</>}</span>
           </button>
         ))}
       </div>
@@ -155,19 +175,19 @@ export default function CVUploadPage() {
             onDragOver={e => { e.preventDefault(); setDragging(true) }}
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
-            className="border-2 border-dashed rounded-2xl p-14 text-center cursor-pointer transition-all"
-            style={{ borderColor: dragging ? '#E07A5F' : file ? '#3D8A7A' : '#E8E3DA', background: dragging ? '#FDF0EA' : file ? '#EBF5F3' : '#fff' }}>
+            className="group relative overflow-hidden border-2 border-dashed rounded-2xl p-14 text-center cursor-pointer transition-all hover:border-[#8CC8FD]"
+            style={{ borderColor: dragging ? '#0061F9' : file ? '#0A8FE8' : '#DCE6F5', background: dragging ? '#EAF3FF' : file ? '#E3F4FE' : '#fff' }}>
             {file ? (
               <>
-                <div className="text-4xl mb-3">✓</div>
-                <div className="font-semibold text-[#3D8A7A] mb-1">{file.name}</div>
-                <div className="text-sm text-[#7A756F]">{(file.size / 1024).toFixed(0)}KB · Click to replace</div>
+                <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-sky shadow-card"><FileCheck2 className="h-7 w-7" /></motion.div>
+                <div className="font-semibold text-[#0A8FE8] mb-1">{file.name}</div>
+                <div className="text-sm text-[#5B6B85]">{(file.size / 1024).toFixed(0)}KB · Click to replace</div>
               </>
             ) : (
               <>
-                <div className="text-4xl text-[#7A756F] mb-3">↑</div>
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_10px_24px_-10px_rgba(0,97,249,.8)] animate-float"><UploadCloud className="h-7 w-7" /></div>
                 <div className="font-semibold mb-2">Drop your CV here or click to browse</div>
-                <div className="text-sm text-[#7A756F]">PDF, DOC, DOCX, or TXT · Max 10MB</div>
+                <div className="text-sm text-[#5B6B85]">PDF, DOC, DOCX, or TXT · Max 10MB</div>
               </>
             )}
           </div>
@@ -178,16 +198,16 @@ export default function CVUploadPage() {
           value={pasteText}
           onChange={e => setPasteText(e.target.value)}
           placeholder="Paste your CV text here..."
-          className="w-full min-h-[280px] p-4 border border-[#E8E3DA] rounded-2xl text-sm leading-relaxed resize-y outline-none focus:border-[#E07A5F] transition-colors"
-          style={{ fontFamily: 'var(--font-dm-sans)' }}
+          className="w-full min-h-[280px] p-4 border border-[#DCE6F5] rounded-2xl text-sm leading-relaxed resize-y outline-none focus:border-[#0061F9] transition-colors"
+          style={{ fontFamily: 'var(--font-body)' }}
         />
       )}
 
       {error && <div className="mt-3 text-sm text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-4 py-3">{error}</div>}
 
-      <div className="mt-4 p-4 bg-[#FDF0EA] rounded-xl">
-        <p className="text-sm text-[#7A756F] leading-relaxed">
-          🔒 Your CV is stored securely and never shared with employers. Delete it anytime from Settings.
+      <div className="mt-4 p-4 bg-[#EAF3FF] rounded-xl">
+        <p className="text-sm text-[#5B6B85] leading-relaxed">
+          <Lock className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-brand-600" /> Your CV is stored securely and never shared with employers. Delete it anytime from Settings.
         </p>
       </div>
 

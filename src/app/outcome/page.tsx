@@ -1,4 +1,8 @@
 'use client'
+import { celebrate } from '@/components/motion/celebrate'
+import { PageGuide } from '@/components/motion/PageGuide'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Clock, Flag, Lightbulb, Trophy } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
@@ -99,6 +103,7 @@ export default function OutcomePage() {
       }
 
       setSaved(true)
+      celebrate(null, 40)
     } catch (err: any) {
       setError(err.message || 'Failed to save your outcome. Please try again.')
     } finally {
@@ -109,24 +114,24 @@ export default function OutcomePage() {
   const pill = (value: string, current: string, label: string, set: (v: any) => void) => (
     <div onClick={() => set(value)}
       className="px-4 py-2.5 rounded-full cursor-pointer text-sm transition-all select-none"
-      style={{ border: `1.5px solid ${current === value ? '#E07A5F' : '#E8E3DA'}`, background: current === value ? '#FDF0EA' : '#fff', color: current === value ? '#E07A5F' : '#7A756F', fontWeight: current === value ? 600 : 400 }}>
+      style={{ border: `1.5px solid ${current === value ? '#0061F9' : '#DCE6F5'}`, background: current === value ? '#EAF3FF' : '#fff', color: current === value ? '#0061F9' : '#5B6B85', fontWeight: current === value ? 600 : 400 }}>
       {label}
     </div>
   )
 
   if (loading) return (
-    <div className="min-h-[60vh] flex items-center justify-center text-[#7A756F]">Loading...</div>
+    <div className="min-h-[60vh] flex items-center justify-center text-[#5B6B85]">Loading...</div>
   )
 
   if (saved) return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center px-6 text-center">
       <div className="text-5xl mb-4">🎯</div>
-      <h2 className="text-2xl font-semibold mb-3" style={{ fontFamily: 'var(--font-lora)' }}>
-        {madeTheMove === 'yes' ? 'Congratulations — and thank you.' : 'Thanks for updating us.'}
+      <h2 className="text-2xl font-semibold mb-3" style={{ fontFamily: 'var(--font-display)' }}>
+        {madeTheMove === 'yes' ? 'Congratulations, and thank you.' : 'Thanks for updating us.'}
       </h2>
-      <p className="text-[#7A756F] max-w-sm leading-relaxed mb-6">
+      <p className="text-[#5B6B85] max-w-sm leading-relaxed mb-6">
         {madeTheMove === 'yes'
-          ? 'Your transition data helps the platform show future users what real moves look like — including the timeline and what actually worked.'
+          ? 'Your transition data helps the platform show future users what real moves look like, including the timeline and what actually worked.'
           : 'We\'ll be here when you\'re ready. Keep working through your roadmap and check back in.'}
       </p>
       <div className="flex gap-3">
@@ -138,18 +143,24 @@ export default function OutcomePage() {
 
   return (
     <div className="page-shell-narrow max-w-[600px]">
-      <div className="mb-8">
-        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#EBF5F3] text-[#3D8A7A]">
-          Transition Tracking
-        </span>
-        <h1 className="page-title mt-3 mb-2">
-          Did you make the move?
-        </h1>
-        <p className="text-[#7A756F] leading-relaxed">
-          Your honest data helps us show future users what real transitions look like — including how long they take and what actually works.
-          {pathwayTitle && <span className="block mt-1 text-sm">Tracking: <strong>{pathwayTitle}</strong></span>}
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={<><Trophy className="h-3.5 w-3.5" /> Transition tracking</>}
+        title="Did you make the move?"
+        subtitle={<>Your honest data helps us show future users what real transitions look like, including how long they take and what actually works.{pathwayTitle && <span className="mt-2 block text-sm text-white/85">Tracking: <strong className="text-white">{pathwayTitle}</strong></span>}</>}
+        className="!mb-6"
+      />
+
+      <PageGuide
+        id="outcome"
+        className="mb-7"
+        title="Logging your outcome"
+        encouragement="Every step counts, in progress is progress."
+        steps={[
+          { icon: <Flag />, title: 'Tell us where you are', text: 'Made the move, in progress or still exploring, all of it is useful.' },
+          { icon: <Clock />, title: 'Add the timeline', text: 'How long it took helps future users plan realistically.' },
+          { icon: <Lightbulb />, title: 'Share what worked', text: 'Your tips become anonymised transition stories that help the next person.' },
+        ]}
+      />
 
       <div className="flex flex-col gap-7">
         {/* Move status */}
@@ -170,23 +181,23 @@ export default function OutcomePage() {
                 <label className="block font-medium text-[15px] mb-2">Your original role</label>
                 <input value={originalRole} onChange={e => setOriginalRole(e.target.value)}
                   placeholder="e.g. Secondary Teacher"
-                  className="w-full px-4 py-3 border border-[#E8E3DA] rounded-xl text-sm outline-none focus:border-[#E07A5F] transition-colors" />
+                  className="w-full px-4 py-3 border border-[#DCE6F5] rounded-xl text-sm outline-none focus:border-[#0061F9] transition-colors" />
               </div>
               <div>
                 <label className="block font-medium text-[15px] mb-2">Your new role</label>
                 <input value={newRole} onChange={e => setNewRole(e.target.value)}
                   placeholder="e.g. Learning Designer"
-                  className="w-full px-4 py-3 border border-[#E8E3DA] rounded-xl text-sm outline-none focus:border-[#E07A5F] transition-colors" />
+                  className="w-full px-4 py-3 border border-[#DCE6F5] rounded-xl text-sm outline-none focus:border-[#0061F9] transition-colors" />
               </div>
             </div>
 
             <div>
               <label className="block font-medium text-[15px] mb-3">How long did it take?</label>
               <div className="flex flex-wrap gap-2">
-                {[['1', '< 1 month'], ['3', '1–3 months'], ['6', '3–6 months'], ['9', '6–9 months'], ['12', '9–12 months'], ['18', '12–18 months'], ['24', '18+ months']].map(([v, l]) => (
+                {[['1', '< 1 month'], ['3', '1 to 3 months'], ['6', '3 to 6 months'], ['9', '6 to 9 months'], ['12', '9 to 12 months'], ['18', '12 to 18 months'], ['24', '18+ months']].map(([v, l]) => (
                   <div key={v} onClick={() => setTimeTaken(v)}
                     className="px-3 py-2 rounded-full cursor-pointer text-sm transition-all"
-                    style={{ border: `1.5px solid ${timeTaken === v ? '#E07A5F' : '#E8E3DA'}`, background: timeTaken === v ? '#FDF0EA' : '#fff', color: timeTaken === v ? '#E07A5F' : '#7A756F', fontWeight: timeTaken === v ? 600 : 400 }}>
+                    style={{ border: `1.5px solid ${timeTaken === v ? '#0061F9' : '#DCE6F5'}`, background: timeTaken === v ? '#EAF3FF' : '#fff', color: timeTaken === v ? '#0061F9' : '#5B6B85', fontWeight: timeTaken === v ? 600 : 400 }}>
                     {l}
                   </div>
                 ))}
@@ -205,8 +216,8 @@ export default function OutcomePage() {
                 <div className="flex items-center gap-2 mt-2">
                   <input type="number" value={salaryPct} onChange={e => setSalaryPct(e.target.value)}
                     placeholder="Approx %"
-                    className="w-28 px-4 py-2.5 border border-[#E8E3DA] rounded-xl text-sm outline-none focus:border-[#E07A5F] transition-colors" />
-                  <span className="text-sm text-[#7A756F]">% approximate change (optional)</span>
+                    className="w-28 px-4 py-2.5 border border-[#DCE6F5] rounded-xl text-sm outline-none focus:border-[#0061F9] transition-colors" />
+                  <span className="text-sm text-[#5B6B85]">% approximate change (optional)</span>
                 </div>
               ) : null}
             </div>
@@ -224,7 +235,7 @@ export default function OutcomePage() {
             <div>
               <label className="block font-medium text-[15px] mb-2">What hasn't worked, or what's been harder than expected?</label>
               <Textarea value={whatDidnt} onChange={e => setWhatDidnt(e.target.value)}
-                placeholder="Be honest — this is the data future users actually need." />
+                placeholder="Be honest, this is the data future users actually need." />
             </div>
           </>
         )}
@@ -232,7 +243,7 @@ export default function OutcomePage() {
         {/* Would recommend — only for those who moved */}
         {madeTheMove === 'yes' && (
           <div>
-            <label className="block font-medium text-[15px] mb-3">Would you recommend Capability Navigator to someone in your position?</label>
+            <label className="block font-medium text-[15px] mb-3">Would you recommend Youbility to someone in your position?</label>
             <div className="flex gap-2">
               {pill('true', wouldRecommend?.toString() ?? '', 'Yes', () => setWouldRecommend(true))}
               {pill('false', wouldRecommend?.toString() ?? '', 'No', () => setWouldRecommend(false))}
@@ -242,17 +253,17 @@ export default function OutcomePage() {
 
         {/* Public sharing opt-in — only when move completed */}
         {madeTheMove === 'yes' && (
-          <div className="p-4 rounded-xl border border-[#E8E3DA] bg-[#F8F6F1]">
+          <div className="p-4 rounded-xl border border-[#DCE6F5] bg-[#F5F8FD]">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isPublic}
                 onChange={e => setIsPublic(e.target.checked)}
-                className="mt-1 accent-[#3D8A7A]"
+                className="mt-1 accent-[#0A8FE8]"
               />
               <div>
                 <span className="font-medium text-[15px] block mb-1">Share my story anonymously to help others</span>
-                <span className="text-xs text-[#7A756F] leading-relaxed">
+                <span className="text-xs text-[#5B6B85] leading-relaxed">
                   Your name and details are never shown. Only the move, the timeline, and what worked.
                 </span>
               </div>
@@ -263,7 +274,7 @@ export default function OutcomePage() {
                   value={headline}
                   onChange={e => setHeadline(e.target.value)}
                   placeholder="Sum up your move in one line (optional)"
-                  className="w-full px-4 py-3 border border-[#E8E3DA] rounded-xl text-sm outline-none focus:border-[#E07A5F] transition-colors bg-white"
+                  className="w-full px-4 py-3 border border-[#DCE6F5] rounded-xl text-sm outline-none focus:border-[#0061F9] transition-colors bg-white"
                 />
               </div>
             )}
@@ -284,7 +295,7 @@ export default function OutcomePage() {
         </Btn>
       </div>
 
-      <p className="text-xs text-[#7A756F] mt-4 leading-relaxed">
+      <p className="text-xs text-[#5B6B85] mt-4 leading-relaxed">
         Your data is anonymised before being used to build transition insights. Individual responses are never shared.
       </p>
     </div>

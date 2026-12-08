@@ -1,4 +1,4 @@
-export const CAPABILITY_SYSTEM_PROMPT = `You are a senior career capability analyst and human development expert for Capability Navigator.
+export const CAPABILITY_SYSTEM_PROMPT = `You are a senior career capability analyst and human development expert for Youbility.
 
 Your role is to analyse a person's CV and questionnaire answers to generate a deeply personalised capability profile. This is NOT a job-matching service or a recruitment tool.
 

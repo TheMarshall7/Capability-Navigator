@@ -1,103 +1,155 @@
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
+import { ArrowRight, Brain, Compass, FileText, Lock, Map, ShieldCheck, Upload } from 'lucide-react'
+import HeroVisual from './_components/HeroVisual'
+import { Logo } from '@/components/brand/Logo'
+import { CountUp, Reveal, Stagger, StaggerItem } from '@/components/motion'
 
 const BecomeSection = dynamic(() => import('./_components/BecomeSection'))
 const SalaryBridgeSection = dynamic(() => import('./_components/SalaryBridgeSection'))
 const TransitionsTeaserSection = dynamic(() => import('./_components/TransitionsTeaserSection'))
 
+const STEPS = [
+  { icon: Upload, t: 'Upload your CV', d: 'PDF, Word or pasted text. We pull out what matters in seconds.' },
+  { icon: Compass, t: 'Tell us about you', d: 'Interests, energy, side projects, goals, the things CVs miss.' },
+  { icon: Brain, t: 'Get your profile', d: 'Core capabilities, hidden strengths and how you work best.' },
+  { icon: Map, t: 'Move forward', d: 'Pathways, a step-by-step roadmap, a tailored CV and a coach.' },
+]
+
 export default function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <div style={{ maxWidth: 780, margin: '0 auto', padding: 'clamp(48px, 12vw, 80px) 16px clamp(40px, 8vw, 64px)', textAlign: 'center' }}>
-        <span style={{ background: '#EBF5F3', color: '#3D8A7A', fontSize: 12, fontWeight: 600, padding: '4px 12px', borderRadius: 20, letterSpacing: 0.3 }}>
-          Free to use · No CV judgement
-        </span>
-        <h1 style={{ fontFamily: 'var(--font-lora), serif', fontSize: 'clamp(36px,5vw,58px)', lineHeight: 1.2, marginTop: 24, marginBottom: 20, color: '#2D2926' }}>
-          Discover what you&apos;re capable of becoming —{' '}
-          <em style={{ color: '#E07A5F' }}>not just what you&apos;ve already done.</em>
-        </h1>
-        <p style={{ fontSize: 18, color: '#7A756F', lineHeight: 1.7, maxWidth: 560, margin: '0 auto 40px' }}>
-          Upload your CV, answer a few questions, and receive an AI-generated capability profile with career pathways and transition steps.
-        </p>
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link href="/auth" style={{ padding: '15px 32px', background: '#E07A5F', color: '#FFF', borderRadius: 12, fontSize: 16, fontWeight: 600, textDecoration: 'none' }}>
-            ↗ Create my profile
-          </Link>
-          <Link href="/auth" style={{ padding: '15px 32px', background: 'transparent', color: '#2D2926', border: '1.5px solid #E8E3DA', borderRadius: 12, fontSize: 16, fontWeight: 500, textDecoration: 'none' }}>
-            See how it works
-          </Link>
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0 -z-10 opacity-60 [background-image:linear-gradient(#DCE6F5_1px,transparent_1px),linear-gradient(90deg,#DCE6F5_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
+        <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-12 px-4 sm:px-6 pt-14 pb-16 sm:pt-20 sm:pb-24 xl:grid-cols-[1.05fr_1fr] xl:gap-16">
+          <div className="min-w-0 text-center xl:text-left">
+            <Reveal delay={0.05}>
+              <h1 className="font-display text-[40px] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink sm:text-[56px]">
+                Discover what <span className="text-gradient">you&apos;re able</span> to become.
+              </h1>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <p className="mx-auto mt-5 max-w-[540px] text-[17.5px] leading-relaxed text-slate xl:mx-0">
+                Youbility reads what your CV can&apos;t say for itself, turning your experience, interests and strengths into real career pathways and a plan to get there.
+              </p>
+            </Reveal>
+            <Reveal delay={0.15}>
+              <div className="mt-8 flex flex-wrap justify-center gap-3 xl:justify-start">
+                <Link href="/auth" className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#1A74FB] to-[#0061F9] px-7 py-4 text-[16px] font-semibold text-white no-underline shadow-[0_10px_24px_-10px_rgba(0,97,249,.8)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-12px_rgba(0,97,249,.8)]">
+                  Discover my abilities
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+                <a href="#how" className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-7 py-4 text-[16px] font-semibold text-ink no-underline transition-colors hover:border-brand-200 hover:text-brand-700">
+                  See how it works
+                </a>
+              </div>
+            </Reveal>
+            <Reveal delay={0.2}>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-slate xl:justify-start">
+                <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-brand-500" /> Private by default</span>
+                <span className="inline-flex items-center gap-1.5"><FileText className="h-4 w-4 text-brand-500" /> ~20 minutes</span>
+                <span className="inline-flex items-center gap-1.5"><Lock className="h-4 w-4 text-brand-500" /> Delete anytime</span>
+              </div>
+            </Reveal>
+          </div>
+          <HeroVisual />
         </div>
-        <p style={{ fontSize: 13, color: '#7A756F', marginTop: 20 }}>No credit card · No recruitment · No judgement</p>
-      </div>
+      </section>
 
-      {/* Stats bar */}
-      <div style={{ background: '#FFF', borderTop: '1px solid #E8E3DA', borderBottom: '1px solid #E8E3DA', padding: '32px 16px' }}>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 max-w-[780px] mx-auto text-center">
+      {/* Stats */}
+      <section className="relative overflow-hidden bg-brand-gradient text-white">
+        <div className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:18px_18px]" />
+        <div className="relative mx-auto grid max-w-[960px] grid-cols-1 gap-8 px-4 py-12 text-center sm:grid-cols-3">
           {[
-            ['84%', 'of users said it understood them better than their CV'],
-            ['3–5', 'personalised career pathways generated per profile'],
-            ['100%', 'user-controlled — delete your data anytime'],
-          ].map(([n, l]) => (
-            <div key={n}>
-              <div style={{ fontFamily: 'var(--font-lora)', fontSize: 36, color: '#E07A5F', marginBottom: 6 }}>{n}</div>
-              <div style={{ fontSize: 13, color: '#7A756F', lineHeight: 1.5 }}>{l}</div>
-            </div>
+            { n: 84, s: '%', l: 'of users said it understood them better than their CV' },
+            { n: 5, s: '', p: '3 to ', l: 'personalised career pathways per profile' },
+            { n: 100, s: '%', l: 'user-controlled, delete your data anytime' },
+          ].map(x => (
+            <Reveal key={x.l}>
+              <div className="font-display text-[44px] font-extrabold tracking-tight text-white">
+                {x.p}<CountUp value={x.n} suffix={x.s} />
+              </div>
+              <div className="mx-auto mt-1 max-w-[220px] text-[13.5px] leading-snug text-white/75">{x.l}</div>
+            </Reveal>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* How it works */}
-      <div style={{ maxWidth: 780, margin: '0 auto', padding: 'clamp(40px, 8vw, 64px) 16px' }}>
-        <h2 style={{ fontFamily: 'var(--font-lora)', fontSize: 32, textAlign: 'center', marginBottom: 8 }}>How it works</h2>
-        <p style={{ textAlign: 'center', color: '#7A756F', marginBottom: 48 }}>Four steps. Under 20 minutes. No recruitment process.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 20 }}>
-          {[
-            ['01', 'Upload your CV', 'PDF, Word, or paste text — we extract what matters.'],
-            ['02', 'Answer questions', 'Interests, hobbies, energy, goals — the stuff CVs miss.'],
-            ['03', 'AI builds your profile', 'Capabilities, hidden strengths, and what you could become.'],
-            ['04', 'Explore your future', 'Pathways, roadmaps, salary reality, and mentor validation.'],
-          ].map(([n, t, d]) => (
-            <div key={n} style={{ background: '#FFF', border: '1px solid #E8E3DA', borderRadius: 16, padding: 20 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#E07A5F', marginBottom: 12, letterSpacing: 1 }}>{n}</div>
-              <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 8 }}>{t}</div>
-              <div style={{ fontSize: 14, color: '#7A756F', lineHeight: 1.6 }}>{d}</div>
-            </div>
+      <section id="how" className="mx-auto max-w-[1040px] scroll-mt-20 px-4 py-16 sm:py-24">
+        <Reveal className="text-center">
+          <span className="eyebrow">How it works</span>
+          <h2 className="mt-2 font-display text-[30px] font-bold text-ink sm:text-[38px]">Four steps. About 20 minutes.</h2>
+          <p className="mx-auto mt-3 max-w-[480px] text-slate">No recruiters, no scoring, no pressure. Just a clearer picture of what you can do next.</p>
+        </Reveal>
+        <Stagger className="relative mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="pointer-events-none absolute left-[12%] right-[12%] top-[38px] hidden h-px lg:block bg-[linear-gradient(90deg,transparent,#BCD2FD_15%,#BCD2FD_85%,transparent)]" />
+          {STEPS.map(({ icon: Icon, t, d }, i) => (
+            <StaggerItem key={t}>
+              <div className="card card-hover relative h-full p-6">
+                <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_8px_20px_-8px_rgba(0,97,249,.7)]">
+                  <Icon className="h-5 w-5" />
+                  <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-ink text-[11px] font-bold text-white">{i + 1}</span>
+                </div>
+                <div className="mt-5 font-display text-[16px] font-bold text-ink">{t}</div>
+                <div className="mt-1.5 text-[14px] leading-relaxed text-slate">{d}</div>
+              </div>
+            </StaggerItem>
           ))}
-        </div>
-      </div>
+        </Stagger>
+      </section>
 
       {/* Why CVs fail */}
-      <div style={{ background: '#FFF', borderTop: '1px solid #E8E3DA', borderBottom: '1px solid #E8E3DA', padding: 'clamp(40px, 8vw, 64px) 16px' }}>
-        <div style={{ maxWidth: 680, margin: '0 auto' }}>
-          <h2 style={{ fontFamily: 'var(--font-lora)', fontSize: 30, marginBottom: 16 }}>
-            CVs show what you&apos;ve done.<br /><em style={{ color: '#E07A5F' }}>Not what you could become.</em>
-          </h2>
-          <p style={{ color: '#7A756F', lineHeight: 1.8, fontSize: 15, marginBottom: 16 }}>
-            A teacher&apos;s CV looks like a teacher&apos;s CV. Traditional recruitment systems sort people into existing job titles — they can&apos;t see the project manager inside the classroom, or the consultant hiding in years of unpaid expertise.
-          </p>
-          <p style={{ color: '#7A756F', lineHeight: 1.8, fontSize: 15 }}>
-            Capability Navigator reads what your CV can&apos;t say for itself.
-          </p>
+      <section className="border-y border-[#D3E0F5] bg-gradient-to-br from-[#EAF3FF] via-[#E9F2FC] to-[#E3EEFA] px-4 py-16 sm:py-20">
+        <div className="mx-auto grid max-w-[960px] items-center gap-10 md:grid-cols-2">
+          <Reveal>
+            <span className="eyebrow">Why Youbility</span>
+            <h2 className="mt-2 font-display text-[30px] font-bold leading-tight text-ink sm:text-[36px]">
+              CVs show what you&apos;ve done.<br />
+              <span className="text-gradient">Not what you could become.</span>
+            </h2>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="text-[15.5px] leading-relaxed text-slate">
+              A teacher&apos;s CV looks like a teacher&apos;s CV. Traditional hiring sorts people into existing job titles. It can&apos;t see the project manager inside the classroom, or the consultant hiding in years of unpaid expertise.
+            </p>
+            <p className="mt-4 text-[15.5px] font-medium leading-relaxed text-ink">
+              Youbility is built on a simple idea: <span className="text-brand-700">your ability is bigger than your job title.</span>
+            </p>
+          </Reveal>
         </div>
-      </div>
+      </section>
 
       <BecomeSection />
       <SalaryBridgeSection />
       <TransitionsTeaserSection />
 
-      {/* Privacy & final CTA */}
-      <div style={{ background: '#FDF0EA', borderTop: '1px solid #E8E3DA', padding: 'clamp(40px, 8vw, 64px) 16px', textAlign: 'center' }}>
-        <div style={{ maxWidth: 560, margin: '0 auto' }}>
-          <h3 style={{ fontFamily: 'var(--font-lora)', fontSize: 26, marginBottom: 12 }}>Privacy and trust</h3>
-          <p style={{ color: '#7A756F', lineHeight: 1.8, marginBottom: 28 }}>
-            We don&apos;t sell your data. We don&apos;t collect protected characteristics. You control your profile and can delete everything at any time. AI output is guidance — not a judgement of your worth.
-          </p>
-          <Link href="/auth" style={{ display: 'inline-block', padding: '15px 32px', background: '#E07A5F', color: '#FFF', borderRadius: 12, fontSize: 16, fontWeight: 600, textDecoration: 'none' }}>
-            Create my profile — it&apos;s free
-          </Link>
+      {/* Final CTA */}
+      <section className="px-4 py-16 sm:py-24">
+        <Reveal>
+          <div className="relative mx-auto max-w-[960px] overflow-hidden rounded-[28px] bg-brand-gradient px-6 py-14 text-center text-white shadow-[0_30px_80px_-30px_rgba(0,97,249,.7)] sm:px-12">
+            <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(rgba(255,255,255,.7)_1px,transparent_1px)] [background-size:18px_18px]" />
+            <div className="relative">
+              <h3 className="font-display text-[28px] font-extrabold sm:text-[38px]">Your next chapter starts with you.</h3>
+              <p className="mx-auto mt-3 max-w-[560px] text-[15.5px] leading-relaxed text-white/80">
+                We don&apos;t sell your data or collect protected characteristics. You control your profile and can delete everything at any time. AI output is guidance, never a judgement of your worth.
+              </p>
+              <Link href="/auth" className="group mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-brand-700 no-underline shadow-lg transition-transform hover:-translate-y-0.5">
+                Create my free profile
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      <footer className="border-t border-line bg-white">
+        <div className="mx-auto flex max-w-[1120px] flex-col items-center justify-between gap-3 px-4 py-8 text-[13px] text-slate sm:flex-row">
+          <Logo size={28} />
+          <span>© {new Date().getFullYear()} Youbility · Your ability, mapped.</span>
         </div>
-      </div>
+      </footer>
     </div>
   )
 }

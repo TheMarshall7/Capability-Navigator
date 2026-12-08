@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
         const { text } = await pdfParse(buffer)
         return NextResponse.json({ text: text.trim() })
       } catch {
-        return NextResponse.json({ text: '[PDF uploaded — text extraction unavailable in this environment]' })
+        return NextResponse.json({ text: '[PDF uploaded, text extraction unavailable in this environment]' })
       }
     }
 
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
         const { value: text } = await mammoth.extractRawText({ buffer })
         return NextResponse.json({ text: text.trim() })
       } catch {
-        return NextResponse.json({ text: '[Word document uploaded — text extraction unavailable in this environment]' })
+        return NextResponse.json({ text: '[Word document uploaded, text extraction unavailable in this environment]' })
       }
     }
 

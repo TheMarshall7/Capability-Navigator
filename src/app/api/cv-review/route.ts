@@ -257,7 +257,7 @@ function validateReviewLenient(
 
   const career_change = normalizeCareerChange(d.career_change) ?? {
     format: 'unclear' as const,
-    summary_quality: 'Summary could not be fully assessed — review the Professional Summary section manually.',
+    summary_quality: 'Summary could not be fully assessed, review the Professional Summary section manually.',
     transition_evidence: 'Transition evidence was not clearly identified in this review.',
     jargon_translation_needed: true,
     cover_letter_recommended: true,
@@ -269,7 +269,7 @@ function validateReviewLenient(
     { item: 'Standard section headings used', passed: false },
     { item: 'Bullets start with strong action verbs', passed: false },
     { item: 'Career-change pivot addressed in summary', passed: false },
-    { item: 'Timeline complete — no unexplained gaps', passed: false },
+    { item: 'Timeline complete, no unexplained gaps', passed: false },
   ]
 
   const reframing_opportunities = normalizeReframing(d.reframing_opportunities)
@@ -296,7 +296,7 @@ function validateReviewLenient(
 }
 
 function buildBasicUserPrompt(cvText: string): string {
-  return `Review this CV in depth — section by section. The user is a career-changer on Capability Navigator. Infer the target region from CV content (spelling, location, terminology). Apply all career-changer diagnostic rules. Return the full JSON report.
+  return `Review this CV in depth, section by section. The user is a career-changer on Youbility. Infer the target region from CV content (spelling, location, terminology). Apply all career-changer diagnostic rules. Return the full JSON report.
 
 CV TEXT:
 ${cvText}`
@@ -315,14 +315,14 @@ function buildPathwayUserPrompt(data: {
     .join('\n')
   const gaps = data.missingSkills.map(s => `- ${s}`).join('\n')
 
-  return `Review this CV in depth — section by section. The user is targeting the pathway below on Capability Navigator.
+  return `Review this CV in depth, section by section. The user is targeting the pathway below on Youbility.
 
 TARGET PATHWAY: ${data.pathwayTitle}
 Match reason: ${data.matchReason}
 Identified skill gaps (surface these in keyword_gaps if not addressed in the CV):
 ${gaps || 'None listed'}
 
-CORE CAPABILITIES (from their profile — look for evidence in the CV, flag if absent):
+CORE CAPABILITIES (from their profile, look for evidence in the CV, flag if absent):
 ${caps || 'None'}
 
 INSTRUCTIONS:

@@ -2,8 +2,14 @@
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase-server'
-import { Card } from '@/components/ui/Card'
-import { Badge } from '@/components/ui/Badge'
+import { Btn } from '@/components/ui/Btn'
+import { LiveBadge, ProgressRing, Reveal, Stagger, StaggerItem } from '@/components/motion'
+import { PageGuide } from '@/components/motion/PageGuide'
+import RoadmapExportButton from '@/components/export/RoadmapExportButton'
+import {
+  ArrowLeft, Briefcase, CalendarRange, CheckCircle2, CircleDashed, Clock, DoorOpen, ExternalLink, Flag, Gauge,
+  GraduationCap, ListChecks, MessageCircle, PenLine, Search, Share2, Trophy, Zap,
+} from 'lucide-react'
 import type { Roadmap } from '@/types'
 import MilestoneList from './MilestoneList'
 
@@ -30,20 +36,24 @@ function normalizeRoadmap(raw: unknown): Roadmap {
   }
 }
 
-function RoadmapSection({ title, items, accentColor }: { title: string; items?: string[]; accentColor: string }) {
+function RoadmapSection({ title, items, tone, icon }: { title: string; items?: string[]; tone: string; icon: React.ReactNode }) {
   if (!items?.length) return null
   return (
-    <div className="mb-5">
-      <div className="text-xs font-bold tracking-widest mb-3" style={{ color: accentColor }}>{title}</div>
-      <div className="flex flex-col gap-2">
-        {items.map((item, i) => (
-          <div key={i} className="flex gap-3 p-3 rounded-xl text-sm leading-relaxed"
-            style={{ background: accentColor === '#3D8A7A' ? '#EBF5F3' : accentColor === '#E07A5F' ? '#FDF0EA' : '#F8F6F1' }}>
-            <span style={{ color: accentColor, flexShrink: 0 }}>→</span>
-            <span className="text-[#7A756F]">{item}</span>
-          </div>
-        ))}
+    <div className="card h-full p-5">
+      <div className="mb-4 flex items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg text-white [&>svg]:h-4 [&>svg]:w-4" style={{ background: tone }}>{icon}</span>
+        <span className="font-display text-[15px] font-bold">{title}</span>
       </div>
+      <Stagger className="flex flex-col gap-2">
+        {items.map((item, i) => (
+          <StaggerItem key={i}>
+            <div className="flex gap-2.5 rounded-xl bg-canvas p-3 text-sm leading-relaxed">
+              <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white" style={{ background: tone }}>{i + 1}</span>
+              <span className="text-slate">{item}</span>
+            </div>
+          </StaggerItem>
+        ))}
+      </Stagger>
     </div>
   )
 }
@@ -64,116 +74,188 @@ export default async function RoadmapPage({ params }: { params: { pathwayId: str
 
   const r = normalizeRoadmap(pathway.roadmap_json)
 
+  const q = encodeURIComponent(pathway.title)
+  const resources = [
+    { name: 'LinkedIn Jobs', href: `https://www.linkedin.com/jobs/search/?keywords=${q}`, icon: <Search /> },
+    { name: 'Indeed', href: `https://www.indeed.com/jobs?q=${q}`, icon: <Search /> },
+    { name: 'Reed', href: `https://www.reed.co.uk/jobs?keywords=${q}`, icon: <Search /> },
+    { name: 'Coursera', href: `https://www.coursera.org/search?query=${q}`, icon: <GraduationCap /> },
+    { name: 'Udemy', href: `https://www.udemy.com/courses/search/?q=${q}`, icon: <GraduationCap /> },
+    { name: 'FutureLearn', href: `https://www.futurelearn.com/search?q=${q}`, icon: <GraduationCap /> },
+  ]
+  const phases = [
+    { label: 'First 3 months', items: r.threeMonthPlan, color: '#0061F9' },
+    { label: 'Months 4 to 6', items: r.sixMonthPlan, color: '#0A8FE8' },
+    { label: 'Months 7 to 12', items: r.twelveMonthPlan, color: '#0A84F0' },
+  ]
+
   return (
     <div className="page-shell-medium">
-      <Link href="/pathways" className="text-sm text-[#7A756F] hover:text-[#2D2926] no-underline mb-5 inline-block">
-        ← Back to pathways
+      <Link href="/pathways" className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-slate no-underline hover:text-brand-700">
+        <ArrowLeft className="h-4 w-4" /> Back to pathways
       </Link>
 
-      <div className="mb-8">
-        <Badge color="teal">Transition Roadmap</Badge>
-        <h1 className="page-title mt-3 mb-2">
-          Becoming a {pathway.title}
-        </h1>
-        <p className="text-[#7A756F]">{pathway.estimated_transition_time} · {pathway.difficulty} difficulty · {pathway.capability_overlap}% capability overlap</p>
-      </div>
-
-      {/* Strengths vs gaps */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <Card className="!border-l-4" style={{ borderLeftColor: '#3D8A7A' }}>
-          <div className="text-xs font-bold tracking-widest text-[#3D8A7A] mb-4">EXISTING STRENGTHS</div>
-          {r.existingStrengths?.map(s => (
-            <div key={s} className="flex items-center gap-2 py-2 border-b border-[#E8E3DA] last:border-0">
-              <span className="text-[#3D8A7A] text-sm">✓</span>
-              <span className="text-sm">{s}</span>
-            </div>
-          ))}
-        </Card>
-        <Card className="!border-l-4" style={{ borderLeftColor: '#E8A838' }}>
-          <div className="text-xs font-bold tracking-widest text-[#E8A838] mb-4">CAPABILITY GAPS</div>
-          {r.skillGaps?.map(g => (
-            <div key={g} className="flex items-center gap-2 py-2 border-b border-[#E8E3DA] last:border-0">
-              <span className="text-[#E8A838] text-sm">△</span>
-              <span className="text-sm">{g}</span>
-            </div>
-          ))}
-        </Card>
-      </div>
-
-      <Card className="mb-5">
-        <RoadmapSection title="SUGGESTED LEARNING" items={r.suggestedLearning} accentColor="#3D8A7A" />
-        <RoadmapSection title="PORTFOLIO EVIDENCE" items={r.portfolioEvidence} accentColor="#7C6AF0" />
-        <RoadmapSection title="YOUR FIRST 3 ACTIONS" items={r.firstThreeActions} accentColor="#E07A5F" />
-      </Card>
-
-      {/* Timeline */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        {[
-          ['3-Month Plan', r.threeMonthPlan, '#E07A5F'],
-          ['6-Month Plan', r.sixMonthPlan, '#3D8A7A'],
-          ['12-Month Plan', r.twelveMonthPlan, '#7C6AF0'],
-        ].map(([label, items, color]) => (
-          <Card key={String(label)} className="!border-t-[3px]" style={{ borderTopColor: String(color) }}>
-            <div className="text-sm font-bold mb-4" style={{ color: String(color) }}>{String(label)}</div>
-            {(items as string[] | undefined)?.map((item, i) => (
-              <div key={i} className="text-sm text-[#7A756F] leading-relaxed py-1.5 border-b border-[#E8E3DA] last:border-0">{item}</div>
-            ))}
-          </Card>
-        ))}
-      </div>
-
-      {/* Entry routes + job search terms */}
-      {(r.entryRoutes?.length || r.jobSearchTerms?.length) && (
-        <Card className="mb-6">
-          {r.entryRoutes?.length && (
-            <div className="mb-5">
-              <div className="text-xs font-bold tracking-widest text-[#2D2926] mb-3">ENTRY ROUTES</div>
-              {r.entryRoutes.map((e, i) => (
-                <div key={i} className="text-sm text-[#7A756F] py-2 border-b border-[#E8E3DA] last:border-0 leading-relaxed">{e}</div>
-              ))}
-            </div>
-          )}
-          {r.jobSearchTerms?.length && (
-            <div>
-              <div className="text-xs font-bold tracking-widest text-[#2D2926] mb-3">SEARCH TERMS TO USE</div>
-              <div className="flex flex-wrap gap-2">
-                {r.jobSearchTerms.map(t => (
-                  <span key={t} className="text-sm px-3 py-1.5 bg-[#F8F6F1] border border-[#E8E3DA] rounded-full text-[#7A756F]">{t}</span>
-                ))}
+      <Reveal>
+        <div className="relative mb-6 overflow-clip rounded-3xl bg-ink-gradient p-6 text-white shadow-[0_24px_60px_-30px_rgba(10,34,87,.6)] sm:p-8">
+          <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:16px_16px]" />
+          <div className="relative flex flex-wrap items-center justify-between gap-6">
+            <div className="min-w-0 max-w-[480px]">
+              <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-brand-200">Transition roadmap</div>
+              <h1 className="mt-1.5 font-display text-[28px] font-extrabold leading-tight tracking-tight sm:text-[34px]">Becoming a {pathway.title}</h1>
+              <div className="mt-4 flex flex-wrap gap-2 text-[12.5px]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15"><Clock className="h-3.5 w-3.5" /> {pathway.estimated_transition_time}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15"><Gauge className="h-3.5 w-3.5" /> {pathway.difficulty} effort</span>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <RoadmapExportButton title={pathway.title} overlap={pathway.capability_overlap} time={pathway.estimated_transition_time} difficulty={pathway.difficulty} roadmap={r} />
+                <Link href={`/cv-builder?pathwayId=${pathway.id}`}><Btn size="sm" variant="outline"><PenLine className="h-4 w-4" /> Build CV</Btn></Link>
               </div>
             </div>
-          )}
-        </Card>
+            <ProgressRing value={pathway.capability_overlap} size={124} stroke={10} color="#FFFFFF" track="rgba(255,255,255,.22)" sublabel="you already have" light />
+          </div>
+        </div>
+      </Reveal>
+
+      <PageGuide
+        id="roadmap"
+        className="mb-6"
+        title="Turning a pathway into a plan"
+        encouragement="Progress beats perfection, one milestone at a time."
+        steps={[
+          { icon: <CheckCircle2 />, title: 'See what you already have', text: 'Your existing strengths are the head start. The gaps are the short list of things to build.' },
+          { icon: <Zap />, title: 'Do your first 3 actions', text: 'Small, concrete steps you can start this week. They build momentum fast.' },
+          { icon: <CalendarRange />, title: 'Follow the timeline', text: 'The 3, 6 and 12-month phases break the move into manageable stages.' },
+          { icon: <ListChecks />, title: 'Tick off milestones', text: 'Each completed milestone raises your readiness score on the dashboard.' },
+        ]}
+      />
+
+      {/* Strengths vs gaps */}
+      <Stagger className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <StaggerItem>
+          <div className="card h-full p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="font-display text-[15px] font-bold">You already have</span>
+              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11.5px] font-bold text-emerald-700">{r.existingStrengths.length}</span>
+            </div>
+            {r.existingStrengths.map(s => (
+              <div key={s} className="flex items-start gap-2.5 border-b border-line py-2.5 last:border-0">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
+                <span className="text-sm">{s}</span>
+              </div>
+            ))}
+          </div>
+        </StaggerItem>
+        <StaggerItem>
+          <div className="card h-full p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="font-display text-[15px] font-bold">Gaps to close</span>
+              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11.5px] font-bold text-amber-700">{r.skillGaps.length}</span>
+            </div>
+            {r.skillGaps.map(g => (
+              <div key={g} className="flex items-start gap-2.5 border-b border-line py-2.5 last:border-0">
+                <CircleDashed className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500" />
+                <span className="text-sm">{g}</span>
+              </div>
+            ))}
+          </div>
+        </StaggerItem>
+      </Stagger>
+
+      <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <RoadmapSection title="First 3 actions" items={r.firstThreeActions} tone="#0061F9" icon={<Zap />} />
+        <RoadmapSection title="Suggested learning" items={r.suggestedLearning} tone="#0A8FE8" icon={<GraduationCap />} />
+        <RoadmapSection title="Portfolio evidence" items={r.portfolioEvidence} tone="#0A84F0" icon={<Briefcase />} />
+      </div>
+
+      {/* Timeline */}
+      <Reveal className="mb-6">
+        <div className="card p-5 sm:p-6">
+          <div className="mb-5 font-display text-[17px] font-bold">Your 12-month timeline</div>
+          <div className="relative">
+            <div className="absolute bottom-2 left-[15px] top-2 w-[2px] bg-gradient-to-b from-[#0061F9] via-[#0A8FE8] to-[#0A84F0] opacity-30" />
+            <Stagger className="flex flex-col gap-6">
+              {phases.map(ph => (
+                <StaggerItem key={ph.label}>
+                  <div className="relative pl-11">
+                    <span className="absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full text-white shadow-lg ring-4 ring-white" style={{ background: ph.color }}>
+                      <Flag className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="text-[13px] font-bold uppercase tracking-[0.1em]" style={{ color: ph.color }}>{ph.label}</div>
+                    <ul className="mt-2 space-y-1.5 pl-0">
+                      {(ph.items ?? []).map((item, i) => (
+                        <li key={i} className="list-none rounded-lg bg-canvas px-3 py-2 text-sm leading-relaxed text-slate">{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
+        </div>
+      </Reveal>
+
+      {/* Entry routes + job search terms */}
+      {(r.entryRoutes.length > 0 || r.jobSearchTerms.length > 0) && (
+        <Reveal className="mb-6">
+          <div className="card p-5">
+            {r.entryRoutes.length > 0 && (
+              <div className="mb-5">
+                <div className="mb-3 font-display text-[15px] font-bold">Entry routes</div>
+                {r.entryRoutes.map((e, i) => (
+                  <div key={i} className="flex gap-2.5 border-b border-line py-2.5 text-sm leading-relaxed text-slate last:border-0">
+                    <DoorOpen className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand-500" />{e}
+                  </div>
+                ))}
+              </div>
+            )}
+            {r.jobSearchTerms.length > 0 && (
+              <div>
+                <div className="mb-3 font-display text-[15px] font-bold">Search terms to use</div>
+                <div className="flex flex-wrap gap-2">
+                  {r.jobSearchTerms.map(t => (
+                    <a key={t} href={`https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(t)}`} target="_blank" rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-sm text-ink no-underline transition-colors hover:border-brand-300 hover:text-brand-700">
+                      <Search className="h-3.5 w-3.5 text-slate" />{t}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </Reveal>
       )}
 
-      <Card className="mb-6">
-        <div className="text-xs font-bold tracking-widest text-[#2D2926] mb-5">YOUR MILESTONES</div>
-        <MilestoneList pathwayId={pathway.id} roadmap={r} />
-      </Card>
+      <Reveal className="mb-6">
+        <div className="card p-5 sm:p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <span className="font-display text-[17px] font-bold">Your milestones</span>
+            <LiveBadge label="Saves as you go" />
+          </div>
+          <MilestoneList pathwayId={pathway.id} roadmap={r} />
+        </div>
+      </Reveal>
 
       {/* Resources */}
-      <Card>
-        <div className="text-xs font-bold tracking-widest text-[#2D2926] mb-4">RESOURCES</div>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {[['LinkedIn Jobs', '🔍'], ['Indeed', '🔍'], ['Reed', '🔍'], ['Coursera', '📚'], ['Udemy', '📚'], ['FutureLearn', '📚']].map(([name, icon]) => (
-            <div key={String(name)}
-              className="flex items-center gap-2 px-4 py-3 bg-[#F8F6F1] border border-[#E8E3DA] rounded-xl text-sm font-medium text-[#2D2926]">
-              <span>{icon}</span><span>{name}</span>
-            </div>
-          ))}
+      <Reveal>
+        <div className="card p-5">
+          <div className="mb-4 font-display text-[15px] font-bold">Search live jobs & courses</div>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            {resources.map(x => (
+              <a key={x.name} href={x.href} target="_blank" rel="noreferrer"
+                className="group flex items-center gap-2.5 rounded-xl border border-line bg-canvas px-4 py-3 text-sm font-medium text-ink no-underline transition-all hover:-translate-y-0.5 hover:border-brand-200 hover:bg-white">
+                <span className="text-brand-500 [&>svg]:h-4 [&>svg]:w-4">{x.icon}</span>
+                <span className="flex-1">{x.name}</span>
+                <ExternalLink className="h-3.5 w-3.5 text-slate opacity-0 transition-opacity group-hover:opacity-100" />
+              </a>
+            ))}
+          </div>
         </div>
-      </Card>
+      </Reveal>
 
-      <div className="flex gap-3 mt-6 flex-wrap">
-        <Link href="/share" className="inline-flex items-center gap-2 px-6 py-3 bg-[#E07A5F] text-white rounded-xl text-sm font-medium no-underline hover:bg-[#C96848] transition-colors">
-          Share this roadmap →
-        </Link>
-        <Link href="/coach" className="inline-flex items-center gap-2 px-6 py-3 bg-transparent border border-[#E8E3DA] text-[#2D2926] rounded-xl text-sm font-medium no-underline hover:bg-[#F8F6F1] transition-colors">
-          ◎ Ask the coach
-        </Link>
-        <Link href="/outcome" className="inline-flex items-center gap-2 px-6 py-3 bg-transparent border border-[#E8E3DA] text-[#2D2926] rounded-xl text-sm font-medium no-underline hover:bg-[#F8F6F1] transition-colors">
-          🎯 Log my outcome
-        </Link>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link href="/share"><Btn><Share2 className="h-4 w-4" /> Share this roadmap</Btn></Link>
+        <Link href="/coach"><Btn variant="outline"><MessageCircle className="h-4 w-4" /> Ask the coach</Btn></Link>
+        <Link href="/outcome"><Btn variant="outline"><Trophy className="h-4 w-4" /> Log my outcome</Btn></Link>
       </div>
     </div>
   )

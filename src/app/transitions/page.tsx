@@ -1,3 +1,6 @@
+import { PageGuide } from '@/components/motion/PageGuide'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { LiveDot } from '@/components/motion'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase-server'
 import {
@@ -45,17 +48,11 @@ export default async function TransitionsPage({ searchParams }: PageProps) {
 
   return (
     <div className="page-shell">
-      <div className="mb-8">
-        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#EBF5F3] text-[#3D8A7A]">
-          Transition records
-        </span>
-        <h1 className="page-title mt-3 mb-3">
-          Real transitions, real timelines
-        </h1>
-        <p className="text-[#7A756F] max-w-xl leading-relaxed">
-          These are actual moves logged by people on this platform — not predictions or AI estimates. Every story is anonymised and shared with permission.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={<><LiveDot color="#0A8FE8" /> Transition records</>}
+        title="Real transitions, real timelines"
+        subtitle="Actual moves logged by people on Youbility, not predictions or AI estimates. Every story is anonymised and shared with permission."
+      />
 
       {roleOptions.fromRoles.length > 0 && (
         <div className="mb-8">
@@ -69,17 +66,17 @@ export default async function TransitionsPage({ searchParams }: PageProps) {
       )}
 
       {showStatsBanner && pairStat && medianMonths != null && (
-        <div className="mb-6 px-5 py-4 rounded-xl bg-[#EBF5F3] border border-[#3D8A7A30] text-sm text-[#2D2926]">
-          <span className="font-semibold text-[#3D8A7A]">
+        <div className="mb-6 px-5 py-4 rounded-xl bg-[#E3F4FE] border border-[#3D8A7A30] text-sm text-[#0A2257]">
+          <span className="font-semibold text-[#0A8FE8]">
             {pairStat.transition_count} people made this move · median {medianMonths} months
           </span>
         </div>
       )}
 
       {showExamples && (
-        <div className="mb-6 px-5 py-4 rounded-xl bg-[#FDF0EA] border border-[#E07A5F30]">
-          <div className="text-xs font-bold tracking-widest text-[#E07A5F] mb-1">EXAMPLE TRANSITIONS</div>
-          <p className="text-sm text-[#7A756F] leading-relaxed">
+        <div className="mb-6 px-5 py-4 rounded-xl bg-[#EAF3FF] border border-[#E07A5F30]">
+          <div className="text-xs font-bold tracking-widest text-[#0061F9] mb-1">EXAMPLE TRANSITIONS</div>
+          <p className="text-sm text-[#5B6B85] leading-relaxed">
             Real user stories appear here as people log their moves.
           </p>
         </div>
@@ -87,12 +84,12 @@ export default async function TransitionsPage({ searchParams }: PageProps) {
 
       {filteredEmpty ? (
         <div className="text-center py-16 px-6">
-          <p className="text-[#7A756F] mb-6 leading-relaxed max-w-md mx-auto">
-            No one has logged this exact move yet. Be the first —
+          <p className="text-[#5B6B85] mb-6 leading-relaxed max-w-md mx-auto">
+            No one has logged this exact move yet. Be the first.
           </p>
           <Link
             href={user ? '/outcome' : '/auth'}
-            className="inline-flex px-6 py-3 bg-[#E07A5F] text-white rounded-xl text-sm font-semibold no-underline hover:bg-[#C96848] transition-colors"
+            className="inline-flex px-6 py-3 bg-[#0061F9] text-white rounded-xl text-sm font-semibold no-underline hover:bg-[#0050D6] transition-colors"
           >
             {user ? 'Log your outcome →' : 'Sign up and log your move →'}
           </Link>
@@ -105,7 +102,7 @@ export default async function TransitionsPage({ searchParams }: PageProps) {
         </div>
       )}
 
-      <p className="text-xs text-[#7A756F] text-center leading-relaxed">
+      <p className="text-xs text-[#5B6B85] text-center leading-relaxed">
         Stories are anonymised and shared with permission.
       </p>
     </div>

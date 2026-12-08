@@ -2,29 +2,47 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase-browser'
-import { Btn } from '@/components/ui/Btn'
+import { motion, useScroll, useSpring } from 'framer-motion'
+import { Compass, KanbanSquare, LayoutDashboard, LayoutGrid, LogOut, Menu, MessageCircle, Settings, Users, X } from 'lucide-react'
+import { clsx } from 'clsx'
 import type { User } from '@supabase/supabase-js'
 import type { ReactNode } from 'react'
+import { createClient } from '@/lib/supabase-browser'
+import { Logo } from '@/components/brand/Logo'
+import { isProtected } from '@/lib/routes'
+import { NudgeBell } from '@/components/layout/NudgeBell'
 
-const PROTECTED = ['/dashboard', '/cv-upload', '/cv-review', '/cv-builder', '/questionnaire', '/generating', '/profile', '/pathways', '/roadmap', '/feedback', '/share', '/settings', '/coach', '/outcome']
 
 function NavLink({
   href,
+  icon,
   children,
   onNavigate,
 }: {
   href: string
+  icon?: ReactNode
   children: ReactNode
   onNavigate?: () => void
 }) {
+  const pathname = usePathname()
+  const active = pathname === href || (href !== '/' && pathname?.startsWith(href + '/'))
   return (
     <Link
       href={href}
       onClick={onNavigate}
-      className="flex items-center min-h-[44px] w-full md:w-auto text-sm text-[#7A756F] hover:text-[#2D2926] px-3 py-2 no-underline md:min-h-0"
+      className={clsx(
+        'relative flex items-center gap-2 min-h-[44px] w-full lg:w-auto text-[14px] font-medium px-3 py-2 no-underline lg:min-h-0 rounded-lg transition-colors',
+        active ? 'text-brand-700' : 'text-slate hover:text-brand-700 hover:bg-brand-50/70',
+      )}
     >
-      {children}
+      {active && (
+        <motion.span
+          layoutId="nav-active"
+          className="absolute inset-0 rounded-lg bg-brand-50 ring-1 ring-brand-100"
+          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+        />
+      )}
+      <span className="relative flex items-center gap-2 [&>svg]:h-4 [&>svg]:w-4">{icon}{children}</span>
     </Link>
   )
 }
@@ -36,7 +54,9 @@ export default function Nav() {
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
-  const isAuth = PROTECTED.some(p => pathname?.startsWith(p))
+  const isAuth = isProtected(pathname)
+  const { scrollYProgress } = useScroll()
+  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30, mass: 0.3 })
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
@@ -68,63 +88,87 @@ export default function Nav() {
 
   const authLinks = user && isAuth ? (
     <>
-      <NavLink href="/transitions" onNavigate={closeMenu}>Transitions</NavLink>
-      <NavLink href="/dashboard" onNavigate={closeMenu}>Dashboard</NavLink>
-      <NavLink href="/coach" onNavigate={closeMenu}>Coach</NavLink>
-      <NavLink href="/settings" onNavigate={closeMenu}>Settings</NavLink>
+      <NavLink href="/dashboard" icon={<LayoutDashboard />} onNavigate={closeMenu}>Dashboard</NavLink>
+      <NavLink href="/pathways" icon={<Compass />} onNavigate={closeMenu}>Pathways</NavLink>
+      <NavLink href="/tools" icon={<LayoutGrid />} onNavigate={closeMenu}>Toolkit</NavLink>
+      <NavLink href="/tracker" icon={<KanbanSquare />} onNavigate={closeMenu}>Tracker</NavLink>
+      <NavLink href="/coach" icon={<MessageCircle />} onNavigate={closeMenu}>Coach</NavLink>
+      <NavLink href="/settings" icon={<Settings />} onNavigate={closeMenu}>Settings</NavLink>
       <button
         onClick={signOut}
-        className="flex items-center min-h-[44px] w-full md:w-auto text-sm text-[#7A756F] hover:text-[#2D2926] px-3 py-2 bg-transparent border-none cursor-pointer text-left md:min-h-0"
+        className="flex items-center gap-2 min-h-[44px] w-full lg:w-auto text-[14px] font-medium text-slate hover:text-brand-700 hover:bg-brand-50/70 rounded-lg px-3 py-2 bg-transparent border-none cursor-pointer text-left lg:min-h-0"
       >
-        Sign out
+        <LogOut className="h-4 w-4" /> <span className="lg:hidden">Sign out</span>
       </button>
-      <div className="hidden md:flex w-8 h-8 rounded-full bg-[#FDF0EA] items-center justify-center text-[#E07A5F] text-sm font-semibold flex-shrink-0">
+      <span className="hidden lg:block"><NudgeBell /></span>
+      <div className="hidden lg:flex w-9 h-9 ml-1 rounded-full bg-gradient-to-br from-[#5CC4FF] to-[#0061F9] items-center justify-center text-white text-sm font-semibold flex-shrink-0 ring-2 ring-white shadow-[0_4px_14px_-4px_rgba(0,97,249,.6)]">
         {(name || user.email || '?')[0].toUpperCase()}
       </div>
     </>
   ) : (
     <>
-      <NavLink href="/transitions" onNavigate={closeMenu}>Transitions</NavLink>
-      <div className="flex flex-col md:flex-row gap-2 w-full md:w-auto px-3 md:px-0">
-        <Btn variant="outline" size="sm" className="w-full md:w-auto" onClick={() => { closeMenu(); router.push('/auth') }}>Log in</Btn>
-        <Btn size="sm" className="w-full md:w-auto" onClick={() => { closeMenu(); router.push('/auth') }}>Get started</Btn>
+      <NavLink href="/transitions" icon={<Users />} onNavigate={closeMenu}>Transition stories</NavLink>
+      <div className="flex flex-col lg:flex-row gap-2 w-full lg:w-auto px-3 lg:px-0 lg:ml-2">
+        <button
+          onClick={() => { closeMenu(); router.push('/auth') }}
+          className="rounded-xl border border-line bg-white px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:border-brand-200 hover:text-brand-700 cursor-pointer"
+        >
+          Log in
+        </button>
+        <button
+          data-magnetic
+          onClick={() => { closeMenu(); router.push('/auth') }}
+          className="rounded-xl border-none bg-brand-gradient px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(0,97,249,.7)] transition-transform hover:-translate-y-px cursor-pointer"
+        >
+          Get started
+        </button>
       </div>
     </>
   )
 
   return (
-    <nav className="bg-white border-b border-[#E8E3DA] sticky top-0 z-50">
+    <nav className="sticky top-0 z-50 border-b border-brand-100/70 bg-white/80 backdrop-blur-xl shadow-[0_6px_24px_-14px_rgba(0,97,249,.35)]">
+      <div className="absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-24 left-1/4 h-40 w-96 rounded-full bg-[#05C8FE]/10 blur-3xl" />
+      </div>
       <div className="px-4 sm:px-6 flex items-center justify-between h-16">
-        <Link href={isAuth ? '/dashboard' : '/'} className="flex items-center gap-2.5 no-underline min-w-0">
-          <div className="w-8 h-8 bg-[#E07A5F] rounded-lg flex items-center justify-center text-white text-base flex-shrink-0">◎</div>
-          <span className="hidden sm:inline text-[17px] font-semibold text-[#2D2926] truncate" style={{ fontFamily: 'var(--font-lora), serif' }}>
-            Capability Navigator
-          </span>
+        <Link href={isAuth ? '/dashboard' : '/'} className="flex items-center gap-2.5 no-underline shrink-0">
+          <Logo />
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden lg:flex items-center gap-1">
           {authLinks}
         </div>
 
         {/* Mobile menu toggle */}
         <button
           type="button"
-          className="md:hidden flex items-center justify-center w-11 h-11 rounded-lg border border-[#E8E3DA] bg-transparent cursor-pointer text-[#2D2926]"
+          className="lg:hidden flex items-center justify-center w-11 h-11 rounded-lg border border-line bg-white cursor-pointer text-ink"
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(o => !o)}
         >
-          <span className="text-lg leading-none">{menuOpen ? '✕' : '☰'}</span>
+          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {/* Mobile dropdown */}
       {menuOpen && (
-        <div className="md:hidden border-t border-[#E8E3DA] bg-white px-2 py-2 flex flex-col">
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          className="lg:hidden border-t border-line bg-white px-2 py-2 flex flex-col overflow-hidden"
+        >
           {authLinks}
-        </div>
+        </motion.div>
       )}
+
+      {/* Scroll progress */}
+      <motion.div
+        className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-[#0061F9] via-[#0A9BFA] to-[#05DCFE]"
+        style={{ scaleX: progress }}
+      />
     </nav>
   )
 }

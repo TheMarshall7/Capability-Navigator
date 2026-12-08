@@ -2,13 +2,8 @@
 import { useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
+import { isProtected as isProtectedRoute } from '@/lib/routes'
 
-const PROTECTED = [
-  '/dashboard', '/cv-upload', '/cv-review', '/cv-builder', '/questionnaire',
-  '/generating', '/profile', '/pathways',
-  '/roadmap', '/feedback', '/share', '/settings',
-  '/coach', '/outcome',
-]
 
 export default function AuthGuard() {
   const pathname = usePathname()
@@ -24,7 +19,7 @@ export default function AuthGuard() {
       return
     }
 
-    const isProtected = PROTECTED.some(p => pathname?.startsWith(p))
+    const isProtected = isProtectedRoute(pathname)
     if (!isProtected) return
 
     supabase.auth.getUser().then(({ data: { user } }) => {

@@ -1,4 +1,8 @@
 'use client'
+import { celebrate } from '@/components/motion/celebrate'
+import { PageGuide } from '@/components/motion/PageGuide'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Star } from 'lucide-react'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
@@ -32,6 +36,7 @@ export default function FeedbackPage() {
         wrong_or_missing: wrongOrMissing || null,
       }, { onConflict: 'user_id' })
       setDone(true)
+      celebrate(null, 30)
     } catch (err) {
       console.error(err)
     } finally {
@@ -43,8 +48,8 @@ export default function FeedbackPage() {
     <div className="min-h-[60vh] flex flex-col items-center justify-center px-6 text-center">
       <div className="text-6xl mb-5">🙌</div>
       <h2 className="page-title mb-3">Thank you for your feedback</h2>
-      <p className="text-[#7A756F] max-w-sm leading-relaxed mb-8">
-        This genuinely helps us improve. The goal is for the profile to feel like a human read you — not an algorithm sorted you.
+      <p className="text-[#5B6B85] max-w-sm leading-relaxed mb-8">
+        This genuinely helps us improve. The goal is for the profile to feel like a human read you, not an algorithm sorted you.
       </p>
       <div className="flex gap-3">
         <Btn onClick={() => router.push('/dashboard')}>Back to dashboard</Btn>
@@ -54,19 +59,20 @@ export default function FeedbackPage() {
   )
 
   const pillStyle = (active: boolean) => ({
-    padding: '10px 20px', border: `1.5px solid ${active ? '#E07A5F' : '#E8E3DA'}`,
+    padding: '10px 20px', border: `1.5px solid ${active ? '#0061F9' : '#DCE6F5'}`,
     borderRadius: 99, cursor: 'pointer' as const,
-    background: active ? '#FDF0EA' : '#fff',
-    color: active ? '#E07A5F' : '#7A756F',
+    background: active ? '#EAF3FF' : '#fff',
+    color: active ? '#0061F9' : '#5B6B85',
     fontWeight: active ? 600 : 400, fontSize: 14, transition: 'all .15s',
   })
 
   return (
     <div className="page-shell-narrow max-w-[580px]">
-      <h1 className="page-title mb-2">How did we do?</h1>
-      <p className="text-[#7A756F] mb-8 leading-relaxed">
-        Version 1 success is measured by whether you feel understood — not by job applications. Your honest feedback shapes what gets better.
-      </p>
+      <PageHeader
+        eyebrow={<><Star className="h-3.5 w-3.5" /> Your feedback</>}
+        title="How did we do?"
+        subtitle="We measure success by whether you feel understood, not by job applications. Your honest feedback shapes what gets better."
+      />
 
       <div className="flex flex-col gap-8">
         {/* Accuracy */}
@@ -75,13 +81,13 @@ export default function FeedbackPage() {
           <div className="flex gap-3">
             {[1, 2, 3, 4, 5].map(n => (
               <div key={n} onClick={() => setAccuracy(n)}
-                className="w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer font-semibold text-base transition-all"
-                style={{ border: `1.5px solid ${accuracy === n ? '#E07A5F' : '#E8E3DA'}`, background: accuracy === n ? '#E07A5F' : '#fff', color: accuracy === n ? '#fff' : '#7A756F' }}>
+                className="w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer font-semibold text-base transition-all hover:-translate-y-0.5 hover:shadow-card"
+                style={{ border: `1.5px solid ${accuracy === n ? '#0061F9' : '#DCE6F5'}`, background: accuracy === n ? '#0061F9' : '#fff', color: accuracy === n ? '#fff' : '#5B6B85' }}>
                 {n}
               </div>
             ))}
           </div>
-          <div className="flex justify-between mt-2 text-xs text-[#7A756F]"><span>Not accurate</span><span>Very accurate</span></div>
+          <div className="flex justify-between mt-2 text-xs text-[#5B6B85]"><span>Not accurate</span><span>Very accurate</span></div>
         </div>
 
         {/* Revealed */}
@@ -107,7 +113,7 @@ export default function FeedbackPage() {
         {/* Text */}
         <div>
           <label className="block font-medium text-[15px] mb-2">What felt most accurate?</label>
-          <Textarea placeholder="Anything — even one sentence helps." value={mostAccurate} onChange={e => setMostAccurate(e.target.value)} />
+          <Textarea placeholder="Anything, even one sentence helps." value={mostAccurate} onChange={e => setMostAccurate(e.target.value)} />
         </div>
         <div>
           <label className="block font-medium text-[15px] mb-2">What felt wrong or missing?</label>

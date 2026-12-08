@@ -16,7 +16,7 @@ const PROFILES = [
     id: 'nurse', label: 'Nurse', emoji: '◆',
     capability: 'Complex Stakeholder Management & Patient Advocacy',
     sectors: [
-      { name: 'NHS / Hospital', role: 'Band 5–6 Nurse', low: 28000, high: 38000 },
+      { name: 'NHS / Hospital', role: 'Band 5 to 6 Nurse', low: 28000, high: 38000 },
       { name: 'HealthTech', role: 'Customer Success Manager', low: 42000, high: 58000 },
       { name: 'Pharmaceutical', role: 'Medical Science Liaison', low: 52000, high: 72000 },
       { name: 'Management Consulting', role: 'Healthcare Consultant', low: 62000, high: 88000 },
@@ -87,18 +87,18 @@ function SalaryBar({ sector, index, maxHigh, run, delay }: {
     <div ref={ref} style={{ marginBottom: 18 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
         <div>
-          <span style={{ fontSize: 13, fontWeight: 600, color: base ? 'rgba(255,255,255,.35)' : '#FAFAF8' }}>{sector.name}</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: base ? 'rgba(255,255,255,.35)' : '#FAFCFF' }}>{sector.name}</span>
           <span style={{ fontSize: 12, color: 'rgba(255,255,255,.25)', marginLeft: 8 }}>{sector.role}</span>
         </div>
-        <span style={{ fontSize: 13, fontWeight: 700, color: base ? 'rgba(255,255,255,.3)' : '#E07A5F' }}>
-          {(run && inView) ? `${fmt(lo)} – ${fmt(hi)}` : `${fmt(sector.low)} – ${fmt(sector.high)}`}
+        <span style={{ fontSize: 13, fontWeight: 700, color: base ? 'rgba(255,255,255,.3)' : '#0061F9' }}>
+          {(run && inView) ? `${fmt(lo)} to ${fmt(hi)}` : `${fmt(sector.low)} to ${fmt(sector.high)}`}
         </span>
       </div>
       <div style={{ position: 'relative', height: 8, background: 'rgba(255,255,255,.05)', borderRadius: 99 }}>
         <div style={{
           position: 'absolute', top: 0, bottom: 0, left: `${lp}%`,
           width: (run && inView) ? `${wp}%` : '0%',
-          background: base ? 'rgba(255,255,255,.15)' : 'linear-gradient(90deg,#E07A5F90,#E07A5F)',
+          background: base ? 'rgba(255,255,255,.15)' : 'linear-gradient(90deg,#E07A5F90,#0061F9)',
           borderRadius: 99,
           transition: `width .8s cubic-bezier(.16,1,.3,1) ${delay}ms`,
           boxShadow: base ? 'none' : '0 0 10px #E07A5F40',
@@ -126,15 +126,15 @@ export default function SalaryBridgeSection() {
   }, [])
 
   return (
-    <div ref={ref} style={{ background: '#111009', borderTop: '1px solid rgba(255,255,255,.05)', padding: 'clamp(48px, 10vw, 100px) 0' }}>
+    <div ref={ref} style={{ background: '#072D6E', borderTop: '1px solid rgba(255,255,255,.05)', padding: 'clamp(48px, 10vw, 100px) 0' }}>
       <div style={{ maxWidth: 900, margin: '0 auto', padding: '0 clamp(16px, 4vw, 32px)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-          <div style={{ width: 28, height: 1, background: '#E07A5F' }} />
-          <span style={{ fontSize: 11, letterSpacing: 2, color: '#E07A5F', fontWeight: 600 }}>THE SALARY BRIDGE</span>
+          <div style={{ width: 28, height: 1, background: '#0061F9' }} />
+          <span style={{ fontSize: 11, letterSpacing: 2, color: '#0061F9', fontWeight: 600 }}>THE SALARY BRIDGE</span>
         </div>
-        <h2 style={{ fontFamily: 'var(--font-lora)', fontSize: 'clamp(30px,4vw,50px)', color: '#FAFAF8', lineHeight: 1.15, marginBottom: 16 }}>
-          The same capability.<br /><em style={{ color: '#E07A5F' }}>Three different valuations.</em>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,4vw,50px)', color: '#FAFCFF', lineHeight: 1.15, marginBottom: 16 }}>
+          The same capability.<br /><span style={{ background: 'linear-gradient(100deg,#5CC4FF,#1A8CFB 50%,#05C8FE)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Three different valuations.</span>
         </h2>
         <p style={{ fontSize: 15, color: 'rgba(255,255,255,.4)', lineHeight: 1.8, maxWidth: 500, marginBottom: 48 }}>
           The market doesn't pay for what you know. It pays for which industry you're selling it to.
@@ -144,12 +144,12 @@ export default function SalaryBridgeSection() {
         <div style={{ display: 'flex', gap: 8, marginBottom: 40, flexWrap: 'nowrap', overflowX: 'auto', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', paddingBottom: 4 }}>
           {PROFILES.map((sp, i) => (
             <button key={sp.id} onClick={() => setActive(i)} style={{
-              padding: '9px 18px', border: `1px solid ${active === i ? '#E07A5F' : 'rgba(255,255,255,.1)'}`,
+              padding: '9px 18px', border: `1px solid ${active === i ? '#0061F9' : 'rgba(255,255,255,.1)'}`,
               borderRadius: 99, cursor: 'pointer',
               background: active === i ? '#E07A5F15' : 'transparent',
-              color: active === i ? '#E07A5F' : 'rgba(255,255,255,.4)',
+              color: active === i ? '#0061F9' : 'rgba(255,255,255,.4)',
               fontSize: 13, fontWeight: active === i ? 600 : 400,
-              fontFamily: 'var(--font-dm-sans)', transition: 'all .2s', flexShrink: 0,
+              fontFamily: 'var(--font-body)', transition: 'all .2s', flexShrink: 0,
             }}>
               {sp.emoji} {sp.label}
             </button>
@@ -157,9 +157,9 @@ export default function SalaryBridgeSection() {
         </div>
 
         {/* Capability label */}
-        <div style={{ marginBottom: 32, padding: '18px 22px', background: 'rgba(255,255,255,.03)', borderRadius: 14, borderLeft: '3px solid rgba(224,122,95,.4)' }}>
+        <div style={{ marginBottom: 32, padding: '18px 22px', background: 'rgba(255,255,255,.03)', borderRadius: 14, borderLeft: '3px solid rgba(0,97,249,.4)' }}>
           <div style={{ fontSize: 11, letterSpacing: 1.5, color: 'rgba(255,255,255,.25)', marginBottom: 6 }}>CAPABILITY BEING PRICED</div>
-          <div style={{ fontSize: 16, fontWeight: 600, color: '#FAFAF8' }}>{p.capability}</div>
+          <div style={{ fontSize: 16, fontWeight: 600, color: '#FAFCFF' }}>{p.capability}</div>
         </div>
 
         {/* Scale labels */}
@@ -176,10 +176,10 @@ export default function SalaryBridgeSection() {
         </div>
 
         {/* Gap callout */}
-        <div style={{ marginTop: 28, padding: '20px 24px', background: 'rgba(224,122,95,.08)', border: '1px solid rgba(224,122,95,.25)', borderRadius: 16, display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div style={{ marginTop: 28, padding: '20px 24px', background: 'rgba(0,97,249,.08)', border: '1px solid rgba(0,97,249,.25)', borderRadius: 16, display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 140 }}>
-            <div style={{ fontSize: 11, letterSpacing: 1.5, color: '#E07A5F', fontWeight: 600, marginBottom: 6 }}>THE GAP</div>
-            <div style={{ fontFamily: 'var(--font-lora)', fontSize: 34, color: '#FAFAF8', fontWeight: 600 }}>
+            <div style={{ fontSize: 11, letterSpacing: 1.5, color: '#0061F9', fontWeight: 600, marginBottom: 6 }}>THE GAP</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 34, color: '#FAFCFF', fontWeight: 600 }}>
               +{inView ? fmt(gapCount) : fmt(gap)}
             </div>
             <div style={{ fontSize: 13, color: 'rgba(255,255,255,.35)', marginTop: 4 }}>
@@ -187,7 +187,7 @@ export default function SalaryBridgeSection() {
             </div>
           </div>
           <div style={{ flex: 2, minWidth: 200 }}>
-            <p style={{ fontFamily: 'var(--font-lora)', fontSize: 14, color: 'rgba(255,255,255,.5)', lineHeight: 1.8, fontStyle: 'italic' }}>
+            <p style={{ fontFamily: 'var(--font-display)', fontSize: 14, color: 'rgba(255,255,255,.5)', lineHeight: 1.8, fontStyle: 'italic' }}>
               Same capability. Same person. The difference is which industry chooses to pay for it.
             </p>
           </div>

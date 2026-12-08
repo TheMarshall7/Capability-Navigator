@@ -2,6 +2,8 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase-browser'
+import { AnimatedBar, CountUp, LiveBadge } from '@/components/motion'
+import { CheckCircle2 } from 'lucide-react'
 
 interface VelocityData {
   pathwayTitle: string
@@ -66,10 +68,10 @@ export default function CareerVelocity() {
   }, [])
 
   if (loading) return (
-    <div className="animate-pulse border border-[#E8E3DA] rounded-2xl p-5 mb-5">
-      <div className="h-4 bg-[#E8E3DA] rounded w-48 mb-3" />
-      <div className="h-2 bg-[#E8E3DA] rounded-full mb-2" />
-      <div className="h-3 bg-[#E8E3DA] rounded w-32" />
+    <div className="card p-5">
+      <div className="h-4 shimmer rounded w-48 mb-3" />
+      <div className="h-2 shimmer rounded-full mb-2" />
+      <div className="h-3 shimmer rounded w-32" />
     </div>
   )
 
@@ -79,31 +81,31 @@ export default function CareerVelocity() {
   const { pathwayTitle, pathwayId, completed, total, pct, recentlyCompleted } = data
 
   return (
-    <div className="border border-[#E8E3DA] rounded-2xl p-5 mb-5 bg-white">
+    <div className="card h-full p-5">
       <div className="flex justify-between items-start mb-3">
         <div>
-          <div className="text-xs font-bold tracking-widest text-[#7A756F] mb-1">CAREER VELOCITY</div>
+          <div className="mb-1 flex items-center gap-2"><span className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-600">Career velocity</span><LiveBadge label="Tracking" /></div>
           <div className="font-semibold text-[15px]">Toward {pathwayTitle}</div>
         </div>
         <div className="text-right">
-          <div className="text-2xl font-bold text-[#E07A5F]">{pct}%</div>
-          <div className="text-xs text-[#7A756F]">{completed}/{total} done</div>
+          <div className="font-display text-[28px] font-extrabold text-brand-600"><CountUp value={pct} suffix="%" /></div>
+          <div className="text-xs text-[#5B6B85]">{completed}/{total} done</div>
         </div>
       </div>
 
       {/* Progress bar */}
-      <div className="bg-[#E8E3DA] rounded-full h-2 mb-3 overflow-hidden">
+      <div className="bg-[#DCE6F5] rounded-full h-2 mb-3 overflow-hidden">
         <div className="h-full rounded-full transition-all duration-700"
-          style={{ width: `${pct}%`, background: pct === 100 ? '#3D8A7A' : 'linear-gradient(90deg, #E07A5F, #C96848)' }} />
+          style={{ width: `${pct}%`, background: pct === 100 ? '#0A8FE8' : 'linear-gradient(90deg, #0061F9, #0050D6)' }} />
       </div>
 
       {/* Recently completed */}
       {recentlyCompleted.length > 0 && (
         <div className="mb-3">
-          <div className="text-xs text-[#7A756F] mb-1.5">Recently completed</div>
+          <div className="text-xs text-[#5B6B85] mb-1.5">Recently completed</div>
           {recentlyCompleted.map(label => (
-            <div key={label} className="flex items-center gap-2 text-xs text-[#3D8A7A] py-0.5">
-              <span>✓</span>
+            <div key={label} className="flex items-center gap-2 text-xs text-[#0A8FE8] py-0.5">
+              <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0" />
               <span className="truncate">{label}</span>
             </div>
           ))}
@@ -112,14 +114,14 @@ export default function CareerVelocity() {
 
       {pct === 100 ? (
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-[#3D8A7A]">🎉 All milestones complete!</span>
-          <Link href="/outcome" className="text-xs text-[#E07A5F] font-medium no-underline hover:underline">
+          <span className="text-sm font-semibold text-[#0A8FE8]">🎉 All milestones complete!</span>
+          <Link href="/outcome" className="text-xs text-[#0061F9] font-medium no-underline hover:underline">
             Log your outcome →
           </Link>
         </div>
       ) : (
         <Link href={`/roadmap/${pathwayId}`}
-          className="text-sm text-[#E07A5F] font-medium no-underline hover:underline">
+          className="text-sm text-[#0061F9] font-medium no-underline hover:underline">
           Continue roadmap →
         </Link>
       )}

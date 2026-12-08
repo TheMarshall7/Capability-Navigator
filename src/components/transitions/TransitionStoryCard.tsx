@@ -12,22 +12,19 @@ export default function TransitionStoryCard({ transition, variant = 'light' }: T
 
   return (
     <div
-      className="rounded-2xl p-5 flex flex-col h-full"
-      style={{
-        background: dark ? 'rgba(255,255,255,.04)' : '#FFF',
-        border: dark ? '1px solid rgba(255,255,255,.08)' : '1px solid #E8E3DA',
-      }}
+      className={dark ? 'rounded-2xl p-5 flex flex-col h-full transition-colors hover:bg-white/[0.07]' : 'card card-hover relative overflow-hidden p-5 flex flex-col h-full'}
+      style={dark ? { background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)' } : undefined}
     >
       <div className="mb-4">
         <div
           className="text-xs mb-1"
-          style={{ color: dark ? 'rgba(255,255,255,.35)' : '#7A756F' }}
+          style={{ color: dark ? 'rgba(255,255,255,.35)' : '#5B6B85' }}
         >
           {transition.original_role} →
         </div>
         <div
           className="text-xl font-semibold leading-tight break-words"
-          style={{ fontFamily: 'var(--font-lora)', color: dark ? '#FAFAF8' : '#2D2926' }}
+          style={{ fontFamily: 'var(--font-display)', color: dark ? '#FAFCFF' : '#0A2257' }}
         >
           {transition.new_role}
         </div>
@@ -37,7 +34,7 @@ export default function TransitionStoryCard({ transition, variant = 'light' }: T
         {transition.time_taken_months != null && (
           <span
             className="text-xs font-semibold px-2.5 py-1 rounded-full"
-            style={{ background: dark ? 'rgba(255,255,255,.08)' : '#F8F6F1', color: dark ? 'rgba(255,255,255,.6)' : '#7A756F' }}
+            style={{ background: dark ? 'rgba(255,255,255,.08)' : '#F5F8FD', color: dark ? 'rgba(255,255,255,.6)' : '#5B6B85' }}
           >
             {transition.time_taken_months} mo
           </span>
@@ -45,7 +42,7 @@ export default function TransitionStoryCard({ transition, variant = 'light' }: T
         {transition.salary_change && (
           <span
             className="text-xs font-semibold px-2.5 py-1 rounded-full"
-            style={{ background: dark ? '#3D8A7A20' : '#EBF5F3', color: '#3D8A7A' }}
+            style={{ background: dark ? '#3D8A7A20' : '#E3F4FE', color: '#0A8FE8' }}
           >
             {salaryDirectionBadge(transition.salary_change)} salary
           </span>
@@ -55,7 +52,7 @@ export default function TransitionStoryCard({ transition, variant = 'light' }: T
       {transition.headline && (
         <p
           className="text-sm font-medium mb-2 leading-relaxed"
-          style={{ color: dark ? 'rgba(255,255,255,.7)' : '#2D2926' }}
+          style={{ color: dark ? 'rgba(255,255,255,.7)' : '#0A2257' }}
         >
           {transition.headline}
         </p>
@@ -65,10 +62,10 @@ export default function TransitionStoryCard({ transition, variant = 'light' }: T
         <blockquote
           className="text-sm leading-relaxed flex-1"
           style={{
-            fontFamily: 'var(--font-lora)',
+            fontFamily: 'var(--font-display)',
             fontStyle: 'italic',
-            color: dark ? 'rgba(255,255,255,.45)' : '#7A756F',
-            borderLeft: `2px solid ${dark ? 'rgba(255,255,255,.15)' : '#E8E3DA'}`,
+            color: dark ? 'rgba(255,255,255,.45)' : '#5B6B85',
+            borderLeft: `2px solid ${dark ? 'rgba(255,255,255,.15)' : '#DCE6F5'}`,
             paddingLeft: 12,
             margin: 0,
           }}

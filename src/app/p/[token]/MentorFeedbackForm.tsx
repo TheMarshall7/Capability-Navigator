@@ -31,28 +31,28 @@ export default function MentorFeedbackForm({ shareLinkId, name }: { shareLinkId:
   }
 
   if (done) return (
-    <div className="text-center py-10 px-6 bg-[#EBF5F3] rounded-2xl border border-[#3D8A7A]">
+    <div className="text-center py-10 px-6 bg-[#E3F4FE] rounded-2xl border border-[#0A8FE8]">
       <div className="text-4xl mb-3">💙</div>
-      <h3 className="text-xl font-semibold mb-2" style={{ fontFamily: 'var(--font-lora)' }}>Thank you for your validation</h3>
-      <p className="text-sm text-[#7A756F] leading-relaxed">
-        Your feedback has been shared with {name}. This kind of external perspective is genuinely valuable — and rare to receive honestly.
+      <h3 className="text-xl font-semibold mb-2" style={{ fontFamily: 'var(--font-display)' }}>Thank you for your validation</h3>
+      <p className="text-sm text-[#5B6B85] leading-relaxed">
+        Your feedback has been shared with {name}. This kind of external perspective is genuinely valuable, and rare to receive honestly.
       </p>
     </div>
   )
 
   const pillStyle = (active: boolean) => ({
     padding: '9px 16px', borderRadius: 99, cursor: 'pointer' as const, fontSize: 14,
-    border: `1.5px solid ${active ? '#E07A5F' : '#E8E3DA'}`,
-    background: active ? '#FDF0EA' : '#fff',
-    color: active ? '#E07A5F' : '#7A756F',
+    border: `1.5px solid ${active ? '#0061F9' : '#DCE6F5'}`,
+    background: active ? '#EAF3FF' : '#fff',
+    color: active ? '#0061F9' : '#5B6B85',
     fontWeight: active ? 600 : 400, transition: 'all .15s',
   })
 
   return (
-    <div className="bg-white border border-[#E8E3DA] rounded-2xl overflow-hidden">
-      <div className="px-6 py-4 bg-[#F8F6F1] border-b border-[#E8E3DA]">
+    <div className="bg-white border border-[#DCE6F5] rounded-2xl overflow-hidden">
+      <div className="px-6 py-4 bg-[#F5F8FD] border-b border-[#DCE6F5]">
         <div className="font-semibold text-[15px]">Leave your validation</div>
-        <div className="text-sm text-[#7A756F] mt-0.5">No account needed · Takes 2 minutes</div>
+        <div className="text-sm text-[#5B6B85] mt-0.5">No account needed · Takes 2 minutes</div>
       </div>
 
       <div className="p-6 flex flex-col gap-6">
@@ -68,7 +68,7 @@ export default function MentorFeedbackForm({ shareLinkId, name }: { shareLinkId:
         <div>
           <label className="block font-medium text-[15px] mb-2">What strengths do you think this person has?</label>
           <Textarea
-            placeholder="Your honest perspective — even if it differs from the AI output."
+            placeholder="Your honest perspective, even if it differs from the AI output."
             value={strengths}
             onChange={e => setStrengths(e.target.value)}
           />

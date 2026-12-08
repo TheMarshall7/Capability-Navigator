@@ -1,29 +1,37 @@
 import type { Metadata, Viewport } from 'next'
-import { DM_Sans, Lora } from 'next/font/google'
+import { Inter, Nunito, Plus_Jakarta_Sans } from 'next/font/google'
 import Nav from '@/components/layout/Nav'
 import AuthGuard from '@/components/layout/AuthGuard'
+import { Backdrop } from '@/components/motion/Backdrop'
+import { InteractionLayer } from '@/components/motion/InteractionLayer'
+import { HelpCenter } from '@/components/help/HelpCenter'
 import './globals.css'
 
-const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans', display: 'swap' })
-const lora = Lora({ subsets: ['latin'], variable: '--font-lora', display: 'swap' })
+const inter = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
+const nunito = Nunito({ subsets: ['latin'], variable: '--font-logo', display: 'swap', weight: ['800', '900'] })
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-display', display: 'swap', weight: ['500', '600', '700', '800'] })
 
 export const metadata: Metadata = {
-  title: "Capability Navigator — Discover what you're capable of becoming",
-  description: "Upload your CV, answer a few questions, and receive an AI-generated capability profile with career pathways and transition steps.",
+  title: 'Youbility: Discover what you’re capable of becoming',
+  description: 'Youbility reads what your CV can’t say for itself. Upload your CV, answer a few questions, and get an AI capability profile, career pathways and a step-by-step transition plan.',
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#0B1733',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${lora.variable}`}>
-      <body className="min-h-screen font-sans antialiased" style={{ background: '#F8F6F1', color: '#2D2926' }}>
+    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${nunito.variable}`}>
+      <body className="min-h-screen font-sans antialiased text-ink">
+        <Backdrop />
+        <InteractionLayer />
         <AuthGuard />
         <Nav />
         <main>{children}</main>
+        <HelpCenter />
       </body>
     </html>
   )

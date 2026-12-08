@@ -1,9 +1,11 @@
-
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase-server'
-import { Card } from '@/components/ui/Card'
-import { Badge } from '@/components/ui/Badge'
+import { Btn } from '@/components/ui/Btn'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { LiveDot, ProgressRing, Stagger, StaggerItem } from '@/components/motion'
+import { PageGuide } from '@/components/motion/PageGuide'
+import { Clock, Compass, Footprints, Gauge, Map, PenLine, Plus, Puzzle, Star } from 'lucide-react'
 import {
   getSimilarTransitions,
   getTransitionStats,
@@ -12,9 +14,24 @@ import {
 } from '@/lib/transitions'
 import SimilarTransitions from '@/components/transitions/SimilarTransitions'
 
-function DifficultyDot({ d }: { d: string }) {
-  const colors: Record<string, string> = { Low: '#3D8A7A', Medium: '#E8A838', High: '#E07A5F' }
-  return <span className="inline-block w-2 h-2 rounded-full mr-1.5" style={{ background: colors[d] || '#7A756F' }} />
+const DIFF: Record<string, { label: string; cls: string; bars: number }> = {
+  Low: { label: 'Low', cls: 'text-emerald-700 bg-emerald-50 ring-emerald-200', bars: 1 },
+  Medium: { label: 'Medium', cls: 'text-amber-700 bg-amber-50 ring-amber-200', bars: 2 },
+  High: { label: 'High', cls: 'text-rose-700 bg-rose-50 ring-rose-200', bars: 3 },
+}
+
+function Difficulty({ d }: { d: string }) {
+  const x = DIFF[d] ?? { label: d, cls: 'text-slate bg-canvas ring-line', bars: 2 }
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold ring-1 ${x.cls}`}>
+      <span className="flex items-end gap-[2px]">
+        {[1, 2, 3].map(n => (
+          <span key={n} className="w-[3px] rounded-sm" style={{ height: 4 + n * 3, background: 'currentColor', opacity: n <= x.bars ? 1 : 0.25 }} />
+        ))}
+      </span>
+      {x.label} effort
+    </span>
+  )
 }
 
 export default async function PathwaysPage() {
@@ -45,13 +62,24 @@ export default async function PathwaysPage() {
 
   return (
     <div className="page-shell-wide">
-      <div className="mb-8">
-        <Badge color="teal">Based on your capability profile</Badge>
-        <h1 className="page-title mt-3 mb-3">Your suggested pathways</h1>
-        <p className="text-[#7A756F] max-w-xl leading-relaxed">
-          Realistic directions based on your existing capabilities. The overlap percentage shows how much of each role you can already do — not how much you are "worth".
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={<><Compass className="h-3.5 w-3.5" /> Based on your capability profile</>}
+        title="Your suggested pathways"
+        subtitle={<>Realistic directions based on what you can already do. The overlap shows how much of each role you can do <em>today</em>, not how much you’re “worth”.</>}
+      />
+
+      <PageGuide
+        id="pathways"
+        className="mb-6"
+        title="Choosing a pathway"
+        encouragement="Curious about a role we didn’t suggest? Try the What-If Explorer in the Toolkit."
+        steps={[
+          { icon: <Gauge />, title: 'Compare your overlap', text: 'The bar shows how much of each role your existing abilities already cover. Higher means a shorter jump.' },
+          { icon: <Puzzle />, title: 'Check the gaps', text: 'Capability gaps are the specific skills to build. Most are learnable in weeks, not years.' },
+          { icon: <Map />, title: 'Open the roadmap', text: 'Each pathway has a step-by-step 3, 6 and 12-month plan with milestones you can tick off.' },
+          { icon: <PenLine />, title: 'Build a tailored CV', text: 'Generate a CV rewritten for that pathway, then download it as a polished PDF or Word file.' },
+        ]}
+      />
 
       <SimilarTransitions
         transitions={similarTransitions}
@@ -59,87 +87,80 @@ export default async function PathwaysPage() {
         variant="pathways"
       />
 
-      <div className="flex flex-col gap-5">
+      <Stagger className="flex flex-col gap-5">
         {pathways.map((p, i) => {
           const missing: string[] = p.missing_skills_json || []
           const evidence = matchPathwayStat(transitionStats, userRole, p.title)
           const medianMonths = evidence?.median_months != null
             ? Math.round(evidence.median_months)
             : null
+          const top = i === 0
 
           return (
-            <Card key={p.id} className="!border-l-4" style={{ borderLeftColor: i === 0 ? '#E07A5F' : '#E8E3DA' }}>
-              <div className="flex justify-between items-start flex-wrap gap-3 mb-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2 flex-wrap">
-                    <h3 className="text-xl font-semibold">{p.title}</h3>
-                    {i === 0 && <Badge color="accent">Top match</Badge>}
-                  </div>
-                  <p className="text-sm text-[#7A756F] leading-relaxed max-w-lg">{p.match_reason}</p>
-                </div>
-                <div className="text-right flex-shrink-0">
-                  <div className="text-3xl font-bold text-[#E07A5F]">{p.capability_overlap}%</div>
-                  <div className="text-xs text-[#7A756F]">current overlap</div>
-                </div>
-              </div>
-
-              {evidence && medianMonths != null && (
-                <div className="mb-4 inline-flex max-w-full items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#EBF5F3] text-[#3D8A7A] border border-[#3D8A7A30] leading-relaxed">
-                  ✓ {evidence.transition_count} people made this exact move · median {medianMonths} months
-                </div>
-              )}
-
-              {/* Progress bar */}
-              <div className="bg-[#E8E3DA] rounded-full h-1.5 mb-4 overflow-hidden">
-                <div className="h-full rounded-full transition-all" style={{ width: `${p.capability_overlap}%`, background: i === 0 ? '#E07A5F' : '#3D8A7A' }} />
-              </div>
-
-              <div className="flex gap-6 flex-wrap mb-4">
-                <div>
-                  <div className="text-xs text-[#7A756F] mb-1">Difficulty</div>
-                  <div className="text-sm font-medium flex items-center">
-                    <DifficultyDot d={p.difficulty} />
-                    <span style={{ color: p.difficulty === 'Low' ? '#3D8A7A' : p.difficulty === 'High' ? '#E07A5F' : '#E8A838' }}>{p.difficulty}</span>
+            <StaggerItem key={p.id}>
+              <div className={`card relative overflow-hidden p-5 sm:p-6 ${top ? 'ring-2 ring-brand-500/70' : ''}`}>
+                {top && <div className="absolute inset-x-0 top-0 h-1 bg-brand-gradient" />}
+                <div className="flex flex-wrap items-start gap-5">
+                  <ProgressRing value={p.capability_overlap} size={92} stroke={8} color={top ? '#0061F9' : '#0A8FE8'} sublabel="overlap" />
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                      <h3 className="font-display text-[20px] font-bold text-ink">{p.title}</h3>
+                      {top && <span className="inline-flex items-center gap-1 rounded-full bg-brand-600 px-2.5 py-0.5 text-[11.5px] font-semibold text-white"><Star className="h-3 w-3 fill-white" /> Top match</span>}
+                    </div>
+                    <p className="max-w-[560px] text-sm leading-relaxed text-slate">{p.match_reason}</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <Difficulty d={p.difficulty} />
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 text-[12px] font-semibold text-ink ring-1 ring-line">
+                        <Clock className="h-3.5 w-3.5 text-slate" /> {p.estimated_transition_time}
+                      </span>
+                      {evidence && medianMonths != null && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-light px-2.5 py-1 text-[12px] font-semibold text-sky ring-1 ring-[#C3E6FC]">
+                          <LiveDot color="#0A8FE8" /> {evidence.transition_count} people made this move · median {medianMonths} mo
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <div className="text-xs text-[#7A756F] mb-1">Timeline</div>
-                  <div className="text-sm font-medium">{p.estimated_transition_time}</div>
-                </div>
-              </div>
 
-              {missing.length > 0 && (
-                <div className="mb-4">
-                  <div className="text-xs font-semibold text-[#7A756F] mb-2">CAPABILITY GAPS</div>
-                  <div className="flex flex-wrap gap-2">
-                    {missing.map(m => (
-                      <span key={m} className="text-xs px-3 py-1 rounded-full" style={{ background: '#FEF7E8', color: '#E8A838' }}>{m}</span>
-                    ))}
+                {missing.length > 0 && (
+                  <div className="mt-5">
+                    <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-slate">Capability gaps to build</div>
+                    <div className="flex flex-wrap gap-2">
+                      {missing.map(m => (
+                        <span key={m} className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-amber-300 bg-amber-50/60 px-2.5 py-1 text-[12.5px] font-medium text-amber-800">
+                          <Plus className="h-3 w-3" /> {m}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {p.first_step && (
-                <div className="p-3 rounded-xl mb-4" style={{ background: '#FDF0EA' }}>
-                  <div className="text-xs font-bold text-[#E07A5F] mb-1.5">FIRST STEP</div>
-                  <div className="text-sm text-[#2D2926] leading-relaxed">{p.first_step}</div>
-                </div>
-              )}
+                {p.first_step && (
+                  <div className="mt-5 flex gap-3 rounded-xl bg-brand-50/70 p-3.5">
+                    <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-white text-brand-600 shadow-card"><Footprints className="h-4 w-4" /></span>
+                    <div>
+                      <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-600">Your first step</div>
+                      <div className="mt-0.5 text-sm leading-relaxed text-ink">{p.first_step}</div>
+                    </div>
+                  </div>
+                )}
 
-              <div className="flex flex-wrap gap-3">
-                <Link href={`/roadmap/${p.id}`}
-                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 bg-[#E07A5F] text-white rounded-xl text-sm font-medium no-underline hover:bg-[#C96848] transition-colors">
-                  View full roadmap →
-                </Link>
-                <Link href={`/cv-builder?pathwayId=${p.id}`}
-                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 bg-transparent border border-[#E8E3DA] text-[#2D2926] rounded-xl text-sm font-medium no-underline hover:bg-[#F8F6F1] transition-colors">
-                  Build a CV for this pathway →
-                </Link>
+                <div className="mt-5 flex flex-wrap gap-2.5">
+                  <Link href={`/roadmap/${p.id}`} className="w-full no-underline sm:w-auto">
+                    <Btn size="sm" className="w-full sm:w-auto"><Map className="h-4 w-4" /> View full roadmap</Btn>
+                  </Link>
+                  <Link href={`/cv-builder?pathwayId=${p.id}`} className="w-full no-underline sm:w-auto">
+                    <Btn size="sm" variant="outline" className="w-full sm:w-auto"><PenLine className="h-4 w-4" /> Build a CV for this pathway</Btn>
+                  </Link>
+                  <Link href="/tools/credential-bridge" className="w-full no-underline sm:w-auto">
+                    <Btn size="sm" variant="ghost" className="w-full sm:w-auto">No formal qualification? Bridge it</Btn>
+                  </Link>
+                </div>
               </div>
-            </Card>
+            </StaggerItem>
           )
         })}
-      </div>
+      </Stagger>
     </div>
   )
 }

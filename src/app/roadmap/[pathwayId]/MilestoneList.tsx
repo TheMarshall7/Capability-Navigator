@@ -1,4 +1,8 @@
 'use client'
+import { motion } from 'framer-motion'
+import { Check } from 'lucide-react'
+import { AnimatedBar, CountUp } from '@/components/motion'
+import { celebrate } from '@/components/motion/celebrate'
 import { useState, useEffect } from 'react'
 import type { Roadmap } from '@/types'
 
@@ -19,10 +23,10 @@ const PHASE_LABELS: Record<string, string> = {
 }
 
 const PHASE_COLORS: Record<string, string> = {
-  immediate: '#E07A5F',
-  '3-month': '#E07A5F',
-  '6-month': '#3D8A7A',
-  '12-month': '#7C6AF0',
+  immediate: '#0061F9',
+  '3-month': '#0061F9',
+  '6-month': '#0A8FE8',
+  '12-month': '#0A84F0',
 }
 
 function deriveMilestones(roadmap: Roadmap, pathwayId: string) {
@@ -78,7 +82,8 @@ export default function MilestoneList({ pathwayId, roadmap }: { pathwayId: strin
     load()
   }, [pathwayId])
 
-  const toggle = async (id: string, current: boolean) => {
+  const toggle = async (id: string, current: boolean, el?: Element | null) => {
+    if (!current) celebrate(el ?? null, 22)
     setToggling(id)
     setError('')
 
@@ -115,9 +120,9 @@ export default function MilestoneList({ pathwayId, roadmap }: { pathwayId: strin
   const phases = ['immediate', '3-month', '6-month', '12-month']
 
   if (loading) return (
-    <div className="animate-pulse">
-      <div className="h-6 bg-[#E8E3DA] rounded w-48 mb-4" />
-      {[1, 2, 3].map(i => <div key={i} className="h-10 bg-[#E8E3DA] rounded-xl mb-2" />)}
+    <div>
+      <div className="h-6 shimmer rounded w-48 mb-4" />
+      {[1, 2, 3].map(i => <div key={i} className="h-10 shimmer rounded-xl mb-2" />)}
     </div>
   )
 
@@ -129,14 +134,11 @@ export default function MilestoneList({ pathwayId, roadmap }: { pathwayId: strin
       <div className="flex items-center justify-between mb-4">
         <div>
           <div className="font-semibold text-sm">Your progress</div>
-          <div className="text-xs text-[#7A756F] mt-0.5">{completed} of {total} milestones completed</div>
+          <div className="text-xs text-[#5B6B85] mt-0.5">{completed} of {total} milestones completed</div>
         </div>
-        <div className="text-2xl font-bold text-[#E07A5F]">{pct}%</div>
+        <div className="font-display text-[26px] font-extrabold text-brand-600"><CountUp value={pct} suffix="%" /></div>
       </div>
-      <div className="bg-[#E8E3DA] rounded-full h-2 mb-6 overflow-hidden">
-        <div className="h-full rounded-full transition-all duration-500"
-          style={{ width: `${pct}%`, background: 'linear-gradient(90deg, #E07A5F, #C96848)' }} />
-      </div>
+      <AnimatedBar value={pct} height={8} className="mb-6" color="linear-gradient(90deg, #1A8CFB, #0050D6)" />
 
       {error && (
         <div className="text-sm text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-4 py-3 mb-4">
@@ -157,19 +159,19 @@ export default function MilestoneList({ pathwayId, roadmap }: { pathwayId: strin
             <div className="flex flex-col gap-2">
               {items.map(m => (
                 <div key={m.id}
-                  onClick={() => toggling !== m.id && toggle(m.id, m.completed)}
-                  className="flex items-start gap-3 p-3 rounded-xl cursor-pointer transition-all hover:bg-[#F8F6F1]"
+                  onClick={e => toggling !== m.id && toggle(m.id, m.completed, e.currentTarget.querySelector('div') ?? e.currentTarget)}
+                  className="flex items-start gap-3 p-3 rounded-xl cursor-pointer transition-all hover:bg-[#F5F8FD]"
                   style={{ opacity: toggling === m.id ? 0.6 : 1 }}>
-                  <div className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all"
-                    style={{ borderColor: m.completed ? color : '#E8E3DA', background: m.completed ? color : 'transparent' }}>
-                    {m.completed && <span className="text-white text-[10px] font-bold">✓</span>}
-                  </div>
+                  <motion.div animate={{ scale: m.completed ? [1, 1.25, 1] : 1 }} transition={{ duration: 0.35 }} className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors"
+                    style={{ borderColor: m.completed ? color : '#DCE6F5', background: m.completed ? color : 'transparent' }}>
+                    {m.completed && <Check className="h-3 w-3 text-white" strokeWidth={3.5} />}
+                  </motion.div>
                   <span className="text-sm leading-relaxed flex-1"
-                    style={{ color: m.completed ? '#7A756F' : '#2D2926', textDecoration: m.completed ? 'line-through' : 'none' }}>
+                    style={{ color: m.completed ? '#5B6B85' : '#0A2257', textDecoration: m.completed ? 'line-through' : 'none' }}>
                     {m.label}
                   </span>
                   {m.completed && m.completed_at && (
-                    <span className="text-xs text-[#7A756F] flex-shrink-0 mt-0.5">
+                    <span className="text-xs text-[#5B6B85] flex-shrink-0 mt-0.5">
                       {new Date(m.completed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                     </span>
                   )}
