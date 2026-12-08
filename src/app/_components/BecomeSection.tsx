@@ -99,7 +99,7 @@ export default function BecomeSection() {
           <div key={i} onClick={() => setActive(i)} style={{
             background: '#FFFFFF',
             border: `1px solid ${active === i ? tr.accent : '#D3E0F5'}`,
-            borderRadius: 20, padding: 24, cursor: 'pointer', transition: 'all .3s',
+            borderRadius: 20, padding: 24, cursor: 'pointer', transition: 'transform .3s ease, border-color .3s ease',
             transform: active === i ? 'translateY(-2px)' : 'none',
             boxShadow: active === i ? `0 30px 60px -20px ${tr.accent}66, 0 10px 24px -12px rgba(0,0,0,.6)` : '0 18px 36px -20px rgba(0,0,0,.65)',
             minWidth: 280, flex: '0 0 280px',
@@ -213,13 +213,13 @@ export default function BecomeSection() {
           @keyframes ybFloatA { 0%,100% { transform: translate(0,0) scale(1) } 50% { transform: translate(30px,-26px) scale(1.08) } }
           @keyframes ybFloatB { 0%,100% { transform: translate(0,0) scale(1) } 50% { transform: translate(-34px,22px) scale(.94) } }
           @keyframes ybFloatC { 0%,100% { transform: translate(0,0) } 50% { transform: translate(18px,30px) } }
-          @media (prefers-reduced-motion: reduce) { .yb-orb { animation: none !important } }
+          @media (prefers-reduced-motion: reduce), (max-width: 767px) { .yb-orb { animation: none !important } }
         `}</style>
         {ORBS.map((o, i) => (
           <div key={i} aria-hidden className="yb-orb" style={{
             position: 'absolute', top: o.t, left: o.l, width: o.s, height: o.s, borderRadius: '50%',
             background: `radial-gradient(circle at 35% 30%,${o.c},rgba(26,140,251,.35) 65%,rgba(26,140,251,0) 78%)`,
-            filter: `blur(${o.b}px)`, opacity: o.o,
+            opacity: o.o, willChange: 'transform',
             animation: `${['ybFloatA', 'ybFloatB', 'ybFloatC'][i % 3]} ${o.d}s ease-in-out ${o.dl}s infinite`, pointerEvents: 'none',
           }} />
         ))}

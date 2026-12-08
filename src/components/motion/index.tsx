@@ -10,7 +10,7 @@ const EASE = [0.22, 1, 0.36, 1] as const
 export function Reveal({
   children,
   delay = 0,
-  y = 16,
+  y = 10,
   className,
   as = 'div',
 }: {
@@ -28,7 +28,7 @@ export function Reveal({
       initial={reduce ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.6, ease: EASE, delay }}
+      transition={{ duration: 0.5, ease: EASE, delay }}
     >
       {children}
     </Comp>
@@ -37,11 +37,11 @@ export function Reveal({
 
 const staggerParent: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
+  show: { transition: { staggerChildren: 0.05, delayChildren: 0.02 } },
 }
 const staggerChild: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
+  hidden: { opacity: 0, y: 8 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
 }
 
 export function Stagger({ children, className }: { children: ReactNode; className?: string }) {

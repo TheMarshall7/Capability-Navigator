@@ -67,6 +67,7 @@ export default function HeroVisual() {
     <div
       className="relative mx-auto w-full max-w-[460px] [perspective:1100px]"
       onPointerMove={e => {
+        if (e.pointerType === 'touch') return
         const r = e.currentTarget.getBoundingClientRect()
         mx.set((e.clientX - r.left) / r.width - 0.5)
         my.set((e.clientY - r.top) / r.height - 0.5)
@@ -74,14 +75,14 @@ export default function HeroVisual() {
       onPointerLeave={() => { mx.set(0); my.set(0) }}
     >
       {/* glow */}
-      <div className="absolute -inset-10 -z-10 rounded-[48px] bg-[radial-gradient(closest-side,rgba(0,97,249,.22),transparent)] blur-2xl" />
+      <div className="absolute -inset-10 -z-10 rounded-[48px] bg-[radial-gradient(closest-side,rgba(0,97,249,.22),transparent)]" />
 
       <motion.div
         initial={{ opacity: 0, y: 24, rotate: -1 }}
         animate={{ opacity: 1, y: 0, rotate: 0 }}
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         style={{ rotateX: rx, rotateY: ry, transformStyle: 'preserve-3d' }}
-        className="relative rounded-3xl border border-white/70 bg-white/90 p-5 shadow-[0_30px_80px_-30px_rgba(10,34,87,.35)] backdrop-blur"
+        className="relative rounded-3xl border border-white/70 bg-white/90 p-5 shadow-[0_30px_80px_-30px_rgba(10,34,87,.35)] sm:backdrop-blur"
       >
         <div className="flex items-center justify-between">
           <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate">Capability profile</div>

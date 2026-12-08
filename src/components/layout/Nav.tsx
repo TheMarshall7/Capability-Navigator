@@ -127,9 +127,9 @@ export default function Nav() {
   )
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-brand-100/70 bg-white/80 backdrop-blur-xl shadow-[0_6px_24px_-14px_rgba(0,97,249,.35)]">
+    <nav className="sticky top-0 z-50 border-b border-brand-100/70 bg-white/95 lg:bg-white/80 lg:backdrop-blur-xl shadow-[0_6px_24px_-14px_rgba(0,97,249,.35)]">
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-24 left-1/4 h-40 w-96 rounded-full bg-[#05C8FE]/10 blur-3xl" />
+        <div className="absolute -top-24 left-1/4 hidden h-40 w-96 rounded-full bg-[#05C8FE]/10 blur-3xl lg:block" />
       </div>
       <div className="px-4 sm:px-6 flex items-center justify-between h-16">
         <Link href={isAuth ? '/dashboard' : '/'} className="flex items-center gap-2.5 no-underline shrink-0">

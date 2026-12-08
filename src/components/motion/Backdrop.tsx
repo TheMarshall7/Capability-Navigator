@@ -1,9 +1,15 @@
 'use client'
 import { motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useState } from 'react'
 
 /** Slow-drifting colour fields behind every page — adds depth and colour without noise. */
 export function Backdrop() {
   const reduce = useReducedMotion()
+  // Big drifting blobs are only worth their cost on larger screens with a mouse; phones get a still backdrop.
+  const [live, setLive] = useState(false)
+  useEffect(() => {
+    setLive(window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches)
+  }, [])
   const blobs = [
     { c: 'rgba(0,97,249,.16)', s: 620, x: ['-10%', '6%', '-10%'], y: ['-12%', '4%', '-12%'], left: '-8%', top: '-10%', d: 26 },
     { c: 'rgba(5,200,254,.16)', s: 560, x: ['0%', '-8%', '0%'], y: ['0%', '10%', '0%'], left: '62%', top: '8%', d: 32 },
@@ -15,9 +21,9 @@ export function Backdrop() {
       {blobs.map((b, i) => (
         <motion.div
           key={i}
-          className="absolute rounded-full blur-3xl"
-          style={{ width: b.s, height: b.s, left: b.left, top: b.top, background: `radial-gradient(closest-side, ${b.c}, transparent)` }}
-          animate={reduce ? undefined : { x: b.x, y: b.y }}
+          className="absolute rounded-full"
+          style={{ width: b.s, height: b.s, left: b.left, top: b.top, willChange: live ? 'transform' : undefined, background: `radial-gradient(closest-side, ${b.c}, transparent)` }}
+          animate={reduce || !live ? undefined : { x: b.x, y: b.y }}
           transition={{ duration: b.d, repeat: Infinity, ease: 'easeInOut' }}
         />
       ))}

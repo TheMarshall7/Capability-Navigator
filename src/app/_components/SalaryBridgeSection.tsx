@@ -97,10 +97,10 @@ function SalaryBar({ sector, index, maxHigh, run, delay }: {
       <div style={{ position: 'relative', height: 8, background: 'rgba(255,255,255,.12)', borderRadius: 99 }}>
         <div style={{
           position: 'absolute', top: 0, bottom: 0, left: `${lp}%`,
-          width: (run && inView) ? `${wp}%` : '0%',
+          width: `${wp}%`, transform: (run && inView) ? 'scaleX(1)' : 'scaleX(0)', transformOrigin: 'left', willChange: 'transform',
           background: base ? 'rgba(255,255,255,.4)' : 'linear-gradient(90deg,#5CC4FF,#1A8CFB)',
           borderRadius: 99,
-          transition: `width .8s cubic-bezier(.16,1,.3,1) ${delay}ms`,
+          transition: `transform .8s cubic-bezier(.16,1,.3,1) ${delay}ms`,
           boxShadow: base ? 'none' : '0 0 14px rgba(92,196,255,.45)',
         }} />
       </div>
