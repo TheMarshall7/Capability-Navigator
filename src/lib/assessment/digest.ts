@@ -1,0 +1,85 @@
+// Turns a Career Discovery Assessment into a short block for AI prompts, so every
+// tool, the coach and pathway matching can use what the assessment found.
+// Measured results (Holland code, working style, values) may shape suggestions and
+// scores. Self-reported types (Myers-Briggs, Enneagram) shape HOW advice is given,
+// never WHICH careers are suggested: they are not measured here and predict career
+// fit poorly, so they never add or remove a career.
+
+import { DIMENSIONS, STYLE_AXES, type Answers, type StyleAxis } from './questions'
+import { hollandProfile, selfProfile } from './scoring'
+import type { AssessmentRecord } from './report-types'
+
+const MBTI_NOTES: Record<string, string> = {
+  E: 'says they recharge around people', I: 'says they recharge with time alone',
+  S: 'describes themselves as concrete and detail-first', N: 'describes themselves as big-picture and possibility-first',
+  T: 'describes their decisions as logic-led', F: 'describes their decisions as values- and people-led',
+  J: 'describes themselves as liking plans and closure', P: 'describes themselves as liking options and flexibility',
+}
+
+const ENNEAGRAM_NOTES: Record<string, string> = {
+  '1': 'often driven by doing things right; may be self-critical', '2': 'often driven by being helpful; may neglect their own needs',
+  '3': 'often driven by achievement; may over-focus on image', '4': 'often driven by authenticity and meaning; may feel different from others',
+  '5': 'often driven by understanding; may hold back until fully prepared', '6': 'often driven by security; may need reassurance before big steps',
+  '7': 'often driven by variety and possibility; may find routine hard', '8': 'often driven by control and impact; may come across as forceful',
+  '9': 'often driven by harmony; may avoid conflict or self-promotion',
+}
+
+const one = (a: Answers, id: string) => (Array.isArray(a[id]) ? (a[id] as string[])[0] : undefined)
+const list = (a: Answers, id: string) => (Array.isArray(a[id]) ? (a[id] as string[]) : [])
+
+function axisWord(axis: StyleAxis, v: number): string | null {
+  if (Math.abs(v) < 0.2) return null
+  const [left, right] = STYLE_AXES[axis]
+  return `${Math.abs(v) >= 0.6 ? 'strongly ' : ''}${v < 0 ? left : right}`.toLowerCase()
+}
+
+/** Prompt block for the latest assessment, or '' when there is too little to say. */
+export function assessmentDigest(rec: AssessmentRecord | null | undefined): string {
+  const a = rec?.answers
+  if (!a || !Object.keys(a).length) return ''
+  const self = selfProfile(a)
+  const lines: string[] = []
+
+  const answeredInterests = a.c_likes || a.c_activity
+  if (answeredInterests) {
+    const h = hollandProfile(self.interests)
+    lines.push(`Holland interest code: ${h.code} (${h.types.slice(0, 3).map(t => `${t.name} ${t.score}`).join(', ')}; lowest: ${h.types.slice(-2).map(t => t.name).join(', ')}). Use it to choose and rank careers, and which tasks within a role to highlight: roles sharing their top letters suit them better.`)
+  }
+
+  const style = (Object.keys(STYLE_AXES) as StyleAxis[]).map(k => axisWord(k, self.style[k])).filter(Boolean)
+  if (style.length) lines.push(`Working style (measured): ${style.join(', ')}. Prefer roles, workplaces and plans that fit this, and adapt advice to it (e.g. written outreach for independent people, step-by-step plans for structured people).`)
+
+  const dims = rec?.profile?.dims
+  if (dims?.length) {
+    const known = dims.filter(d => d.score != null).sort((x, y) => (y.score ?? 0) - (x.score ?? 0))
+    if (known.length) lines.push(`Capability scores: ${known.map(d => `${d.label} ${d.score} (${d.status})`).join(', ')}.${dims.some(d => d.score == null) ? ` Unknown, not weak: ${dims.filter(d => d.score == null).map(d => DIMENSIONS[d.key].label).join(', ')}.` : ''}`)
+  }
+
+  const values = list(a, 'c_values'), more = list(a, 'c_more'), less = list(a, 'c_less')
+  if (values.length || more.length || less.length)
+    lines.push([values.length && `Values in order: ${values.join(' > ')}`, more.length && `wants more: ${more.join(', ')}`, less.length && `wants less: ${less.join(', ')}`].filter(Boolean).join('; ') + '.')
+
+  const mbti = one(a, 'a_mbti'), enn = one(a, 'a_enneagram')
+  if (mbti || enn) {
+    const parts: string[] = []
+    if (mbti) parts.push(`Myers-Briggs ${mbti} (${mbti.split('').map(l => MBTI_NOTES[l]).filter(Boolean).join('; ')})`)
+    if (enn) parts.push(`Enneagram Type ${enn} (${ENNEAGRAM_NOTES[enn] ?? ''})`)
+    lines.push(`Types they identify with (self-reported, not measured): ${parts.join('; ')}. Use these to shape HOW you advise: tone, how you frame networking, interviews, pace and motivation; and you may use their type's language when it helps. Do NOT use them to add, remove or rank careers, and if they conflict with the measured results above, follow the measured results.`)
+  }
+
+  if (!lines.length) return ''
+  return `FROM THEIR CAREER DISCOVERY ASSESSMENT${rec?.completedAt ? ` (${rec.completedAt.slice(0, 10)})` : ' (in progress)'}:\n${lines.map(l => `- ${l}`).join('\n')}`
+}
+
+/** Short tag for the Brain page so people can see what the AI is using. */
+export function assessmentSummary(rec: AssessmentRecord | null | undefined): { code?: string; mbti?: string; enneagram?: string } | null {
+  const a = rec?.answers
+  if (!a) return null
+  const out: { code?: string; mbti?: string; enneagram?: string } = {}
+  if (a.c_likes || a.c_activity) out.code = hollandProfile(selfProfile(a).interests).code
+  const mbti = one(a, 'a_mbti'), enn = one(a, 'a_enneagram')
+  if (mbti) out.mbti = mbti
+  if (enn) out.enneagram = enn
+  return Object.keys(out).length ? out : null
+}
+

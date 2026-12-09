@@ -21,6 +21,8 @@ export interface ProfileResults {
   hidden: { title: string; why: string }[]
   motivation: { summary: string; interests: { key: Interest; label: string; score: number }[]; values: string[]; more: string[]; less: string[] }
   boundaries: string[]
+  /** Types the person already knew and chose to share. Shown back as their own words; never scored or used for matching. */
+  selfTypes?: { mbti?: string; enneagram?: string }
 }
 
 export interface CareerRec {

@@ -8,7 +8,11 @@ export function buildCapabilityUserPrompt(input: GenerateReportInput): string {
 === CV TEXT ===
 ${cvText || 'No CV provided — rely heavily on questionnaire answers.'}
 
-=== QUESTIONNAIRE ANSWERS ===
+${input.assessment ? `=== CAREER DISCOVERY ASSESSMENT ===
+${input.assessment}
+Use the Holland code, working style and values to choose and rank the pathways, and say so in matchReason where it applies.
+
+` : ''}=== QUESTIONNAIRE ANSWERS ===
 Current/most recent role: ${qa.role || 'Not provided'}
 Years of experience: ${qa.years || 'Not provided'}
 Current situation: ${qa.situation || 'Not provided'}

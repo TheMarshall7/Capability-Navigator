@@ -123,6 +123,8 @@ export interface MentorFeedback {
 export interface GenerateReportInput {
   cvText: string
   questionnaireAnswers: Record<string, string | string[] | number>
+  /** Set on the server from the person's Career Discovery Assessment; never taken from the request */
+  assessment?: string
 }
 
 // ─── Questionnaire types ──────────────────────────────────────────────────────

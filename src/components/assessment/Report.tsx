@@ -17,6 +17,7 @@ import { printDocument, safeFilename } from '@/lib/export/print'
 import { resultToHtml } from '@/lib/export/result-html'
 import { MATCH_METHOD, MATCH_WEIGHTS, type MatchFactor } from '@/lib/assessment/scoring'
 import { CAREER_MAP } from '@/lib/assessment/careers'
+import { HOLLAND, hollandCode } from '@/lib/assessment/questions'
 import { HYBRID_TITLES } from '@/lib/assessment/careers-hybrid'
 import { trainingRoutes } from '@/lib/assessment/training-routes'
 import type { AssessmentRecord, CareerRec, ProfileResults } from '@/lib/assessment/report-types'
@@ -87,6 +88,15 @@ export function Report({ p, careers, at, onRegenerate }: { p: ProfileResults; ca
             </div>
           ))}
         </div>
+        {(p.selfTypes?.mbti || p.selfTypes?.enneagram) && (
+          <div className="mt-5 rounded-2xl bg-canvas p-4 text-[13px] text-slate">
+            <div className="flex flex-wrap gap-2">
+              {p.selfTypes.mbti && <span className="rounded-full bg-white px-3 py-1 font-semibold text-ink ring-1 ring-line">Myers-Briggs: {p.selfTypes.mbti}</span>}
+              {p.selfTypes.enneagram && <span className="rounded-full bg-white px-3 py-1 font-semibold text-ink ring-1 ring-line">Enneagram: Type {p.selfTypes.enneagram}</span>}
+            </div>
+            <p className="mt-2">Types you told us you already know. We use them only to describe things in familiar words. They don’t affect your scores or career matches.</p>
+          </div>
+        )}
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <ListBox title="You work best when" items={p.workStyle.bestWhen} icon={<Check className="h-4 w-4 text-emerald-600" />} />
           <ListBox title="Watch out for" items={p.workStyle.watchOut} icon={<Eye className="h-4 w-4 text-amber-600" />} />
@@ -161,9 +171,14 @@ export function Report({ p, careers, at, onRegenerate }: { p: ProfileResults; ca
         <div className="card p-5">
           <div className="mb-2 flex items-center gap-2 font-semibold"><Heart className="h-4 w-4 text-brand-600" /> Motivation profile</div>
           <p className="text-[13.5px] leading-relaxed text-ink">{p.motivation.summary}</p>
+          <div className="mt-3 rounded-2xl bg-brand-50 p-3.5">
+            <div className="flex items-baseline gap-2"><span className="text-[12px] font-bold uppercase tracking-wider text-brand-700">Your Holland code</span><span className="font-display text-[22px] font-extrabold tracking-[0.12em] text-brand-700">{hollandCode(p.motivation.interests.map(i => i.key))}</span></div>
+            <p className="mt-1 text-[12.5px] text-slate">{p.motivation.interests.slice(0, 3).map(i => `${HOLLAND[i.key].name}: ${HOLLAND[i.key].plain}`).join(' · ')}</p>
+            <p className="mt-1 text-[11.5px] text-slate">Holland (RIASEC) interest types are the most widely used way to link interests to careers. Each career below shows its own code.</p>
+          </div>
           <div className="mt-3 space-y-2">
             {p.motivation.interests.map((it, i) => (
-              <div key={it.key}><div className="mb-0.5 flex justify-between text-[12.5px]"><span className="text-ink">{it.label}</span><span className="font-bold text-brand-600">{it.score}</span></div><AnimatedBar value={it.score} delay={i * 0.05} /></div>
+              <div key={it.key}><div className="mb-0.5 flex justify-between text-[12.5px]"><span className="text-ink">{it.label} <span className="text-slate">· {HOLLAND[it.key].letter} {HOLLAND[it.key].name}</span></span><span className="font-bold text-brand-600">{it.score}</span></div><AnimatedBar value={it.score} delay={i * 0.05} /></div>
             ))}
           </div>
           {p.motivation.values.length > 0 && <p className="mt-3 text-[12.5px] text-slate"><b className="text-ink">Values:</b> {p.motivation.values.join(' › ')}</p>}
@@ -240,7 +255,7 @@ function CareerCard({ c, rank }: { c: CareerRec; rank: number }) {
             <div className="text-[12px] font-bold uppercase tracking-wider text-brand-600">{label}</div>
             <h3 className="font-display text-[20px] font-bold text-ink">{c.title}{HYBRID_TITLES.has(c.title) && <span className="ml-2 align-middle rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700" title="A newer or hybrid role many people don’t know exists">Lesser-known role</span>}</h3>
             <div className="mt-1 flex flex-wrap gap-2 text-[12.5px] text-slate">
-              <span>{c.industry}</span><span>· {c.difficulty} transition</span><span className="inline-flex items-center gap-1">· <Clock className="h-3.5 w-3.5" />{c.months[0]}-{c.months[1]} months</span>{c.refPay && <span title={`UK occupation: ${c.refPay.occupation}. Source: ${c.refPay.source}`}>· Typical pay about £{(Math.round(c.refPay.median / 500) * 500).toLocaleString('en-GB')} a year (UK, ONS 2025{c.refPay.proxy ? ', nearest official occupation: a rough guide for a newer role' : ''})</span>}
+              <span>{c.industry}</span>{CAREER_MAP[c.id] && <span title="Holland interest code for this career">· Interest code {hollandCode(CAREER_MAP[c.id].interests)}</span>}<span>· {c.difficulty} transition</span><span className="inline-flex items-center gap-1">· <Clock className="h-3.5 w-3.5" />{c.months[0]}-{c.months[1]} months</span>{c.refPay && <span title={`UK occupation: ${c.refPay.occupation}. Source: ${c.refPay.source}`}>· Typical pay about £{(Math.round(c.refPay.median / 500) * 500).toLocaleString('en-GB')} a year (UK, ONS 2025{c.refPay.proxy ? ', nearest official occupation: a rough guide for a newer role' : ''})</span>}
             </div>
             <p className="mt-2 text-[14px] leading-relaxed text-ink">{c.why}</p>
           </div>
@@ -318,7 +333,7 @@ function toToolResult(p: ProfileResults, careers: CareerRec[]): ToolResult {
     { type: 'text', title: 'What your experience shows', body: p.experience.summary },
     { type: 'cards', title: 'Capabilities', cards: p.capabilities.map(c => ({ title: c.name, body: c.description, tag: c.status, meta: c.evidence[0] })) },
     { type: 'cards', title: 'Hidden strengths', cards: p.hidden.map(h => ({ title: h.title, body: h.why })) },
-    { type: 'text', title: 'What drives you', body: p.motivation.summary },
+    { type: 'text', title: 'What drives you', body: `${p.motivation.summary} Holland interest code: ${hollandCode(p.motivation.interests.map(i => i.key))} (${p.motivation.interests.slice(0, 3).map(i => HOLLAND[i.key].name).join(', ')}).` },
     { type: 'compare', title: 'Career comparison', columns: ['Fit', 'Difficulty', 'Time', 'Qualification needed'], rows: careers.map(c => ({ label: c.title, values: [`${c.score}%`, c.difficulty, `${c.months[0]}-${c.months[1]} months`, c.mandatory || 'No'] })) },
     ...careers.flatMap((c): Section[] => [
       { type: 'text', title: `${c.title}: why it fits`, body: c.why },

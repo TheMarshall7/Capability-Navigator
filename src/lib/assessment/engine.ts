@@ -4,22 +4,38 @@ import { escoSkillsForRole } from '@/lib/grounding'
 import { searchPostings } from '@/lib/live-jobs'
 import { adzunaCountry } from '@/lib/grounding'
 import { PAY_SOURCE, referencePayFor } from './career-pay'
-import { DIMENSIONS, FREQUENCY, INTERESTS, QUESTIONS, SECTIONS, STYLE_AXES, type Answers, type Dim, type StyleAxis } from './questions'
-import { combineDims, constraintsFrom, difficultyLabel, exampleText, finalScore, preMatch, selfProfile, type DimEvidence, type DimResult, type MatchFactor } from './scoring'
+import { DIMENSIONS, FREQUENCY, INTERESTS, LIKES_ITEMS, LIKES_SCALE, QUESTIONS, SECTIONS, STYLE_AXES, type Answers, type Dim, type StyleAxis } from './questions'
+import { combineDims, constraintsFrom, difficultyLabel, exampleText, finalScore, hollandProfile, preMatch, selfProfile, type DimEvidence, type DimResult, type MatchFactor } from './scoring'
 import type { CareerRec, ProfileResults } from './report-types'
 
 const S = { type: 'string' }
 const SA = { type: 'array', items: S }
 const obj = (properties: Record<string, unknown>, required: string[]) => ({ type: 'object', properties, required, additionalProperties: false })
 
+/** The memory block includes the previous assessment; drop it so a new profile isn't judged against the old one. */
+const withoutAssessment = (brain: string) => brain.replace(/FROM THEIR CAREER DISCOVERY ASSESSMENT[\s\S]*?(?=\n\n|$)/, '').trim()
+
+const SELF_TYPE_IDS = ['a_mbti', 'a_enneagram']
+
+/** Myers-Briggs / Enneagram types the person chose to share (self-reported, never scored). */
+export function selfTypes(a: Answers): { mbti?: string; enneagram?: string } {
+  const one = (id: string) => (Array.isArray(a[id]) ? (a[id] as string[])[0] : undefined) || undefined
+  const out: { mbti?: string; enneagram?: string } = {}
+  const mbti = one('a_mbti'), enneagram = one('a_enneagram')
+  if (mbti) out.mbti = mbti
+  if (enneagram) out.enneagram = enneagram
+  return out
+}
+
 /** Answers as readable text, grouped by section, for the AI to interpret. */
 export function answersText(a: Answers): string {
   return SECTIONS.map(sec => {
     const lines = QUESTIONS.filter(q => q.section === sec.id).map(q => {
       const v = a[q.id]
-      if (v == null || v === '' || q.type === 'cv') return null
+      if (v == null || v === '' || q.type === 'cv' || SELF_TYPE_IDS.includes(q.id)) return null
       let text = ''
       if (q.type === 'example') text = exampleText(v)
+      else if (q.type === 'likes') text = LIKES_ITEMS.map(i => { const r = LIKES_SCALE.find(x => x.id === (v as Record<string, string>)[i.id]); return r ? `${i.label}: ${r.label}` : '' }).filter(Boolean).join('; ')
       else if (q.type === 'frequency') text = v === 'na' ? 'Not experienced' : FREQUENCY[Number(v)] ?? ''
       else if (q.type === 'scale') text = `${v}/5 (${q.ends?.[0]} → ${q.ends?.[1]})`
       else if (Array.isArray(v)) text = v.map(id => q.options?.find(o => o.id === id)?.label ?? id).join(q.type === 'rank' ? ' > ' : ', ')
@@ -48,6 +64,9 @@ export async function buildProfile(answers: Answers, ctx: UserContext): Promise<
   const k = constraintsFrom(answers)
   const styleText = (Object.keys(STYLE_AXES) as StyleAxis[]).map(a => `${STYLE_AXES[a][0]} ↔ ${STYLE_AXES[a][1]}: ${self.style[a].toFixed(2)}`).join('; ')
   const interestText = Object.entries(self.interests).sort((a, b) => b[1] - a[1]).map(([i, v]) => `${INTERESTS[i as keyof typeof INTERESTS]} ${v}`).join(', ')
+  const holland = hollandProfile(self.interests)
+  const types = selfTypes(answers)
+  const typesText = [types.mbti && `Myers-Briggs ${types.mbti}`, types.enneagram && `Enneagram Type ${types.enneagram}`].filter(Boolean).join(', ')
 
   const res = await aiJson<Record<string, unknown>>(
     `${baseSystem(k.country === 'Other' ? undefined : k.country)}
@@ -58,10 +77,10 @@ TASK: interpret a Career Discovery Assessment. You INTERPRET EVIDENCE; you never
 3. experienceSummary: 2-3 sentences on what their history actually demonstrates. demonstrates: 4-6 short points.
 4. transferable: 4-6 rows mapping a capability to other industries and 2-3 example roles.
 5. hidden: 2-4 strengths they may be overlooking, with why.
-6. workStyleSummary: 2-3 sentences describing how they prefer to work, consistent with the COMPUTED STYLE given (do not contradict it). This is a working-style profile, never a personality label or type. bestWhen: 3 conditions they work best in. watchOut: 2 things to watch for in their next role.
-7. motivationSummary: 2 sentences on what energises them, consistent with the COMPUTED INTERESTS.
+6. workStyleSummary: 2-3 sentences describing how they prefer to work, consistent with the COMPUTED STYLE given (do not contradict it). This is a working-style profile, never a personality label or type. If SELF-REPORTED TYPES are given, you may refer to them once, in their own words (e.g. "which fits how you describe yourself as an INFJ"), but never treat them as evidence, never infer anything from them that the answers don't show, and never say a type suits or rules out any career. If they don't fit the computed style, trust the computed style and don't comment on the mismatch. bestWhen: 3 conditions they work best in. watchOut: 2 things to watch for in their next role.
+7. motivationSummary: 2 sentences on what energises them, consistent with the COMPUTED INTERESTS. You may name their Holland code (given below) once.
 Use their exact numbers when they gave them. Plain English.`,
-    `ASSESSMENT ANSWERS:\n${answersText(answers)}\n\nCOMPUTED STYLE (-1..1): ${styleText}\nCOMPUTED INTERESTS (0-100): ${interestText}\n\nCV (truncated):\n${ctx.cvText.slice(0, 5000) || 'none provided'}\n\nOTHER THINGS THEY HAVE TOLD YOUBILITY:\n${ctx.brain.slice(0, 1500) || 'none'}`,
+    `ASSESSMENT ANSWERS:\n${answersText(answers)}\n\nCOMPUTED STYLE (-1..1): ${styleText}\nCOMPUTED INTERESTS (0-100): ${interestText}\nHOLLAND CODE: ${holland.code} (${holland.types.slice(0, 3).map(t => t.name).join(', ')})\nSELF-REPORTED TYPES: ${typesText || 'none'}\n\nCV (truncated):\n${ctx.cvText.slice(0, 5000) || 'none provided'}\n\nOTHER THINGS THEY HAVE TOLD YOUBILITY:\n${withoutAssessment(ctx.brain).slice(0, 1500) || 'none'}`,
     raw => (raw && typeof raw === 'object' && (raw as Record<string, unknown>).evidence ? (raw as Record<string, unknown>) : null),
     { tier: 'pro', responseSchema: PROFILE_SCHEMA, temperature: 0.3, maxOutputTokens: 8000, timeoutMs: 30_000, totalTimeoutMs: 56_000, maxAttempts: 2 },
   )
@@ -119,6 +138,7 @@ Use their exact numbers when they gave them. Plain English.`,
         values: list('c_values'), more: list('c_more'), less: list('c_less'),
       },
       boundaries,
+      ...(types.mbti || types.enneagram ? { selfTypes: types } : {}),
     },
   }
 }

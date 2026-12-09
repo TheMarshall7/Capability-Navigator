@@ -2,7 +2,7 @@
 // score on its own: it only rates the EVIDENCE in written examples and the CV,
 // and these rules combine that with self-reported answers.
 
-import { DIMENSIONS, QUESTIONS, type Answers, type Dim, type Effect, type ExampleAnswer, type Interest, type StyleAxis } from './questions'
+import { DIMENSIONS, HOLLAND, LIKES_ITEMS, LIKES_SCALE, QUESTIONS, hollandCode, type Answers, type Dim, type Effect, type ExampleAnswer, type Interest, type StyleAxis } from './questions'
 import { CAREERS, type Career } from './careers'
 
 const DIM_KEYS = Object.keys(DIMENSIONS) as Dim[]
@@ -53,6 +53,13 @@ export function selfProfile(answers: Answers): SelfProfile {
     else if (q.type === 'rank' && Array.isArray(a)) a.forEach((id, i) => apply(q.options?.find(o => o.id === id)?.effect, [1, 0.75, 0.55][i] ?? 0.4, src))
     else if (q.type === 'scale' && typeof a === 'number') apply(q.feeds, 1, src, (a - 1) * 25)
     else if (q.type === 'frequency' && typeof a === 'number') apply(q.feeds, 1, src, 20 + a * 20)
+    else if (q.type === 'likes' && typeof a === 'object' && !Array.isArray(a)) {
+      // The Holland interest check is the most direct interest measure, so each item weighs 1.5
+      for (const item of LIKES_ITEMS) {
+        const v = LIKES_SCALE.find(x => x.id === (a as ExampleAnswer)[item.id])?.value
+        if (v != null) push(it[item.interest], v, 1.5, src)
+      }
+    }
   }
 
   // Interests that were never chosen sit low but not at zero
@@ -62,6 +69,15 @@ export function selfProfile(answers: Answers): SelfProfile {
     interests,
     style: Object.fromEntries(AXES.map(k => [k, st[k].w ? Math.max(-1, Math.min(1, st[k].sum / st[k].w)) : 0])) as Record<StyleAxis, number>,
     tags,
+  }
+}
+
+/** Holland (RIASEC) profile from interest scores: the three strongest types make the code. */
+export function hollandProfile(interests: Record<Interest, number>) {
+  const ranked = (Object.entries(interests) as [Interest, number][]).sort((a, b) => b[1] - a[1])
+  return {
+    code: hollandCode(ranked.map(([k]) => k)),
+    types: ranked.map(([key, score]) => ({ key, letter: HOLLAND[key].letter, name: HOLLAND[key].name, score })),
   }
 }
 
@@ -192,13 +208,16 @@ export function preMatch(dims: DimResult[], self: SelfProfile, k: Constraints): 
     constraints = clamp(constraints)
 
     const pre = clamp((capabilities * 0.35 + interests * 0.2 + style * 0.1 + constraints * 0.1) / 0.75)
-    const topInterest = c.interests.map(i => `${i} (${self.interests[i]})`).join(', ')
+    const topInterest = c.interests.map(i => `${HOLLAND[i].name} (${self.interests[i]})`).join(', ')
+    const yourCode = hollandProfile(self.interests).code
+    const roleCode = hollandCode(c.interests)
+    const shared = roleCode.split('').filter(l => yourCode.includes(l))
     return {
       career: c,
       factors: { capabilities, interests, style, constraints },
       notes: {
         capabilities: shortfalls.length ? `Stretch areas: ${shortfalls.join(', ')}.` : used / total > 0.85 ? 'Uses most of what you can do, and you cover what it needs.' : 'You cover what it needs, though it may not use all your strengths.',
-        interests: `Uses the kinds of work you rated: ${topInterest}.`,
+        interests: `Role interest code ${roleCode}, yours ${yourCode}${shared.length ? ` (shared: ${shared.join(', ')})` : ''}. Uses the kinds of work you rated: ${topInterest}.`,
         style: style >= 75 ? 'Suits how you like to work.' : style >= 55 ? 'Partly suits how you like to work.' : 'Works quite differently from how you prefer.',
         constraints: cNotes.length ? `This role ${cNotes.join('; ')}.` : 'Fits your time, retraining and location needs.',
       },

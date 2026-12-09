@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Brain, BookOpen, Briefcase, Dumbbell, HeartPulse, Lock, MessageSquareHeart, Pin, PinOff, Plus, RefreshCw, Sparkles, Trash2, Wand2 } from 'lucide-react'
+import { Brain, BookOpen, Compass, Briefcase, Dumbbell, HeartPulse, Lock, MessageSquareHeart, Pin, PinOff, Plus, RefreshCw, Sparkles, Trash2, Wand2 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Btn } from '@/components/ui/Btn'
@@ -12,6 +12,8 @@ import { StorageNote } from '@/components/ui/StorageNote'
 import { PageGuide } from '@/components/motion/PageGuide'
 import { CountUp, LiveDot, Stagger, StaggerItem } from '@/components/motion'
 import { useItems } from '@/lib/use-items'
+import { assessmentSummary } from '@/lib/assessment/digest'
+import type { AssessmentRecord } from '@/lib/assessment/report-types'
 import { FACT_KINDS, MAX_FACTS, type BrainData, type BrainFact, type FactKind } from '@/lib/brain-types'
 
 const uid = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`)
@@ -24,6 +26,8 @@ export default function BrainPage() {
   const practice = useItems<object>('practice')
   const checkins = useItems<object>('checkin')
   const feedback = useItems<{ rating: number }>('ai_feedback')
+  const assessment = useItems<AssessmentRecord>('assessment')
+  const fromAssessment = assessmentSummary(assessment.items[0]?.data)
 
   const record = brain.items[0]
   const data: BrainData = record?.data ?? { facts: [] }
@@ -124,6 +128,14 @@ export default function BrainPage() {
                 <span className={clsx('rounded-full px-2.5 py-0.5 text-[12.5px] font-bold', s.n ? 'bg-brand-600 text-white' : 'bg-slate-50 text-slate')}>{s.n}</span>
               </Link>
             ))}
+            <Link href={fromAssessment ? '/assessment/report' : '/assessment'} className="flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] text-ink no-underline hover:bg-canvas"
+              title="Your interest code, working style and values shape career suggestions and pathway scores. Myers-Briggs and Enneagram types only shape how advice is worded.">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><Compass className="h-4 w-4" /></span>
+              <span className="flex-1">Career assessment</span>
+              <span className={clsx('rounded-full px-2.5 py-0.5 text-[12.5px] font-bold', fromAssessment ? 'bg-brand-600 text-white' : 'bg-slate-50 text-slate')}>
+                {fromAssessment ? [fromAssessment.code, fromAssessment.mbti, fromAssessment.enneagram && `Type ${fromAssessment.enneagram}`].filter(Boolean).join(' · ') : 'Not taken'}
+              </span>
+            </Link>
           </div>
         </div>
       </div>

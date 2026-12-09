@@ -4,6 +4,8 @@ import { generateCapabilityReport } from '@/lib/ai-service'
 import { createClient } from '@/lib/supabase-server'
 import { rateLimit } from '@/lib/rate-limit'
 import type { GenerateReportInput } from '@/types'
+import { assessmentDigest } from '@/lib/assessment/digest'
+import type { AssessmentRecord } from '@/lib/assessment/report-types'
 
 // 3 generations per user per hour
 const RATE_LIMIT = 3
@@ -41,8 +43,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Questionnaire answers are required' }, { status: 400 })
     }
 
+    // Add their Career Discovery Assessment, if they have taken it (read here, never from the request)
+    const { data: assessmentRow } = await supabase.from('user_items').select('data').eq('user_id', user.id).eq('kind', 'assessment')
+      .order('created_at', { ascending: false }).limit(1).maybeSingle()
+    const assessment = assessmentDigest(assessmentRow?.data as AssessmentRecord | undefined)
+
     // Generate the report (real AI or mock fallback)
-    const report = await generateCapabilityReport(body)
+    const report = await generateCapabilityReport({ cvText: body.cvText, questionnaireAnswers: body.questionnaireAnswers, assessment: assessment || undefined })
 
     // Delete previous report and pathways so regeneration stays clean
     // (cascade on career_pathways via report_id handles pathways automatically)

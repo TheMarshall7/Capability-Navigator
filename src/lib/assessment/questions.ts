@@ -21,6 +21,49 @@ export const INTERESTS: Record<Interest, string> = {
   create: 'Creating and designing', organise: 'Organising and coordinating', lead: 'Leading and persuading',
 }
 
+/**
+ * Holland (RIASEC) interest types. Our six interests are the six Holland types,
+ * so careers and people can be given a standard three-letter code.
+ */
+export type HollandLetter = 'R' | 'I' | 'A' | 'S' | 'E' | 'C'
+export const HOLLAND: Record<Interest, { letter: HollandLetter; name: string; plain: string }> = {
+  build: { letter: 'R', name: 'Realistic', plain: 'hands-on work with tools, machines, materials or the outdoors' },
+  analyse: { letter: 'I', name: 'Investigative', plain: 'working out how things work, research and problem solving' },
+  create: { letter: 'A', name: 'Artistic', plain: 'creating, designing and expressing ideas' },
+  help: { letter: 'S', name: 'Social', plain: 'helping, teaching, caring for and supporting people' },
+  lead: { letter: 'E', name: 'Enterprising', plain: 'leading, persuading, selling and starting things' },
+  organise: { letter: 'C', name: 'Conventional', plain: 'organising information, systems, records and processes' },
+}
+export const HOLLAND_ORDER: Interest[] = ['build', 'analyse', 'create', 'help', 'lead', 'organise']
+
+/** Three-letter Holland code from interests listed or scored in order of strength. */
+export function hollandCode(interests: Interest[]): string {
+  return interests.slice(0, 3).map(i => HOLLAND[i].letter).join('')
+}
+
+/** Activities for the Holland interest check: two per type, rated like / not sure / dislike. */
+export const LIKES_ITEMS: { id: string; label: string; interest: Interest }[] = [
+  { id: 'r1', label: 'Repair or put together equipment, furniture or machines', interest: 'build' },
+  { id: 'i1', label: 'Investigate why something keeps going wrong', interest: 'analyse' },
+  { id: 'a1', label: 'Design a poster, website, room or product', interest: 'create' },
+  { id: 's1', label: 'Help someone through a difficult time', interest: 'help' },
+  { id: 'e1', label: 'Pitch an idea to get people to back it', interest: 'lead' },
+  { id: 'c1', label: 'Keep accurate records, spreadsheets or files in order', interest: 'organise' },
+  { id: 'r2', label: 'Work outdoors or on your feet with your hands', interest: 'build' },
+  { id: 'i2', label: 'Read up on a subject until you really understand it', interest: 'analyse' },
+  { id: 'a2', label: 'Write, perform, photograph or make something original', interest: 'create' },
+  { id: 's2', label: 'Teach or coach someone a new skill', interest: 'help' },
+  { id: 'e2', label: 'Run a project, team or small business and make the calls', interest: 'lead' },
+  { id: 'c2', label: 'Follow a clear procedure and check the details are right', interest: 'organise' },
+]
+export const LIKES_SCALE: { id: string; label: string; value: number }[] = [
+  { id: 'dislike', label: 'Dislike', value: 0 },
+  { id: 'unsure', label: 'Not sure', value: 50 },
+  { id: 'like', label: 'Like', value: 100 },
+]
+
+const MBTI_TYPES = ['INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP']
+
 /** Style axes run from -1 to +1. Labels are [negative end, positive end]. */
 export const STYLE_AXES: Record<StyleAxis, [string, string]> = {
   team: ['Independent', 'Collaborative'],
@@ -37,7 +80,7 @@ export interface Effect {
 }
 export interface Option { id: string; label: string; effect?: Effect }
 
-export type QType = 'single' | 'multi' | 'rank' | 'scale' | 'frequency' | 'text' | 'example' | 'list' | 'cv' | 'chips'
+export type QType = 'single' | 'multi' | 'rank' | 'scale' | 'frequency' | 'text' | 'example' | 'list' | 'cv' | 'chips' | 'likes'
 
 export interface Question {
   id: string
@@ -63,7 +106,7 @@ export const SECTIONS: { id: SectionId; title: string; blurb: string; minutes: s
   { id: 'background', title: 'Your background', blurb: 'What you have done so far: jobs, responsibilities, learning and life experience.', minutes: '4-6 min', output: 'Experience analysis and transferable skills map' },
   { id: 'style', title: 'How you like to work', blurb: 'How you prefer to think, decide, collaborate and handle change.', minutes: '3-4 min', output: 'Working-style profile' },
   { id: 'strengths', title: 'What you can do', blurb: 'Real examples and how often you have done things. This is the heart of your profile.', minutes: '8-10 min', output: 'Evidence-based capability profile' },
-  { id: 'interests', title: 'What drives you', blurb: 'The work that energises you, what you value and what you want more or less of.', minutes: '3-4 min', output: 'Motivation profile' },
+  { id: 'interests', title: 'What drives you', blurb: 'The work that energises you, what you value and what you want more or less of.', minutes: '4-5 min', output: 'Motivation profile and Holland interest code' },
   { id: 'preferences', title: 'Your practical needs', blurb: 'Pay, location, time and retraining, so every suggestion is realistic.', minutes: '2-3 min', output: 'Career boundaries' },
 ]
 
@@ -122,6 +165,13 @@ export const QUESTIONS: Question[] = [
     { id: 'show', label: 'Showing or demonstrating it', effect: { dims: { cr: 60 }, style: { abstract: -0.5 } } },
     { id: 'visual', label: 'Drawing or sketching it', effect: { dims: { cr: 75 }, interests: { create: 60 } } }] },
   { id: 'a_own', section: 'style', type: 'scale', prompt: 'How much do you like owning a piece of work from start to finish?', ends: ['Prefer clear instructions', 'Love full ownership'], feeds: { dims: { le: 1, ex: 0.6 }, style: { team: -0.5 } } },
+  // Self-reported types: recorded in the person's own words only. Never scored, never used to match careers.
+  { id: 'a_mbti', section: 'style', type: 'chips', max: 1, optional: true, prompt: 'Optional: do you already know your Myers-Briggs (MBTI®) type?',
+    help: 'Only if you have taken it before. We don’t run this test and never use it to choose careers. We just use it to describe things in words that make sense to you. Skip if you don’t know.',
+    options: MBTI_TYPES.map(t => ({ id: t, label: t })) },
+  { id: 'a_enneagram', section: 'style', type: 'chips', max: 1, optional: true, prompt: 'Optional: do you already know your Enneagram type?',
+    help: 'Same as above: only if you already know it. It is never scored or used to choose careers.',
+    options: Array.from({ length: 9 }, (_, i) => ({ id: String(i + 1), label: `Type ${i + 1}` })) },
 
   // ── Strengths & capabilities (12): examples + behaviour frequency ─────
   { id: 'b_problem', section: 'strengths', type: 'example', prompt: 'Tell us about a time you solved a difficult problem at work (or anywhere).', help: 'A short, honest answer is better than a polished one.', feeds: { dims: { an: 1, ad: 1 } },
@@ -149,6 +199,7 @@ export const QUESTIONS: Question[] = [
     { id: 'organise', label: 'Managing projects and coordinating people', effect: { interests: { organise: 1 } } },
     { id: 'build', label: 'Building, repairing or improving something', effect: { interests: { build: 1 } } },
     { id: 'lead', label: 'Leading, persuading or selling', effect: { interests: { lead: 1 } } }] },
+  { id: 'c_likes', section: 'interests', type: 'likes', prompt: 'How would you feel about doing each of these at work?', help: 'Go with your first reaction. You don’t need to be good at something to like it. This gives you your Holland interest code.' },
   { id: 'c_subjects', section: 'interests', type: 'chips', max: 5, prompt: 'Which subjects naturally interest you?', optional: true, options: ['Technology', 'People and psychology', 'Health and care', 'Money and business', 'Arts, music and media', 'Nature and environment', 'Education', 'Law and justice', 'Science', 'Sport and fitness', 'Food and hospitality', 'Building and engineering', 'Travel and transport'].map(l => ({ id: l, label: l })) },
   { id: 'c_values', section: 'interests', type: 'rank', max: 3, prompt: 'What matters most to you in your next job? Pick your top 3 in order.', options: ['Creativity', 'Financial security', 'Independence', 'Recognition', 'Making a difference', 'Stability', 'Learning and growth', 'Work-life balance', 'Variety', 'Leading others'].map(l => ({ id: l, label: l })) },
   { id: 'c_more', section: 'interests', type: 'chips', max: 3, prompt: 'What do you want MORE of in your working life?', options: ['Contact with people', 'Creative work', 'Problem solving', 'Responsibility', 'Flexibility', 'Learning', 'Being active or outdoors', 'Purpose', 'Quiet focus time'].map(l => ({ id: l, label: l })) },
@@ -180,7 +231,7 @@ export const QUESTIONS: Question[] = [
   { id: 'e_never', section: 'preferences', type: 'chips', prompt: 'Any industries you would never consider?', optional: true, options: ['Sales', 'Finance', 'Healthcare', 'Hospitality', 'Retail', 'Construction', 'Technology', 'Education', 'Public sector', 'Manufacturing', 'Charity sector', 'Gambling', 'Defence'].map(l => ({ id: l, label: l })) },
 ]
 
-export const ASSESSMENT_VERSION = 'ycda-1.0'
+export const ASSESSMENT_VERSION = 'ycda-1.1'
 export const questionsFor = (s: SectionId) => QUESTIONS.filter(q => q.section === s)
 
 export type ExampleAnswer = Record<string, string>
@@ -194,6 +245,7 @@ export function isAnswered(q: Question, a: Answer | undefined): boolean {
   if (a == null) return false
   if (q.type === 'example') return Object.values(a as ExampleAnswer).some(v => String(v || '').trim().length > 10)
   if (q.type === 'cv') return true
+  if (q.type === 'likes') return Object.values(a as ExampleAnswer).filter(Boolean).length >= Math.ceil(LIKES_ITEMS.length / 2)
   if (Array.isArray(a)) return a.filter(Boolean).length > 0
   return String(a).trim().length > 0
 }

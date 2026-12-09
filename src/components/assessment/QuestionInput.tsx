@@ -7,7 +7,7 @@ import { clsx } from 'clsx'
 import { createClient } from '@/lib/supabase-browser'
 import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
-import { FREQUENCY, type Answer, type ExampleAnswer, type Question } from '@/lib/assessment/questions'
+import { FREQUENCY, LIKES_ITEMS, LIKES_SCALE, type Answer, type ExampleAnswer, type Question } from '@/lib/assessment/questions'
 
 const choice = (on: boolean) =>
   clsx('w-full rounded-2xl border px-4 py-3.5 text-left text-[15px] font-medium cursor-pointer transition-all',
@@ -32,7 +32,7 @@ export function QuestionInput({ q, value, onChange }: { q: Question; value: Answ
     case 'multi':
     case 'chips': {
       const sel = Array.isArray(value) ? (value as string[]) : []
-      const toggle = (id: string) => onChange(sel.includes(id) ? sel.filter(x => x !== id) : q.max && sel.length >= q.max ? sel : [...sel, id])
+      const toggle = (id: string) => onChange(sel.includes(id) ? sel.filter(x => x !== id) : q.max === 1 ? [id] : q.max && sel.length >= q.max ? sel : [...sel, id])
       return (
         <div>
           <div className={clsx(q.type === 'chips' ? 'flex flex-wrap gap-2' : 'grid gap-2.5')}>
@@ -48,7 +48,7 @@ export function QuestionInput({ q, value, onChange }: { q: Question; value: Answ
               )
             })}
           </div>
-          {q.max && <p className="mt-2 text-[12.5px] text-slate">{sel.length} of up to {q.max} chosen</p>}
+          {q.max && q.max > 1 && <p className="mt-2 text-[12.5px] text-slate">{sel.length} of up to {q.max} chosen</p>}
         </div>
       )
     }
@@ -100,6 +100,31 @@ export function QuestionInput({ q, value, onChange }: { q: Question; value: Answ
           </button>
         </div>
       )
+    case 'likes': {
+      const val = value && typeof value === 'object' && !Array.isArray(value) ? (value as ExampleAnswer) : {}
+      const done = LIKES_ITEMS.filter(i => val[i.id]).length
+      return (
+        <div>
+          <div className="grid gap-2.5">
+            {LIKES_ITEMS.map(item => (
+              <div key={item.id} className="rounded-2xl border border-line bg-white px-4 py-3">
+                <p className="text-[14.5px] font-medium text-ink">{item.label}</p>
+                <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label={item.label}>
+                  {LIKES_SCALE.map(opt => {
+                    const on = val[item.id] === opt.id
+                    return (
+                      <button key={opt.id} type="button" aria-pressed={on} onClick={() => onChange({ ...val, [item.id]: on ? '' : opt.id })}
+                        className={clsx('rounded-xl border px-2 py-2 text-[13px] font-semibold cursor-pointer transition', on ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-slate hover:border-brand-300')}>{opt.label}</button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[12.5px] text-slate">{done} of {LIKES_ITEMS.length} answered{done < Math.ceil(LIKES_ITEMS.length / 2) ? ` (answer at least ${Math.ceil(LIKES_ITEMS.length / 2)} to continue)` : ''}</p>
+        </div>
+      )
+    }
     case 'text':
       return <Textarea value={typeof value === 'string' ? value : ''} onChange={e => onChange(e.target.value)} placeholder={q.placeholder} maxLength={1500} className="min-h-[120px]" />
     case 'example': {
