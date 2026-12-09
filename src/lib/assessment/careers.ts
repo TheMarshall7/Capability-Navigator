@@ -6,6 +6,10 @@
 // Starting hypotheses, to be refined with real outcomes.
 
 import type { Dim, Interest, StyleAxis } from './questions'
+import { EXTRA_ROWS } from './careers-extra'
+import { CREATIVE_ROWS } from './careers-creative'
+import { MORE_ROWS } from './careers-more'
+import { HYBRID_ROWS } from './careers-hybrid'
 
 export interface Career {
   id: string
@@ -162,6 +166,14 @@ export const CAREERS: Career[] = [
   c('Freelance Consultant', 'Self-employed', '75 65 80 75 75 80', 'lead help analyse', '-0.3 0.8 0.4 0.7', [3, 12], 'high', false, 'Package your strongest expertise into an offer; land two paying clients through your network.', 'Independent Consultant'),
   c('Digital Product Creator', 'Self-employed', '60 85 55 80 50 80', 'create build', '-0.7 0.9 0.3 0.7', [3, 9], 'high', false, 'Launch a small product to an audience; validate before building more.', 'Indie Maker, Online Course Creator'),
   c('Virtual Assistant', 'Self-employed', '55 40 70 85 35 70', 'organise help', '-0.3 0.6 -0.2 0.5', [1, 3], 'high', false, 'Offer diary, inbox and admin support to small businesses; start with 1-2 clients.'),
+  // Second tranche (see careers-extra.ts)
+  ...EXTRA_ROWS.map(r => c(...r)),
+  // Creative, craft and media tranche (see careers-creative.ts)
+  ...CREATIVE_ROWS.map(r => c(...r)),
+  // Professional, technical and service tranche (see careers-more.ts)
+  ...MORE_ROWS.map(r => c(...r)),
+  // Lesser-known and hybrid roles (see careers-hybrid.ts)
+  ...HYBRID_ROWS.map(r => c(...r)),
 ]
 
 export const CAREER_MAP = Object.fromEntries(CAREERS.map(c => [c.id, c]))

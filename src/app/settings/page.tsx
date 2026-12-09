@@ -3,6 +3,7 @@ import { PageGuide } from '@/components/motion/PageGuide'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ShieldCheck } from 'lucide-react'
 import { PreferencesCard } from '@/components/settings/PreferencesCard'
+import { AiUsageCard } from '@/components/settings/AiUsageCard'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
@@ -101,6 +102,7 @@ export default function SettingsPage() {
       />
 
       <PreferencesCard />
+      <AiUsageCard />
 
       {/* Profile */}
       <Card className="mb-5">

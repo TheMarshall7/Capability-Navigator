@@ -1,4 +1,4 @@
-import { Award, ExternalLink, Mail, MapPin } from 'lucide-react'
+import { Award, Compass, ExternalLink, Mail, MapPin } from 'lucide-react'
 import type { PortfolioData } from '@/lib/portfolio'
 
 const THEMES = {
@@ -33,6 +33,29 @@ export function PortfolioView({ data, badges = [] }: { data: PortfolioData; badg
                 </a>
               ))}
             </div>
+          </div>
+        )}
+        {data.discovery && (data.discovery.capabilities.length > 0 || data.discovery.careers.length > 0) && (
+          <div>
+            <h2 className="mb-3 flex items-center gap-2 font-display text-[18px] font-bold text-ink"><Compass className="h-5 w-5 text-brand-600" /> Career discovery</h2>
+            {data.discovery.capabilities.length > 0 && (
+              <div className="mb-4">
+                <div className="mb-2 text-[13px] font-semibold text-slate">Capabilities</div>
+                <div className="space-y-2">
+                  {data.discovery.capabilities.map(c => (
+                    <div key={c.name} className="flex items-center gap-3">
+                      <span className="w-40 flex-shrink-0 text-[13.5px] text-ink">{c.name}</span>
+                      <span className="h-2 flex-1 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-brand-600" style={{ width: `${c.score}%` }} /></span>
+                      <span className="w-28 text-right text-[11.5px] text-slate">{c.status === 'demonstrated' ? 'Shown by examples' : 'Self-rated'}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            {data.discovery.style.length > 0 && <div className="mb-3 flex flex-wrap gap-1.5">{data.discovery.style.map(s => <span key={s} className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[12px] font-medium text-brand-700">{s}</span>)}</div>}
+            {data.discovery.strengths.length > 0 && <p className="mb-2 text-[14px] text-ink/90"><b>Strengths:</b> {data.discovery.strengths.join(', ')}</p>}
+            {data.discovery.careers.length > 0 && <p className="text-[14px] text-ink/90"><b>Exploring:</b> {data.discovery.careers.join(', ')}</p>}
+            <p className="mt-2 text-[11.5px] text-slate">From a career discovery assessment, not a validated psychometric test. It does not predict career success.</p>
           </div>
         )}
         {data.projects.length > 0 && (

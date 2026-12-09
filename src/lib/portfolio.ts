@@ -10,7 +10,16 @@ export interface PortfolioData {
   contact?: string
   projects: PortfolioProject[]
   showBadges: boolean
+  /** Optional snapshot of the Career Discovery results the user chose to publish (never their written answers). */
+  discovery?: PortfolioDiscovery
   theme: 'blue' | 'sky' | 'navy'
+}
+export interface PortfolioDiscovery {
+  capabilities: { name: string; score: number; status: 'demonstrated' | 'self-reported' }[]
+  style: string[]
+  strengths: string[]
+  careers: string[]
+  savedAt: string
 }
 export interface Portfolio { slug: string; published: boolean; data: PortfolioData }
 

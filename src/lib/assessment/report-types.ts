@@ -40,6 +40,8 @@ export interface CareerRec {
   remote: string
   plan: { d30: string[]; d60: string[]; d90: string[] }
   pay?: { mean?: number; postings?: number; source: string }
+  /** Published UK reference pay (ONS ASHE), shown when there is no live pay. Never AI-generated. */
+  refPay?: { median: number; p25: number | null; p75: number | null; occupation: string; source: string; proxy?: boolean }
   escoOccupation?: string
 }
 

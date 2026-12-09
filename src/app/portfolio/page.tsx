@@ -13,11 +13,15 @@ import { celebrate } from '@/components/motion/celebrate'
 import { emptyPortfolio, loadPortfolio, savePortfolio, type Portfolio, type PortfolioProject } from '@/lib/portfolio'
 import { listBadges, type Badge } from '@/lib/badges'
 import { useUserBasics } from '@/lib/use-user-basics'
+import { useItems } from '@/lib/use-items'
+import type { AssessmentRecord } from '@/lib/assessment/report-types'
+import type { PortfolioDiscovery } from '@/lib/portfolio'
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)
 
 export default function PortfolioPage() {
   const basics = useUserBasics()
+  const assessment = useItems<AssessmentRecord>('assessment')
   const [p, setP] = useState<Portfolio | null>(null)
   const [cloud, setCloud] = useState(true)
   const [badges, setBadges] = useState<Badge[]>([])
@@ -38,6 +42,21 @@ export default function PortfolioPage() {
 
   if (!p) return <div className="page-shell"><div className="card h-64 shimmer" /></div>
   const setData = (patch: Partial<Portfolio['data']>) => setP({ ...p, data: { ...p.data, ...patch } })
+  const report = assessment.items[0]?.data.profile
+  /** Only what the person chooses to share: scores, style words and titles. Never their written answers or quotes. */
+  const snapshot = (): PortfolioDiscovery | null => {
+    if (!report) return null
+    const caps = report.dims.filter(d => d.score != null && d.status !== 'unknown').sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 5)
+      .map(d => ({ name: d.label, score: Math.round(d.score ?? 0), status: d.status as 'demonstrated' | 'self-reported' }))
+    const careers = (assessment.items[0]?.data.careers || []).slice(0, 3).map(c => c.title)
+    return {
+      capabilities: caps,
+      style: report.workStyle.axes.map(a => (Math.abs(a.value) < 0.25 ? 'Balanced' : a.value < 0 ? a.left : a.right)),
+      strengths: report.hidden.slice(0, 3).map(h => h.title),
+      careers,
+      savedAt: new Date().toISOString(),
+    }
+  }
   const setProject = (i: number, patch: Partial<PortfolioProject>) => setData({ projects: p.data.projects.map((x, j) => (j === i ? { ...x, ...patch } : x)) })
   const url = typeof window !== 'undefined' && p.slug ? `${window.location.origin}/u/${p.slug}` : ''
 
@@ -86,6 +105,11 @@ export default function PortfolioPage() {
               ))}
             </div>
           </Field>
+          <div className="mb-4 rounded-xl border border-line p-3">
+            <label className="flex items-center gap-2 text-[14px]"><input type="checkbox" checked={!!p.data.discovery} disabled={!report} onChange={e => setData({ discovery: e.target.checked ? snapshot() ?? undefined : undefined })} /> Show my career discovery results</label>
+            <p className="mt-1 text-[12.5px] text-slate">{report ? 'Adds your top capabilities, working style, strengths and the careers you are exploring. Never your written answers or examples. It is a snapshot: tick again after a new report to update it.' : 'Finish the Career Discovery Assessment first, then you can choose to show your results here.'}</p>
+            {p.data.discovery && report && <button type="button" onClick={() => setData({ discovery: snapshot() ?? undefined })} className="mt-1 border-none bg-transparent p-0 text-[12.5px] font-semibold text-brand-600 cursor-pointer">Update from my latest report</button>}
+          </div>
           <label className="mb-4 flex items-center gap-2 text-[14px]"><input type="checkbox" checked={p.data.showBadges} onChange={e => setData({ showBadges: e.target.checked })} /> Show my verified badges ({badges.length})</label>
 
           <div className="mb-2 flex items-center justify-between"><span className="text-[14px] font-semibold">Projects</span><Btn size="sm" variant="outline" onClick={() => setData({ projects: [...p.data.projects, { title: '', summary: '', skills: [] }] })}><Plus className="h-4 w-4" /> Add</Btn></div>

@@ -173,7 +173,7 @@ If `GEMINI_API_KEY` is not set in `.env.local`, the app automatically returns th
 
 - **Question bank and scoring metadata:** `src/lib/assessment/questions.ts`. Behaviour and example questions, with “not sure / not experienced” recorded as unknown, never as weakness.
 - **Fixed scoring rules:** `src/lib/assessment/scoring.ts`. Six dimensions (analytical, creative, social, execution, leadership, adaptability). Written examples count 65%, self-report 35%. Match = 35% capabilities + 25% experience + 20% interests + 10% style + 10% constraints, with hard filters for excluded industries.
-- **Career library:** `src/lib/assessment/careers.ts`, about 100 careers with capability needs, interests, style, retraining time and regulation. No salaries: pay only ever comes from live Adzuna data.
+- **Career library:** `src/lib/assessment/careers.ts` and `careers-extra.ts`, `careers-creative.ts` and `careers-more.ts`, about 500 careers with capability needs, interests, style, retraining time and regulation. No salaries: pay only ever comes from live Adzuna data.
 - **AI's role:** `src/lib/assessment/engine.ts`. It rates the evidence in examples and the CV, names capabilities, explains matches and writes 30/60/90-day plans adapted to the user's constraints. It never sets personality scores, salaries or demand.
 - **Storage:** `user_items` (kind `assessment`), private under RLS, with a permanent delete control on the assessment page.
 - **Test harness:** `npx tsx --require ./scripts/ai-eval/preload.cjs scripts/ai-eval/assessment.ts` (needs AI credits) and `npx tsx scripts/ai-eval/scoring-check.ts` (rules only, no AI).
@@ -413,3 +413,19 @@ Every feature decision should be filtered through one question: *Does this help 
 ---
 
 *Built with Youbility v0.1.0*
+
+### Sourced reference pay
+
+`src/lib/assessment/career-pay-data.ts` holds real UK pay for about 400 careers, taken from the ONS Annual Survey of Hours and Earnings (Table 14.7a, 2025 revised, full-time, gross annual pay). Each career is linked by hand to the closest ASHE occupation, and the occupation name is always shown next to the figure. Nothing in it is AI-generated. Careers with no fair match (freelance and creator work) have no figure on purpose, and groups with very few employees are labelled "rough". Live Adzuna pay, when its keys are set, takes priority. The figures are UK-only and feed the assessment report, Discover, the match engine and the AI tools (Salary Reality, Income Keeper, Career Compare) through `referencePayFor` and `referencePayBlock` in `career-pay.ts`. To refresh them, download the new ASHE Table 14 workbook from the ONS and regenerate the data file.
+
+### Quick start, job kits, training routes and profile sharing
+
+- **3-minute quick start** (`/assessment/quick`): ten questions from the full assessment, scored by the same fixed rules, no AI. The answers carry over into the full assessment.
+- **CV and cover letter for a job:** the Jobs page hands a posting to the CV Builder (`/cv-builder?fromJob=1`), which builds the CV and cover letter together. Any advert can also be pasted (`/cv-builder?jd=1`), so it works without Adzuna keys. Adzuna adverts are short previews, so the builder asks for the full text.
+- **Jobs:** each posting shows typical UK pay when the advert has none, and falls back to a labelled keyword estimate of fit if the AI check is unavailable.
+- **Ways to get qualified** (`src/lib/assessment/training-routes.ts`): apprenticeship, Skills Bootcamp, Access to HE, short course, portfolio and registration routes with official links. No prices or provider names are stored.
+- **Share your results:** on the Portfolio page you can choose to publish capability scores, working style and top careers (never written answers or quotes).
+
+### Lesser-known and hybrid careers
+
+`src/lib/assessment/careers-hybrid.ts` adds about 60 roles that sit between disciplines and are easy to miss from your own job titles, for example Creative Systems Designer, AI Audio Engineer, Conversational Designer, Developer Advocate and Strategic Foresight Analyst. Each entry's "entry route" explains how to position yourself for it. The report flags them as "Lesser-known role". Newer roles have no official pay statistics, so their pay is the nearest official occupation, always labelled "rough guide"; where no fair proxy exists (for example generative audio design) no figure is shown.

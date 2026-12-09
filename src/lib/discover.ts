@@ -9,6 +9,8 @@ export interface DiscoveryCandidate {
   gaps: string[]
   overlap: number
   months: string
+  /** Published UK typical pay for this role (ONS, 2025), when there is a sourced match */
+  typicalPay?: string
   difficulty: 'Low' | 'Medium' | 'High'
   firstStep: string
   searchTerms: string[]

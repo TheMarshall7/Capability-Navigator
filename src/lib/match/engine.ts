@@ -1,4 +1,5 @@
 import 'server-only'
+import { referencePayBlock } from '@/lib/assessment/career-pay'
 import { createHash } from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { aiJson, contextBlock, getUserContext, baseSystem, type UserContext } from '@/lib/tools/server'
@@ -107,9 +108,12 @@ Return ONLY JSON matching the schema, with exactly one entry (index 0).`
 ${contextBlock(ctx, ['role', 'profile', 'cv'])}`
   const results = await Promise.all(list.map(async (p, i) => {
     const e = escos[i]
+    const payRef = referencePayBlock([p.title, ctx.role], ctx.country || undefined)
     const text = `#0 ${p.title}${p.match_reason ? `
    Original reason: ${p.match_reason}` : ''}${e?.essential.length ? `
-   OFFICIAL SKILLS (ESCO "${e.occupation}"): ${e.essential.slice(0, 18).join('; ')}` : ''}`
+   OFFICIAL SKILLS (ESCO "${e.occupation}"): ${e.essential.slice(0, 18).join('; ')}` : ''}${payRef ? `
+${payRef}
+For payChangePct and payNote, compare the published figures for the person's current role and this role, and say they are typical figures. Use null if either figure is missing.` : ''}`
     const r = await aiJson<Record<string, unknown>>(
       system,
       `PATHWAY:

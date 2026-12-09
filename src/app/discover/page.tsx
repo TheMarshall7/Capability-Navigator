@@ -161,7 +161,7 @@ export default function DiscoverPage() {
                         {c.surprise && <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-cyan/10 px-2 py-0.5 text-[11px] font-bold text-sky"><Sparkles className="h-3 w-3" /> You might not have searched this</span>}
                         <h3 className="font-display text-[17px] font-bold leading-tight text-ink">{c.title}</h3>
                         <div className="mt-1 flex flex-wrap gap-2 text-[12px] text-slate">
-                          <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{c.months}</span>
+                          <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{c.months}</span>{c.typicalPay && <span title="UK full-time pay for the matching occupation, Office for National Statistics 2025">· UK pay: {c.typicalPay} a year</span>}
                           <span>· {c.difficulty} effort</span>
                           {c.occupation && <span title="Official ESCO occupation used to check skills">· ESCO: {c.occupation}</span>}
                         </div>

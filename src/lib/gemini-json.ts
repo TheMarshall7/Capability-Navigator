@@ -1,6 +1,7 @@
 import 'server-only'
 import { ThinkingLevel } from '@google/genai'
 import { getGeminiModelCandidates } from '@/lib/gemini-client'
+import { recordAiCall } from '@/lib/ai-usage'
 
 /** Parse JSON from Gemini — handles fences and leading/trailing prose. */
 export function parseGeminiJsonContent(content: string): unknown {
@@ -148,9 +149,17 @@ async function generateStreamText(
   })
 
   let text = ''
+  let inTok = 0
+  let outTok = 0
   for await (const chunk of stream) {
     text += chunk.text ?? ''
+    const u = chunk.usageMetadata
+    if (u) {
+      inTok = u.promptTokenCount ?? inTok
+      outTok = (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0) || outTok
+    }
   }
+  recordAiCall(model, true, inTok, outTok)
   return text.trim()
 }
 
@@ -223,6 +232,7 @@ export async function callGeminiJson<T>(
         lastDetail = `model=${model}, jsonMode=${jsonMode}`
       } catch (err: unknown) {
         clearTimeout(timeout)
+        recordAiCall(model, false)
         const error = err as { name?: string }
         if (error.name === 'AbortError') {
           lastFailure = 'timeout'

@@ -137,6 +137,7 @@ function CVBuilderContent() {
   const [historyText, setHistoryText] = useState('')
   const [jobDescription, setJobDescription] = useState('')
   const [showJdInput, setShowJdInput] = useState(false)
+  const [jobFrom, setJobFrom] = useState<{ title: string; company: string; url: string } | null>(null)
 
   const [generating, setGenerating] = useState(false)
   const [generatingPhase, setGeneratingPhase] = useState(0)
@@ -263,6 +264,26 @@ function CVBuilderContent() {
 
         const draftResult = await loadDraftForPathway(user.id, selected.id)
         if (draftResult.warning && !cancelled) setWarning(draftResult.warning)
+
+        if (!cancelled && searchParams.get('jd')) { setViewMode('input'); setShowJdInput(true) }
+
+        // Coming from a job card: prefill the target role and the advert, ready to build
+        if (!cancelled && searchParams.get('fromJob')) {
+          try {
+            const raw = sessionStorage.getItem('yb-job-handoff')
+            const job = raw ? JSON.parse(raw) as { title?: string; company?: string; description?: string; url?: string } : null
+            if (job?.title) {
+              setViewMode('input')
+              setTargetRole(job.title.slice(0, 120))
+              setJobDescription(`${job.title}${job.company ? ` at ${job.company}` : ''}
+
+${(job.description || '').slice(0, 3800)}`)
+              setShowJdInput(true)
+              setJobFrom({ title: job.title, company: job.company || '', url: job.url || '' })
+              sessionStorage.removeItem('yb-job-handoff')
+            }
+          } catch { /* ignore a bad handoff */ }
+        }
       } catch (err: unknown) {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load CV Builder. Please try again.')
       } finally {
@@ -575,6 +596,11 @@ function CVBuilderContent() {
                   </button>
                 </div>
                 <p className="text-xs text-[#5B6B85] mb-2">The builder will mirror the posting's exact keywords and terminology.</p>
+                {jobFrom && (
+                  <p className="mb-2 rounded-lg bg-[#EAF2FF] p-2.5 text-xs text-[#0A2257]">
+                    Pre-filled from <b>{jobFrom.title}{jobFrom.company ? ` at ${jobFrom.company}` : ''}</b>. Job sites often give only a short preview, so for the best result{jobFrom.url ? <> open <a href={jobFrom.url} target="_blank" rel="noreferrer" className="font-semibold underline">the full advert</a> and</> : ''} paste the whole text here. Your CV and cover letter are built together, using only what is true in your history.
+                  </p>
+                )}
                 <Textarea
                   value={jobDescription}
                   onChange={e => setJobDescription(e.target.value)}

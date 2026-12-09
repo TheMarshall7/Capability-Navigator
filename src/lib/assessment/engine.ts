@@ -3,6 +3,7 @@ import { aiJson, baseSystem, type UserContext } from '@/lib/tools/server'
 import { escoSkillsForRole } from '@/lib/grounding'
 import { searchPostings } from '@/lib/live-jobs'
 import { adzunaCountry } from '@/lib/grounding'
+import { PAY_SOURCE, referencePayFor } from './career-pay'
 import { DIMENSIONS, FREQUENCY, INTERESTS, QUESTIONS, SECTIONS, STYLE_AXES, type Answers, type Dim, type StyleAxis } from './questions'
 import { combineDims, constraintsFrom, difficultyLabel, exampleText, finalScore, preMatch, selfProfile, type DimEvidence, type DimResult, type MatchFactor } from './scoring'
 import type { CareerRec, ProfileResults } from './report-types'
@@ -185,7 +186,13 @@ TASK: explain one career recommendation from a Career Discovery Assessment. Inte
   }).sort((a, b) => b.score - a.score).slice(0, 5)
   if (!recs.length) return { ok: false, error: 'The AI took too long. Please try again.' }
 
-  // Pay only from live data, never from the model
+  // Pay only from live data or published statistics, never from the model
+  if (!k.country || k.country === 'UK') {
+    for (const rec of recs) {
+      const rp = referencePayFor(rec.title)
+      if (rp) rec.refPay = { median: rp.median, p25: rp.p25, p75: rp.p75, occupation: rp.occupation, proxy: rp.proxy, source: `${PAY_SOURCE.name}, ${PAY_SOURCE.edition}` }
+    }
+  }
   const cc = adzunaCountry(k.country)
   await Promise.all(recs.map(async rec => {
     const s = await searchPostings({ what: rec.title, country: cc, perPage: 1 }).catch(() => null)

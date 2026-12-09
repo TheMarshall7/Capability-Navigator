@@ -34,3 +34,6 @@ next-env.d.ts
 
 # AI eval reports
 /scripts/ai-eval/reports/
+
+# AI usage counter
+/.ai-usage.json

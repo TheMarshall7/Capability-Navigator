@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { BookmarkPlus, Check, ExternalLink, MapPin, Search, ScanText, Sparkles, Wand2 } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -17,13 +18,15 @@ import { clsx } from 'clsx'
 interface Posting {
   id: string; title: string; company: string; location: string; description: string; url: string
   salaryMin?: number; salaryMax?: number; created: string
-  fit: { fit: number; matched: string[]; gaps: string[]; verdict: string } | null
+  fit: { fit: number; matched: string[]; gaps: string[]; verdict: string; estimated?: boolean } | null
+  typicalPay?: string
 }
 
 const COUNTRIES = ['UK', 'US', 'Canada', 'Australia', 'New Zealand']
 const money = (n?: number) => (n ? `${Math.round(n / 1000)}k` : '')
 
 export default function JobsPage() {
+  const router = useRouter()
   const basics = useUserBasics()
   const tracker = useItems<Application>('application')
   const [what, setWhat] = useState('')
@@ -75,6 +78,12 @@ export default function JobsPage() {
     celebrate(null, 14)
   }
 
+  /** One tap: hand the advert to the CV Builder, which writes a tailored CV and cover letter together. */
+  const applyKit = (p: Posting) => {
+    try { sessionStorage.setItem('yb-job-handoff', JSON.stringify({ title: p.title, company: p.company, description: p.description, url: p.url })) } catch { /* private mode */ }
+    router.push('/cv-builder?fromJob=1')
+  }
+
   const q = encodeURIComponent(what || basics.topPathway || '')
   const l = encodeURIComponent(where)
 
@@ -91,7 +100,7 @@ export default function JobsPage() {
           { icon: <Search />, title: 'Search a pathway', text: 'Your top pathway is filled in. Add a town or city to see local roles.' },
           { icon: <Sparkles />, title: 'Check your fit', text: 'Each job gets a fit score with the skills you already have and the gaps.' },
           { icon: <BookmarkPlus />, title: 'Save to your tracker', text: 'Save jobs you like, they go straight into your Application Tracker.' },
-          { icon: <Wand2 />, title: 'Tailor and apply', text: 'Use “Tailor to this job” to adapt your CV before you apply.' },
+          { icon: <Wand2 />, title: 'Tailor and apply', text: 'Tap “CV + cover letter for this job” and we build both from the advert, using only what is true about you.' },
         ]}
       />
 
@@ -114,6 +123,12 @@ export default function JobsPage() {
           </select>
           <Btn onClick={() => search()} loading={loading}><Search className="h-4 w-4" /> Search</Btn>
         </div>
+      </div>
+
+      <div className="card mb-6 flex flex-wrap items-center gap-3 p-4">
+        <Wand2 className="h-5 w-5 text-brand-600" />
+        <div className="min-w-0 flex-1 text-[13.5px]"><b className="text-ink">Found a job somewhere else?</b> <span className="text-slate">Paste the advert and get a CV and cover letter written for it, using only what is true about you.</span></div>
+        <Link href="/cv-builder?jd=1"><Btn size="sm" variant="outline">Paste a job advert</Btn></Link>
       </div>
 
       {error && <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
@@ -148,6 +163,7 @@ export default function JobsPage() {
                     <div className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-slate">
                       <span>{p.company}</span>
                       {p.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" />{p.location}</span>}
+                      {p.typicalPay && !p.salaryMin ? <span className="text-slate" title="UK full-time pay for this kind of role, Office for National Statistics 2025. The advert gives no salary.">Typical pay: {p.typicalPay}</span> : null}
                       {p.salaryMin ? <span className="font-semibold text-emerald-700">{money(p.salaryMin)}{p.salaryMax && p.salaryMax !== p.salaryMin ? ` to ${money(p.salaryMax)}` : ''}</span> : null}
                     </div>
                     {p.fit?.verdict && <p className="mt-1.5 text-[13.5px] text-ink/85">{p.fit.verdict}</p>}
@@ -171,7 +187,7 @@ export default function JobsPage() {
                     {savedIds.includes(p.id) ? <><Check className="h-4 w-4" /> In tracker</> : <><BookmarkPlus className="h-4 w-4" /> Save to tracker</>}
                   </Btn>
                   <a href={p.url} target="_blank" rel="noreferrer"><Btn size="sm" variant="outline"><ExternalLink className="h-4 w-4" /> View advert</Btn></a>
-                  <Link href="/tools/job-tailor"><Btn size="sm" variant="ghost"><Wand2 className="h-4 w-4" /> Tailor CV</Btn></Link>
+                  <Btn size="sm" variant="ghost" onClick={() => applyKit(p)}><Wand2 className="h-4 w-4" /> CV + cover letter for this job</Btn>
                   <Btn size="sm" variant="ghost" onClick={() => setOpen(open === p.id ? null : p.id)}><ScanText className="h-4 w-4" /> {open === p.id ? 'Hide' : 'Preview'}</Btn>
                 </div>
                 {p.fit && <div className="mt-3"><AnimatedBar value={p.fit.fit} height={4} /></div>}

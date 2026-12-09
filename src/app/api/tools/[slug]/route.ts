@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { referencePayBlock } from '@/lib/assessment/career-pay'
 import { createClient } from '@/lib/supabase-server'
 import { rateLimit } from '@/lib/rate-limit'
 import { TOOL_MAP } from '@/lib/tools/registry'
@@ -62,6 +63,13 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
   if (esco && esco.essential.length) {
     liveParts.push(escoForPrompt(esco, what))
     sources.push(`Official skills for “${esco.occupation}” (ESCO)`)
+  }
+  // Published UK pay statistics for the roles named in the inputs (never AI-generated)
+  const roleTexts = [what, ctx.role, ...Object.values(inputs).filter((v): v is string => typeof v === 'string' && v.length < 60)]
+  const refPay = referencePayBlock(roleTexts, ctx.country || undefined)
+  if (refPay) {
+    liveParts.push(refPay)
+    sources.push('UK pay statistics for the matching occupations (ONS, 2025)')
   }
   if (ctx.brain) sources.push('Your Youbility memory')
 

@@ -16,6 +16,9 @@ import { learnFromText } from '@/lib/brain-client'
 import { printDocument, safeFilename } from '@/lib/export/print'
 import { resultToHtml } from '@/lib/export/result-html'
 import { MATCH_METHOD, MATCH_WEIGHTS, type MatchFactor } from '@/lib/assessment/scoring'
+import { CAREER_MAP } from '@/lib/assessment/careers'
+import { HYBRID_TITLES } from '@/lib/assessment/careers-hybrid'
+import { trainingRoutes } from '@/lib/assessment/training-routes'
 import type { AssessmentRecord, CareerRec, ProfileResults } from '@/lib/assessment/report-types'
 import type { Section, ToolResult } from '@/lib/tools/types'
 
@@ -55,6 +58,7 @@ export function Report({ p, careers, at, onRegenerate }: { p: ProfileResults; ca
               </div>
               <div className="flex flex-wrap gap-2">
                 <Btn size="sm" variant="outline" className="!border-white/30 !bg-white/10 !text-white" onClick={() => printDocument(resultToHtml('Career Discovery report', toToolResult(p, careers)), safeFilename('Youbility Career Discovery report'))}><Download className="h-4 w-4" /> Download PDF</Btn>
+                <Link href="/portfolio"><Btn size="sm" variant="outline" className="!border-white/30 !bg-white/10 !text-white">Share on my profile</Btn></Link>
                 <Link href="/assessment"><Btn size="sm" variant="outline" className="!border-white/30 !bg-white/10 !text-white">Retake</Btn></Link>
               </div>
             </div>
@@ -178,7 +182,7 @@ export function Report({ p, careers, at, onRegenerate }: { p: ProfileResults; ca
       <SectionTitle icon={<Route />} eyebrow="6 · Career comparison" title="Side by side" />
       <div className="card overflow-x-auto p-5">
         <table className="w-full min-w-[620px] text-[13px]">
-          <thead><tr className="text-left text-slate"><th className="pb-2 font-semibold">Career</th><th className="pb-2 font-semibold">Fit</th><th className="pb-2 font-semibold">Difficulty</th><th className="pb-2 font-semibold">Time</th><th className="pb-2 font-semibold">Remote</th><th className="pb-2 font-semibold">Pay (live data)</th><th className="pb-2 font-semibold">Qualification needed</th></tr></thead>
+          <thead><tr className="text-left text-slate"><th className="pb-2 font-semibold">Career</th><th className="pb-2 font-semibold">Fit</th><th className="pb-2 font-semibold">Difficulty</th><th className="pb-2 font-semibold">Time</th><th className="pb-2 font-semibold">Remote</th><th className="pb-2 font-semibold">Typical pay</th><th className="pb-2 font-semibold">Qualification needed</th></tr></thead>
           <tbody>
             {careers.map(c => (
               <tr key={c.id} className="border-t border-line align-top">
@@ -187,13 +191,13 @@ export function Report({ p, careers, at, onRegenerate }: { p: ProfileResults; ca
                 <td className="py-2.5 pr-3">{c.difficulty}</td>
                 <td className="py-2.5 pr-3">{c.months[0]}-{c.months[1]} mo</td>
                 <td className="py-2.5 pr-3 capitalize">{c.remote === 'high' ? 'Often' : c.remote === 'some' ? 'Sometimes' : 'Rarely'}</td>
-                <td className="py-2.5 pr-3">{c.pay?.mean ? `${c.pay.mean.toLocaleString()} avg · ${c.pay.postings?.toLocaleString()} jobs` : <span className="text-slate">Not connected</span>}</td>
+                <td className="py-2.5 pr-3">{c.pay?.mean ? `${c.pay.mean.toLocaleString()} avg · ${c.pay.postings?.toLocaleString()} jobs` : c.refPay ? <span title={`UK occupation: ${c.refPay.occupation}. Source: ${c.refPay.source}`}>£{(Math.round(c.refPay.median / 500) * 500).toLocaleString('en-GB')}{c.refPay.p25 && c.refPay.p75 ? <span className="block text-[11.5px] text-slate">£{(Math.round(c.refPay.p25 / 500) * 500).toLocaleString('en-GB')} to £{(Math.round(c.refPay.p75 / 500) * 500).toLocaleString('en-GB')}</span> : null}{c.refPay.proxy && <span className="block text-[11px] italic text-slate">rough guide, newer role</span>}</span> : <span className="text-slate">No figure</span>}</td>
                 <td className="py-2.5 text-slate">{c.mandatory || 'No'}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        {!careers.some(c => c.pay) && <p className="mt-3 text-[12px] text-slate">Pay and demand come only from live job data, never from AI guesses. They appear once live job data is switched on. Meanwhile, try the <Link href="/tools/salary-reality" className="font-semibold text-brand-600">Salary Reality Check</Link>.</p>}
+        {!careers.some(c => c.pay) && <p className="mt-3 text-[12px] text-slate">{careers.some(c => c.refPay) ? 'Pay is the typical yearly figure for full-time UK employees in the matching occupation, from the Office for National Statistics (2025). The smaller line is the range for the middle half of earners. It is a guide, not a promise for one job. ' : ''}Pay and demand never come from AI guesses. Live job data adds salary and demand once it is switched on. Meanwhile, try the <Link href="/tools/salary-reality" className="font-semibold text-brand-600">Salary Reality Check</Link>.</p>}
       </div>
 
       <div className="card mt-10 flex flex-wrap items-center gap-4 bg-brand-50/50 p-5">
@@ -234,9 +238,9 @@ function CareerCard({ c, rank }: { c: CareerRec; rank: number }) {
           <ProgressRing value={c.score} size={84} stroke={8} sublabel="match" />
           <div className="min-w-0 flex-1">
             <div className="text-[12px] font-bold uppercase tracking-wider text-brand-600">{label}</div>
-            <h3 className="font-display text-[20px] font-bold text-ink">{c.title}</h3>
+            <h3 className="font-display text-[20px] font-bold text-ink">{c.title}{HYBRID_TITLES.has(c.title) && <span className="ml-2 align-middle rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700" title="A newer or hybrid role many people don’t know exists">Lesser-known role</span>}</h3>
             <div className="mt-1 flex flex-wrap gap-2 text-[12.5px] text-slate">
-              <span>{c.industry}</span><span>· {c.difficulty} transition</span><span className="inline-flex items-center gap-1">· <Clock className="h-3.5 w-3.5" />{c.months[0]}-{c.months[1]} months</span>
+              <span>{c.industry}</span><span>· {c.difficulty} transition</span><span className="inline-flex items-center gap-1">· <Clock className="h-3.5 w-3.5" />{c.months[0]}-{c.months[1]} months</span>{c.refPay && <span title={`UK occupation: ${c.refPay.occupation}. Source: ${c.refPay.source}`}>· Typical pay about £{(Math.round(c.refPay.median / 500) * 500).toLocaleString('en-GB')} a year (UK, ONS 2025{c.refPay.proxy ? ', nearest official occupation: a rough guide for a newer role' : ''})</span>}
             </div>
             <p className="mt-2 text-[14px] leading-relaxed text-ink">{c.why}</p>
           </div>
@@ -267,6 +271,21 @@ function CareerCard({ c, rank }: { c: CareerRec; rank: number }) {
                   <div className="rounded-2xl border border-line p-3 text-[13px]"><b className="text-ink">Entry route:</b> <span className="text-slate">{c.entry}</span></div>
                 </div>
               </div>
+              {CAREER_MAP[c.id] && (
+                <div className="mt-4 rounded-2xl border border-line p-4">
+                  <div className="mb-3 flex items-center gap-2 text-[13.5px] font-bold"><Route className="h-4 w-4 text-brand-600" /> Ways to get qualified</div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {trainingRoutes(CAREER_MAP[c.id]).map(r => (
+                      <div key={r.title} className="rounded-xl bg-canvas p-3 text-[13px]">
+                        <div className="font-semibold text-ink">{r.title}</div>
+                        <p className="mt-0.5 text-slate">{r.note}</p>
+                        {r.href && <a href={r.href} target="_blank" rel="noreferrer" className="mt-1 inline-block font-semibold text-brand-600">{r.linkLabel} →</a>}
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[11.5px] text-slate">These are routes to check, not recommendations of a provider. Costs and funding depend on you and change often, so confirm on the official pages.</p>
+                </div>
+              )}
               <div className="mt-4 rounded-2xl border border-line p-4">
                 <div className="mb-3 flex items-center gap-2 text-[13.5px] font-bold"><Map className="h-4 w-4 text-brand-600" /> Your 30/60/90-day plan</div>
                 <div className="grid gap-3 md:grid-cols-3">

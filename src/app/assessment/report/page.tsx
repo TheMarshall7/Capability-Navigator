@@ -19,7 +19,7 @@ import { MATCH_METHOD, MATCH_WEIGHTS, type MatchFactor } from '@/lib/assessment/
 import type { AssessmentRecord, CareerRec, ProfileResults } from '@/lib/assessment/report-types'
 import { Report } from '@/components/assessment/Report'
 
-const STAGES = ['Reading your CV and examples', 'Rating the evidence for each capability', 'Building your working-style profile', 'Matching you against nearly 100 careers', 'Explaining each match and planning your next 90 days']
+const STAGES = ['Reading your CV and examples', 'Rating the evidence for each capability', 'Building your working-style profile', 'Matching you against over 500 careers', 'Explaining each match and planning your next 90 days']
 
 export default function AssessmentReportPage() {
   const store = useItems<AssessmentRecord>('assessment')

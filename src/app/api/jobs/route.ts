@@ -2,11 +2,27 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
 import { rateLimit } from '@/lib/rate-limit'
 import { countryCode, isLiveJobsConfigured, searchPostings } from '@/lib/live-jobs'
-import { aiJson, contextBlock, getUserContext } from '@/lib/tools/server'
+import { aiJson, contextBlock, getUserContext, type UserContext } from '@/lib/tools/server'
+import { describePay, referencePayFor } from '@/lib/assessment/career-pay'
 
 export const maxDuration = 60
 
-interface Fit { id: string; fit: number; matched: string[]; gaps: string[]; verdict: string }
+interface Fit { id: string; fit: number; matched: string[]; gaps: string[]; verdict: string; estimated?: boolean }
+
+const STOP = new Set('with that this from your have been will work working team role able good great ability experience skills strong including across within their about which these those they them into more also well such other than when where what who how are and the for you our can has any all not but out use used using make made help'.split(' '))
+
+/** No-AI fallback: how many of the person's own skill words appear in the advert. Clearly labelled as an estimate. */
+function keywordFit(ctx: UserContext, p: { title: string; description: string }): Fit | null {
+  const own = new Map<string, string>()
+  for (const c of ctx.capabilities) for (const w of `${c.title} ${c.explanation || ''}`.toLowerCase().match(/[a-z][a-z-]{3,}/g) || []) if (!STOP.has(w)) own.set(w, c.title)
+  for (const w of (ctx.cvText || '').toLowerCase().match(/[a-z][a-z-]{4,}/g) || []) if (!STOP.has(w) && !own.has(w)) own.set(w, w)
+  if (own.size < 5) return null
+  const ad = new Set(`${p.title} ${p.description}`.toLowerCase().match(/[a-z][a-z-]{3,}/g) || [])
+  const hits = Array.from(own.keys()).filter(w => ad.has(w))
+  const labels = Array.from(new Set(hits.map(w => own.get(w)!))).slice(0, 4)
+  const fit = Math.max(10, Math.min(80, 15 + hits.length * 9))
+  return { id: '', fit, matched: labels, gaps: [], verdict: `Estimated from keywords only (${hits.length} of your skill words appear in this advert). The full AI check wasn’t available.`, estimated: true }
+}
 
 export async function GET(req: NextRequest) {
   const supabase = createClient()
@@ -48,6 +64,14 @@ export async function GET(req: NextRequest) {
     count: search.count,
     mean: search.mean,
     country: search.country,
-    postings: search.postings.map(p => ({ ...p, fit: fitMap.get(p.id) || null })),
+    postings: search.postings.map(p => {
+      const rp = !ctx.country || ctx.country === 'UK' ? referencePayFor(p.title) : null
+      const kf = fitMap.get(p.id) ? null : keywordFit(ctx, p)
+      return {
+        ...p,
+        fit: fitMap.get(p.id) || (kf ? { ...kf, id: p.id } : null),
+        typicalPay: rp ? describePay(rp) : undefined,
+      }
+    }),
   })
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { describePay, referencePayFor } from '@/lib/assessment/career-pay'
 import { createClient } from '@/lib/supabase-server'
 import { rateLimit } from '@/lib/rate-limit'
 import { aiJson, baseSystem, getUserContext } from '@/lib/tools/server'
@@ -98,6 +99,7 @@ export async function POST(req: NextRequest) {
       gaps: arr(r.gaps).slice(0, 5),
       overlap: Math.max(0, Math.min(100, Math.round(Number(r.overlap) || 0))),
       months: str(r.months),
+      typicalPay: (!ctx.country || ctx.country === 'UK') ? (() => { const rp = referencePayFor(idea.title); return rp ? describePay(rp) : undefined })() : undefined,
       difficulty: (['Low', 'Medium', 'High'].includes(str(r.difficulty)) ? str(r.difficulty) : 'Medium') as DiscoveryCandidate['difficulty'],
       firstStep: str(r.firstStep),
       searchTerms: arr(r.searchTerms).slice(0, 4),
