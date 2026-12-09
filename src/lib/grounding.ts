@@ -71,7 +71,9 @@ function bestOccupation<T extends { title: string; searchHit?: string }>(query: 
     const score = stems(names).filter(w => q.has(w)).length - i * 0.01
     if (score > bestScore) { best = r; bestScore = score }
   })
-  return best
+  // Accept only a real name overlap. Otherwise ESCO's top description hit can be an unrelated
+  // occupation (e.g. a digital-product role matched to dairy processing) and poison the skills list.
+  return bestScore >= 0.9 ? best : undefined
 }
 
 export function escoForPrompt(p: EscoProfile, asked: string): string {

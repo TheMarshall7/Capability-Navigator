@@ -96,7 +96,13 @@ function classifyApiError(apiError: GeminiApiError): GeminiJsonFailure {
   ) {
     return 'api_key'
   }
-  if (apiError.code === 402 || /credits are depleted|billing|payment required/i.test(apiError.message)) {
+  // A 429 mentions "billing details" in its boilerplate, so a daily request limit must be recognised
+  // as quota first. Otherwise a pro-model limit is misread as "out of credits" and never falls back.
+  const depleted = apiError.code === 402 || /credits are depleted|prepayment|payment required/i.test(apiError.message)
+  if (!depleted && (apiError.code === 429 || apiError.reason === 'RESOURCE_EXHAUSTED' || /RESOURCE_EXHAUSTED|exceeded your current quota/i.test(apiError.message))) {
+    return 'quota'
+  }
+  if (depleted || /billing/i.test(apiError.message)) {
     return 'billing'
   }
   if (isModelNotFoundError(apiError.message, apiError.code)) {
