@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Clock, Compass, Info, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Clock, Compass, Info, Mail, Sparkles } from 'lucide-react'
+import { Input } from '@/components/ui/Input'
 import { Btn } from '@/components/ui/Btn'
 import { QuestionInput } from '@/components/assessment/QuestionInput'
 import { useItems } from '@/lib/use-items'
@@ -23,6 +24,9 @@ export default function QuickStartPage() {
   const [index, setIndex] = useState(0)
   const [dir, setDir] = useState(1)
   const [busy, setBusy] = useState(false)
+  const [lead, setLead] = useState({ name: '', email: '', currentRole: '', consent: false, website: '' })
+  const [leadState, setLeadState] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [leadError, setLeadError] = useState('')
 
   const done = index >= QUICK.length
   const q = QUICK[index]
@@ -45,6 +49,22 @@ export default function QuickStartPage() {
   const pick = (v: Answer) => {
     setAnswers(a => ({ ...a, [q.id]: v }))
     if (q.type === 'single') setTimeout(() => go(1), 260)
+  }
+
+  const saveLead = async () => {
+    if (!result) return
+    setLeadState('saving'); setLeadError('')
+    try {
+      const res = await fetch('/api/quick-start', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...lead, topCareers: result.top.map(m => m.career.title), style: result.style.map(x => x.label) }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) { setLeadError(data.error || 'Something went wrong. Please try again.'); setLeadState('idle'); return }
+      // Remember for sign-up on this device only (kept out of the URL).
+      try { sessionStorage.setItem('yb-lead', JSON.stringify({ name: lead.name, email: lead.email })) } catch { /* ignore */ }
+      setLeadState('saved')
+    } catch { setLeadError('Something went wrong. Please try again.'); setLeadState('idle') }
   }
 
   /** Carry the ten answers into the full assessment so nobody answers them twice. */
@@ -110,6 +130,34 @@ export default function QuickStartPage() {
                 </div>
               )
             })}
+          </div>
+
+          <div className="card mt-6 p-5">
+            <div className="flex items-start gap-3">
+              <Mail className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand-600" />
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold text-ink">Keep these results</div>
+                {leadState === 'saved' ? (
+                  <p className="mt-1 flex items-center gap-2 text-[14px] text-emerald-700"><Check className="h-4 w-4" /> Thanks {lead.name.split(' ')[0]}, we’ve saved your details. Create your free profile with the same email to pick up where you left off.</p>
+                ) : (
+                  <>
+                    <p className="mt-0.5 text-[13.5px] text-slate">Leave your name and email so we can save your first results and let you know when your profile is ready.</p>
+                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                      <Input placeholder="Your name" autoComplete="name" value={lead.name} onChange={e => setLead(l => ({ ...l, name: e.target.value }))} />
+                      <Input placeholder="Email address" type="email" autoComplete="email" value={lead.email} onChange={e => setLead(l => ({ ...l, email: e.target.value }))} />
+                    </div>
+                    <div className="mt-2"><Input placeholder="What you do now (optional)" value={lead.currentRole} onChange={e => setLead(l => ({ ...l, currentRole: e.target.value }))} /></div>
+                    <input tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={lead.website} onChange={e => setLead(l => ({ ...l, website: e.target.value }))} />
+                    <label className="mt-3 flex items-start gap-2 text-[12.5px] text-slate">
+                      <input type="checkbox" className="mt-0.5" checked={lead.consent} onChange={e => setLead(l => ({ ...l, consent: e.target.checked }))} />
+                      <span>I’m happy for Youbility to keep my name, email and these career results to contact me about my profile. I can ask for them to be deleted at any time. We never sell your data.</span>
+                    </label>
+                    {leadError && <p className="mt-2 text-[13px] font-medium text-red-600">{leadError}</p>}
+                    <div className="mt-3"><Btn onClick={saveLead} loading={leadState === 'saving'}>Save my results</Btn></div>
+                  </>
+                )}
+              </div>
+            </div>
           </div>
 
           <div className="card mt-6 bg-brand-50/50 p-5">

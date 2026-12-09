@@ -433,3 +433,7 @@ Every feature decision should be filtered through one question: *Does this help 
 ### Business and organisation roles
 
 `src/lib/assessment/careers-business.ts` adds about 90 roles that businesses need, from well-known (Management Accountant, Buyer, HR Business Partner) to lesser-known (Demand Planner, Customs Broker, Data Protection Officer, Business Continuity Manager, Process Automation Analyst). Pay follows the same rules: official ONS figure for the closest occupation, labelled "rough guide" for newer roles; Founder and Franchise Business Owner deliberately show no figure because earnings vary too much.
+
+### Quick start: saving name and email
+
+After the quick start, visitors can leave a name, email and optional current job, with an explicit consent tick. `POST /api/quick-start` validates it (honeypot and rate limit included) and stores only those details plus the top career titles, never the answers. It writes server-side to `public.quick_start_leads` using the service role (migration `009_quick_start_leads.sql`; RLS on, no browser access). Without that table or key, local development falls back to a git-ignored `.quick-start-leads.json`; in production it tells the user it couldn't save rather than pretending. The sign-up form pre-fills the name and email on the same device. No marketing emails are sent by this feature.

@@ -37,3 +37,4 @@ next-env.d.ts
 
 # AI usage counter
 /.ai-usage.json
+/.quick-start-leads.json

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { ArrowRight, Brain, Compass, MailCheck, Map, ShieldCheck } from 'lucide-react'
 import { Logo, LogoMark } from '@/components/brand/Logo'
 import { Stagger, StaggerItem } from '@/components/motion'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
 import { Btn } from '@/components/ui/Btn'
@@ -20,6 +20,13 @@ export default function AuthPage() {
   const [confirmed, setConfirmed] = useState(false)
   const router = useRouter()
   const supabase = createClient()
+  // Carry over the name and email left on the quick start (same device only)
+  useEffect(() => {
+    try {
+      const l = JSON.parse(sessionStorage.getItem('yb-lead') || 'null')
+      if (l) { setName(n => n || l.name || ''); setEmail(e => e || l.email || '') }
+    } catch { /* ignore */ }
+  }, [])
 
   const handleAuth = async () => {
     if (!email || !password) { setError('Please fill in all fields.'); return }
