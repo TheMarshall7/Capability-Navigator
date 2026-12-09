@@ -8,6 +8,7 @@ import { CountUp, Reveal, Stagger, StaggerItem } from '@/components/motion'
 const BecomeSection = dynamic(() => import('./_components/BecomeSection'))
 const SalaryBridgeSection = dynamic(() => import('./_components/SalaryBridgeSection'))
 const TransitionsTeaserSection = dynamic(() => import('./_components/TransitionsTeaserSection'))
+const OutcomesSection = dynamic(() => import('./_components/OutcomesSection'))
 
 const STEPS = [
   { icon: Upload, t: 'Upload your CV', d: 'PDF, Word or pasted text. We pull out what matters in seconds.' },
@@ -48,7 +49,7 @@ export default function HomePage() {
             <Reveal delay={0.2}>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-slate xl:justify-start">
                 <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-brand-500" /> Private by default</span>
-                <span className="inline-flex items-center gap-1.5"><FileText className="h-4 w-4 text-brand-500" /> ~20 minutes</span>
+                <span className="inline-flex items-center gap-1.5"><FileText className="h-4 w-4 text-brand-500" /> 3-minute quick start</span>
                 <span className="inline-flex items-center gap-1.5"><Lock className="h-4 w-4 text-brand-500" /> Delete anytime</span>
               </div>
             </Reveal>
@@ -62,13 +63,13 @@ export default function HomePage() {
         <div className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:18px_18px]" />
         <div className="relative mx-auto grid max-w-[960px] grid-cols-1 gap-8 px-4 py-12 text-center sm:grid-cols-3">
           {[
-            { n: 84, s: '%', l: 'of users said it understood them better than their CV' },
-            { n: 5, s: '', p: '3 to ', l: 'personalised career pathways per profile' },
+            { n: 500, s: '+', l: 'careers matched, including lesser-known ones' },
+            { n: 400, s: '+', l: 'with typical pay from official UK statistics' },
             { n: 100, s: '%', l: 'user-controlled, delete your data anytime' },
           ].map(x => (
             <Reveal key={x.l}>
               <div className="font-display text-[44px] font-extrabold tracking-tight text-white">
-                {x.p}<CountUp value={x.n} suffix={x.s} />
+                <CountUp value={x.n} suffix={x.s} />
               </div>
               <div className="mx-auto mt-1 max-w-[220px] text-[13.5px] leading-snug text-white/75">{x.l}</div>
             </Reveal>
@@ -99,6 +100,8 @@ export default function HomePage() {
           ))}
         </Stagger>
       </section>
+
+      <OutcomesSection />
 
       {/* Why CVs fail */}
       <section className="border-y border-[#D3E0F5] bg-gradient-to-br from-[#EAF3FF] via-[#E9F2FC] to-[#E3EEFA] px-4 py-16 shadow-[inset_0_24px_40px_-30px_rgba(10,34,87,.25),inset_0_-24px_40px_-30px_rgba(10,34,87,.2)] sm:py-20">
@@ -136,7 +139,7 @@ export default function HomePage() {
                 We don&apos;t sell your data or collect protected characteristics. You control your profile and can delete everything at any time. AI output is guidance, never a judgement of your worth.
               </p>
               <Link href="/auth" className="group mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-brand-700 no-underline shadow-lg transition-transform hover:-translate-y-0.5">
-                Create my free profile
+                Create my profile
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </div>
