@@ -10,6 +10,7 @@ import { EXTRA_ROWS } from './careers-extra'
 import { CREATIVE_ROWS } from './careers-creative'
 import { MORE_ROWS } from './careers-more'
 import { HYBRID_ROWS } from './careers-hybrid'
+import { BUSINESS_ROWS } from './careers-business'
 
 export interface Career {
   id: string
@@ -174,6 +175,8 @@ export const CAREERS: Career[] = [
   ...MORE_ROWS.map(r => c(...r)),
   // Lesser-known and hybrid roles (see careers-hybrid.ts)
   ...HYBRID_ROWS.map(r => c(...r)),
+  // Business and organisation roles (see careers-business.ts)
+  ...BUSINESS_ROWS.map(r => c(...r)),
 ]
 
 export const CAREER_MAP = Object.fromEntries(CAREERS.map(c => [c.id, c]))

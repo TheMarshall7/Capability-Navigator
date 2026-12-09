@@ -157,7 +157,7 @@ export default function AssessmentPage() {
             <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-500" />
           </motion.div>
           <h1 className="mt-3 font-display text-[26px] font-extrabold">You’re done. Nice work.</h1>
-          <p className="mx-auto mt-2 max-w-[520px] text-[15px] text-slate">You answered {answeredCount} of {QUESTIONS.length} questions. Your report takes about a minute to build: we analyse your evidence, then match you against over 500 careers.</p>
+          <p className="mx-auto mt-2 max-w-[520px] text-[15px] text-slate">You answered {answeredCount} of {QUESTIONS.length} questions. Your report takes about a minute to build: we analyse your evidence, then match you against nearly 600 careers.</p>
           {missing.length > 0 && (
             <div className="mx-auto mt-4 max-w-[520px] rounded-xl bg-amber-50 p-3 text-left text-[13px] text-amber-900">
               {missing.length} question{missing.length === 1 ? ' was' : 's were'} skipped. You can still continue, but answering them makes your results more accurate.

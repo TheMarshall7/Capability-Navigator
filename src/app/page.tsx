@@ -63,8 +63,8 @@ export default function HomePage() {
         <div className="absolute inset-0 opacity-[0.14] [background-image:radial-gradient(rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:18px_18px]" />
         <div className="relative mx-auto grid max-w-[960px] grid-cols-1 gap-8 px-4 py-12 text-center sm:grid-cols-3">
           {[
-            { n: 500, s: '+', l: 'careers matched, including lesser-known ones' },
-            { n: 400, s: '+', l: 'with typical pay from official UK statistics' },
+            { n: 590, s: '+', l: 'careers matched, including lesser-known ones' },
+            { n: 490, s: '+', l: 'with typical pay from official UK statistics' },
             { n: 100, s: '%', l: 'user-controlled, delete your data anytime' },
           ].map(x => (
             <Reveal key={x.l}>

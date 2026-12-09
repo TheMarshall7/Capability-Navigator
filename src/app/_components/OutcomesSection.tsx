@@ -5,8 +5,8 @@ import { Reveal, Stagger, StaggerItem } from '@/components/motion'
 /** Outcome-led feature list: what you get to do, not what the product is. Every claim here is something the app really does. */
 const OUTCOMES = [
   { icon: Search, t: 'Know why, not just what', d: 'Every match shows the examples from your own work that back it up, plus what is missing. The scoring rules are published, and things we can’t tell are marked “unknown”, never as a weakness.' },
-  { icon: Compass, t: 'Find careers you didn’t know existed', d: 'Over 500 careers, including lesser-known hybrid roles such as Creative Systems Designer or AI Audio Engineer, each with how to position yourself for it.' },
-  { icon: PoundSterling, t: 'See real pay before you decide', d: 'Typical UK pay from official statistics for around 400 careers, with the source shown. When a role is too new to have official figures, we say it is a rough guide. We never let AI guess a salary.' },
+  { icon: Compass, t: 'Find careers you didn’t know existed', d: 'Nearly 600 careers, including lesser-known hybrid roles such as Creative Systems Designer or AI Audio Engineer, each with how to position yourself for it.' },
+  { icon: PoundSterling, t: 'See real pay before you decide', d: 'Typical UK pay from official statistics for around 500 careers, with the source shown. When a role is too new to have official figures, we say it is a rough guide. We never let AI guess a salary.' },
   { icon: FileText, t: 'Apply with a CV and cover letter made for the job', d: 'Pick a job, or paste any advert, and get a CV and cover letter built from it, using only what is true about you.' },
   { icon: GraduationCap, t: 'Know exactly how to get qualified', d: 'For each career: apprenticeship, Skills Bootcamp, Access to HE, a short course or a portfolio route, with official links and what to check first.' },
   { icon: Map, t: 'Leave with a 30/60/90-day plan', d: 'Concrete first steps shaped around your time, pay limits and how much retraining you’re willing to do, not generic advice.' },
