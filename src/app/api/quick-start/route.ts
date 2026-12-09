@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 })
   if (body.consent !== true) return NextResponse.json({ error: 'Please tick the box to say we can keep your details.' }, { status: 400 })
 
-  const row = { name, email, current_role: role || null, consent: true, top_careers: strs(body.topCareers, 5, 80), style: strs(body.style, 6, 40) }
+  const row = { name, email, job_title: role || null, consent: true, top_careers: strs(body.topCareers, 5, 80), style: strs(body.style, 6, 40) }
 
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (key) {

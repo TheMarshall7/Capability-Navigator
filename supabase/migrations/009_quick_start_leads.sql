@@ -2,10 +2,10 @@
 -- Written only by the server with the service role key. RLS is on with no policies, so the
 -- browser (anon or signed-in users) can neither read nor write this table.
 create table if not exists public.quick_start_leads (
-  id            uuid primary key default uuid_generate_v4(),
+  id            uuid primary key default gen_random_uuid(),
   name          text not null,
   email         text not null unique,
-  current_role  text,
+  job_title     text,
   consent       boolean not null default false,
   top_careers   text[] default '{}',
   style         text[] default '{}',
