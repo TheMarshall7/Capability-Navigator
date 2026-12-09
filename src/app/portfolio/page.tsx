@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { Check, Copy, Eye, Globe, Layers, Palette, Plus, Trash2, UserRound } from 'lucide-react'
+import { Check, Copy, Eye, Globe, ImagePlus, Layers, Palette, Plus, Trash2, UserRound, X } from 'lucide-react'
 import { clsx } from 'clsx'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Btn } from '@/components/ui/Btn'
@@ -10,7 +10,7 @@ import { Field } from '@/components/ui/Sheet'
 import { PageGuide } from '@/components/motion/PageGuide'
 import { PortfolioView } from '@/components/portfolio/PortfolioView'
 import { celebrate } from '@/components/motion/celebrate'
-import { emptyPortfolio, loadPortfolio, savePortfolio, type Portfolio, type PortfolioProject } from '@/lib/portfolio'
+import { compressImage, emptyPortfolio, loadPortfolio, savePortfolio, THEME_KEYS, type Portfolio, type PortfolioProject } from '@/lib/portfolio'
 import { listBadges, type Badge } from '@/lib/badges'
 import { useUserBasics } from '@/lib/use-user-basics'
 import { useItems } from '@/lib/use-items'
@@ -30,6 +30,8 @@ export default function PortfolioPage() {
   const [saving, setSaving] = useState(false)
   const [copied, setCopied] = useState(false)
   const [skillDraft, setSkillDraft] = useState<Record<number, string>>({})
+  const [imgErr, setImgErr] = useState('')
+  const [skillInput, setSkillInput] = useState('')
 
   useEffect(() => {
     loadPortfolio().then(({ p: loaded, cloud }) => { setCloud(cloud); setP(loaded || emptyPortfolio()) })
@@ -58,6 +60,21 @@ export default function PortfolioPage() {
     }
   }
   const setProject = (i: number, patch: Partial<PortfolioProject>) => setData({ projects: p.data.projects.map((x, j) => (j === i ? { ...x, ...patch } : x)) })
+  /** Picks a picture, shrinks it in the browser and stores it with the page. */
+  const pickImage = (maxSide: number, then: (dataUrl: string) => void) => {
+    const input = document.createElement('input')
+    input.type = 'file'; input.accept = 'image/jpeg,image/png,image/webp'
+    input.onchange = async () => {
+      const f = input.files?.[0]
+      if (!f) return
+      setImgErr('')
+      try { then(await compressImage(f, maxSide)) } catch (e) { setImgErr(e instanceof Error ? e.message : 'Could not use that picture.') }
+    }
+    input.click()
+  }
+  const addSkill = (v: string) => { const t = v.trim(); if (t && !(p.data.skills || []).includes(t) && (p.data.skills || []).length < 12) setData({ skills: [...(p.data.skills || []), t] }) }
+  const fromReport = report ? [...report.dims.filter(d => d.score != null && d.status === 'demonstrated').sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 4).map(d => d.label), ...report.hidden.slice(0, 2).map(h => h.title)] : []
+  const links = p.data.links || []
   const url = typeof window !== 'undefined' && p.slug ? `${window.location.origin}/u/${p.slug}` : ''
 
   const save = async (publish?: boolean) => {
@@ -75,7 +92,7 @@ export default function PortfolioPage() {
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-12">
-      <PageHeader eyebrow={<><Layers className="h-3.5 w-3.5" /> Portfolio builder</>} title="Show your work, not just your CV" subtitle="Build a clean public page of your projects and verified badges, then put the link on your CV and LinkedIn." className="!mb-6" />
+      <PageHeader eyebrow={<><Layers className="h-3.5 w-3.5" /> Portfolio builder</>} title="Show your work, not just your CV" subtitle="Build a public page with your photo, projects, pictures and verified strengths, then put the link on your CV and LinkedIn." className="!mb-6" />
       <PageGuide
         id="portfolio"
         className="mb-6"
@@ -91,17 +108,77 @@ export default function PortfolioPage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
         <div className="card h-fit p-5" data-tour="portfolio-editor">
+          <div className="mb-5">
+            <div className="relative h-28 overflow-hidden rounded-xl border border-dashed border-line bg-canvas">
+              {p.data.cover ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.data.cover} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <button type="button" onClick={() => pickImage(1600, d => setData({ cover: d }))} className="flex h-full w-full flex-col items-center justify-center gap-1 border-none bg-transparent text-[13px] text-slate cursor-pointer"><ImagePlus className="h-5 w-5" /> Add a cover image</button>
+              )}
+              {p.data.cover && (
+                <div className="absolute right-2 top-2 flex gap-1.5">
+                  <button type="button" onClick={() => pickImage(1600, d => setData({ cover: d }))} className="rounded-lg border-none bg-white/90 px-2 py-1 text-[12px] font-semibold text-ink cursor-pointer">Change</button>
+                  <button type="button" aria-label="Remove cover" onClick={() => setData({ cover: undefined })} className="rounded-lg border-none bg-white/90 px-2 py-1 text-ink cursor-pointer"><X className="h-3.5 w-3.5" /></button>
+                </div>
+              )}
+            </div>
+            <div className="-mt-8 ml-4 flex items-end gap-3">
+              <button type="button" onClick={() => pickImage(480, d => setData({ photo: d }))} className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full border-4 border-white bg-brand-50 p-0 shadow-card cursor-pointer" aria-label="Add or change profile photo">
+                {p.data.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.data.photo} alt="" className="h-full w-full object-cover" />
+                ) : <UserRound className="mx-auto h-7 w-7 text-brand-600" />}
+              </button>
+              <div className="pb-1 text-[12.5px] text-slate">{p.data.photo ? <button type="button" onClick={() => setData({ photo: undefined })} className="border-none bg-transparent p-0 text-slate underline cursor-pointer">Remove photo</button> : 'Click the circle to add a profile photo'}</div>
+            </div>
+            {imgErr && <p className="mt-2 text-[12.5px] font-medium text-red-600">{imgErr}</p>}
+            <p className="mt-1 text-[11.5px] text-slate">Pictures are shrunk automatically and shown only on your public page if you publish it.</p>
+          </div>
           <Field label="Name"><Input value={p.data.name} onChange={e => setData({ name: e.target.value })} /></Field>
           <Field label="Headline"><Input value={p.data.headline} onChange={e => setData({ headline: e.target.value })} placeholder="e.g. Learning Designer · 8 years designing learning" /></Field>
           <Field label="About"><Textarea value={p.data.about} onChange={e => setData({ about: e.target.value })} placeholder="2 to 4 sentences about what you do and what you’re moving towards" /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Location"><Input value={p.data.location || ''} onChange={e => setData({ location: e.target.value })} /></Field>
-            <Field label="Public contact"><Input value={p.data.contact || ''} onChange={e => setData({ contact: e.target.value })} placeholder="email or LinkedIn" /></Field>
+            <Field label="Public contact" hint="Becomes a “Get in touch” button"><Input value={p.data.contact || ''} onChange={e => setData({ contact: e.target.value })} placeholder="email or a link" /></Field>
           </div>
+          <Field label="Availability">
+            <div className="flex flex-wrap gap-2">
+              {([['none', 'Not shown'], ['open', 'Open to opportunities'], ['freelance', 'Freelance work']] as const).map(([v, l]) => (
+                <button key={v} type="button" onClick={() => setData({ status: v })} className={clsx('rounded-full border px-3 py-1 text-[12.5px] font-semibold cursor-pointer', (p.data.status || 'none') === v ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-line bg-white text-slate')}>{l}</button>
+              ))}
+            </div>
+          </Field>
+          <Field label="What I do" hint="Up to 12 short skills or services">
+            <div className="flex flex-wrap gap-1.5">
+              {(p.data.skills || []).map(sk => <button key={sk} type="button" onClick={() => setData({ skills: (p.data.skills || []).filter(x => x !== sk) })} className="rounded-full border-none bg-brand-50 px-2.5 py-1 text-[12.5px] font-medium text-brand-700 cursor-pointer">{sk} ×</button>)}
+              <input value={skillInput} onChange={e => setSkillInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addSkill(skillInput); setSkillInput('') } }} placeholder="+ add, press Enter" className="min-w-[130px] flex-1 rounded-md border border-dashed border-line px-2 py-1 text-[12.5px] outline-none" />
+            </div>
+            {fromReport.length > 0 && <div className="mt-2 text-[12px] text-slate">From your assessment: {fromReport.filter(x => !(p.data.skills || []).includes(x)).map(x => <button key={x} type="button" onClick={() => addSkill(x)} className="mr-1.5 border-none bg-transparent p-0 font-semibold text-brand-600 cursor-pointer">+ {x}</button>)}</div>}
+          </Field>
+          <Field label="Links" hint="LinkedIn, your website, music, GitHub, anything">
+            <div className="space-y-2">
+              {links.map((l, i) => (
+                <div key={i} className="flex gap-2">
+                  <Input className="!w-28 !px-3" value={l.label} onChange={e => setData({ links: links.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} placeholder="Label" />
+                  <Input value={l.url} onChange={e => setData({ links: links.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)) })} placeholder="https://" />
+                  <button type="button" aria-label="Remove link" onClick={() => setData({ links: links.filter((_, j) => j !== i) })} className="rounded-lg border-none bg-transparent px-1 text-slate hover:text-red-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button>
+                </div>
+              ))}
+              {links.length < 6 && <Btn size="sm" variant="outline" onClick={() => setData({ links: [...links, { label: '', url: '' }] })}><Plus className="h-4 w-4" /> Add link</Btn>}
+            </div>
+          </Field>
           <Field label="Colour theme">
+            <div className="flex flex-wrap gap-2">
+              {THEME_KEYS.map(t => (
+                <button key={t} type="button" onClick={() => setData({ theme: t })} className={clsx('h-9 w-12 rounded-lg border-2 cursor-pointer', p.data.theme === t ? 'border-ink' : 'border-transparent')} style={{ background: ({ blue: '#0061F9', sky: '#05B4F0', navy: '#072D6E', emerald: '#059669', violet: '#7C3AED', sunset: '#F97316', charcoal: '#1F2937' } as Record<string, string>)[t] }} aria-label={t} />
+              ))}
+            </div>
+          </Field>
+          <Field label="Project layout">
             <div className="flex gap-2">
-              {(['blue', 'sky', 'navy'] as const).map(t => (
-                <button key={t} type="button" onClick={() => setData({ theme: t })} className={clsx('h-9 w-14 rounded-lg border-2 cursor-pointer', p.data.theme === t ? 'border-ink' : 'border-transparent')} style={{ background: t === 'blue' ? '#0061F9' : t === 'sky' ? '#05B4F0' : '#072D6E' }} aria-label={t} />
+              {([['grid', 'Grid of cards'], ['showcase', 'Large showcase']] as const).map(([v, l]) => (
+                <button key={v} type="button" onClick={() => setData({ layout: v })} className={clsx('rounded-full border px-3 py-1 text-[12.5px] font-semibold cursor-pointer', (p.data.layout || 'grid') === v ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-line bg-white text-slate')}>{l}</button>
               ))}
             </div>
           </Field>
@@ -118,6 +195,20 @@ export default function PortfolioPage() {
               <div key={i} className="rounded-xl border border-line p-3">
                 <div className="flex gap-2"><Input value={pr.title} onChange={e => setProject(i, { title: e.target.value })} placeholder="Project title" /><button type="button" aria-label="Remove project" onClick={() => setData({ projects: p.data.projects.filter((_, j) => j !== i) })} className="rounded-lg border-none bg-transparent px-2 text-slate hover:text-red-600 cursor-pointer"><Trash2 className="h-4 w-4" /></button></div>
                 <Textarea className="mt-2 !min-h-[70px]" value={pr.summary} onChange={e => setProject(i, { summary: e.target.value })} placeholder="What you did and why it matters" />
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <Input value={pr.role || ''} onChange={e => setProject(i, { role: e.target.value })} placeholder="Your role (optional)" />
+                  <Input value={pr.year || ''} onChange={e => setProject(i, { year: e.target.value })} placeholder="Year (optional)" />
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {(pr.images || []).map((im, k) => (
+                    <div key={k} className="relative h-16 w-24 overflow-hidden rounded-lg border border-line">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={im} alt="" className="h-full w-full object-cover" />
+                      <button type="button" aria-label="Remove image" onClick={() => setProject(i, { images: (pr.images || []).filter((_, j) => j !== k) })} className="absolute right-0.5 top-0.5 rounded-full border-none bg-white/90 p-0.5 text-ink cursor-pointer"><X className="h-3 w-3" /></button>
+                    </div>
+                  ))}
+                  {(pr.images || []).length < 3 && <button type="button" onClick={() => pickImage(1100, d => setProject(i, { images: [...(pr.images || []), d] }))} className="flex h-16 w-24 flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-line bg-canvas text-[11.5px] text-slate cursor-pointer"><ImagePlus className="h-4 w-4" /> Add image</button>}
+                </div>
                 <Input className="mt-2" value={pr.outcome || ''} onChange={e => setProject(i, { outcome: e.target.value })} placeholder="Outcome (optional)" />
                 <Input className="mt-2" value={pr.link || ''} onChange={e => setProject(i, { link: e.target.value })} placeholder="Link (optional)" />
                 <div className="mt-2 flex flex-wrap gap-1.5">

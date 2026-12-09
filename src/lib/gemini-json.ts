@@ -191,6 +191,13 @@ function tryParse<T>(
   return { data }
 }
 
+/**
+ * When the pro model hits its daily request limit, skip it for a while so every request goes straight
+ * to the fast model with the full time budget instead of wasting an attempt on a model that will refuse.
+ */
+let proBlockedUntil = 0
+const PRO_COOLDOWN_MS = 30 * 60 * 1000
+
 export async function callGeminiJson<T>(
   client: import('@google/genai').GoogleGenAI,
   _model: string,
@@ -198,10 +205,13 @@ export async function callGeminiJson<T>(
   parse: (raw: unknown) => T | null,
   attemptsPerModel = 2,
 ): Promise<GeminiJsonResult<T>> {
-  const models = getGeminiModelCandidates(config.tier)
-  const perAttemptMs = config.timeoutMs ?? 25_000
+  const proDown = config.tier === 'pro' && Date.now() < proBlockedUntil
+  const tier = proDown ? 'fast' : config.tier
+  const models = getGeminiModelCandidates(tier)
   const totalBudgetMs = config.totalTimeoutMs ?? Infinity
-  const maxAttempts = config.maxAttempts ?? models.length * attemptsPerModel
+  // With no pro attempt to fall back from, one fast attempt may use nearly the whole budget.
+  const perAttemptMs = proDown ? Math.max(config.timeoutMs ?? 25_000, Math.min(totalBudgetMs - 1_500, 50_000)) : (config.timeoutMs ?? 25_000)
+  const maxAttempts = proDown ? Math.min(config.maxAttempts ?? 2, 2) : (config.maxAttempts ?? models.length * attemptsPerModel)
   // With a schema, enforce it first; otherwise free text first, then JSON mode.
   const modes: boolean[] = config.responseSchema ? [true, false] : [false, true]
   const startedAt = Date.now()
@@ -210,7 +220,7 @@ export async function callGeminiJson<T>(
   let apiCalls = 0
 
   for (const model of models) {
-    const tries = config.tier === 'pro' && model === models[0] ? 1 : attemptsPerModel
+    const tries = tier === 'pro' && model === models[0] ? 1 : attemptsPerModel
     for (let i = 0; i < tries; i++) {
       if (apiCalls >= maxAttempts) break
 
@@ -220,7 +230,7 @@ export async function callGeminiJson<T>(
         return { ok: false, failure: 'timeout', detail: 'total budget exceeded before next attempt' }
       }
 
-      const isFirstPro = config.tier === 'pro' && model === models[0] && config.firstModelTimeoutMs
+      const isFirstPro = tier === 'pro' && model === models[0] && config.firstModelTimeoutMs
       const attemptTimeoutMs = Math.min(isFirstPro ? config.firstModelTimeoutMs! : perAttemptMs, remaining - 500)
       const jsonMode = modes[Math.min(i, modes.length - 1)]
       const controller = new AbortController()
@@ -253,7 +263,7 @@ export async function callGeminiJson<T>(
 
         if (lastFailure === 'model') break
         // Pro quotas are much smaller: drop to the fast chain instead of failing.
-        if (lastFailure === 'quota' && config.tier === 'pro' && model === models[0]) break
+        if (lastFailure === 'quota' && tier === 'pro' && model === models[0]) { proBlockedUntil = Date.now() + PRO_COOLDOWN_MS; break }
         if (lastFailure === 'api_key' || lastFailure === 'quota' || lastFailure === 'billing') {
           return { ok: false, failure: lastFailure, detail: apiError.message }
         }

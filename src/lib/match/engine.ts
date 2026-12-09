@@ -124,7 +124,7 @@ ${person}`,
         const m = (raw as { matches?: unknown })?.matches
         return Array.isArray(m) && m[0] && typeof m[0] === 'object' ? (m[0] as Record<string, unknown>) : null
       },
-      { tier: 'pro', responseSchema: SCHEMA, temperature: 0.3, maxOutputTokens: 3000, timeoutMs: 22_000, totalTimeoutMs: 50_000, maxAttempts: 2 },
+      { tier: 'fast', responseSchema: SCHEMA, temperature: 0.3, maxOutputTokens: 5000, timeoutMs: 30_000, totalTimeoutMs: 50_000, maxAttempts: 2 },
     )
     return r.ok ? { ...r.data, index: i } : null
   }))

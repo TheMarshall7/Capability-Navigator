@@ -1,7 +1,17 @@
 'use client'
 import { createClient } from '@/lib/supabase-browser'
 
-export interface PortfolioProject { title: string; summary: string; skills: string[]; link?: string; outcome?: string }
+export interface PortfolioProject {
+  title: string; summary: string; skills: string[]; link?: string; outcome?: string
+  /** What you did on it, e.g. "Lead designer" */
+  role?: string
+  year?: string
+  /** Up to 3 images, stored as small compressed data URLs */
+  images?: string[]
+}
+import type { PortfolioTheme } from '@/lib/portfolio-util'
+export { THEME_KEYS, safeUrl, safeImage, compressImage } from '@/lib/portfolio-util'
+export interface PortfolioLink { label: string; url: string }
 export interface PortfolioData {
   name: string
   headline: string
@@ -12,7 +22,15 @@ export interface PortfolioData {
   showBadges: boolean
   /** Optional snapshot of the Career Discovery results the user chose to publish (never their written answers). */
   discovery?: PortfolioDiscovery
-  theme: 'blue' | 'sky' | 'navy'
+  theme: PortfolioTheme
+  /** Profile photo and wide cover image, as small compressed data URLs */
+  photo?: string
+  cover?: string
+  /** Availability badge shown under the name */
+  status?: 'open' | 'freelance' | 'none'
+  skills?: string[]
+  links?: PortfolioLink[]
+  layout?: 'grid' | 'showcase'
 }
 export interface PortfolioDiscovery {
   capabilities: { name: string; score: number; status: 'demonstrated' | 'self-reported' }[]
@@ -28,7 +46,7 @@ const LOCAL = 'yb-portfolio'
 export const emptyPortfolio = (name = ''): Portfolio => ({
   slug: '',
   published: false,
-  data: { name, headline: '', about: '', projects: [], showBadges: true, theme: 'blue' },
+  data: { name, headline: '', about: '', projects: [], showBadges: true, theme: 'blue', status: 'none', skills: [], links: [], layout: 'grid' },
 })
 
 export async function loadPortfolio(): Promise<{ p: Portfolio | null; cloud: boolean }> {

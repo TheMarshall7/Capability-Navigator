@@ -444,12 +444,8 @@ Sections: "cards" titled "Recommended" (title = course/provider, body = why, tag
 ]
 
 /** High-stakes tools run on the stronger "pro" model and get a self-review pass. */
-const PRO_TOOLS = new Set([
-  'income-keeper', 'career-compare',
-  'credential-bridge', 'capability-heatmap', 'achievement-miner', 'star-story', 'gap-explainer',
-  'linkedin-makeover', 'pitch-builder', 'job-tailor', 'salary-reality', 'offer-compare',
-  'negotiation-coach', 'promotion-readiness', 'internal-move',
-])
+// Pro has a small daily request limit, so it is kept for the tools where writing quality matters most.
+const PRO_TOOLS = new Set(['job-tailor', 'linkedin-makeover', 'pitch-builder', 'negotiation-coach'])
 
 /** Tools grounded in the official ESCO skills taxonomy for the target role. */
 const SKILL_GROUNDED = new Set([
