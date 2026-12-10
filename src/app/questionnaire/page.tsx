@@ -76,8 +76,8 @@ function Field({ q, val, onChange }: { q: typeof SECTIONS[0]['qs'][0]; val: any;
       {q.opts!.map(o => (
         <label key={o} onClick={() => onChange(o)}
           className="flex items-center gap-3 px-4 py-3 border rounded-xl cursor-pointer transition-all"
-          style={{ borderColor: val === o ? '#0061F9' : '#DCE6F5', background: val === o ? '#EAF3FF' : '#fff' }}>
-          <input type="radio" checked={val === o} onChange={() => {}} style={{ accentColor: '#0061F9' }} />
+          style={{ borderColor: val === o ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-line))', background: val === o ? 'rgb(var(--yb-50))' : '#fff' }}>
+          <input type="radio" checked={val === o} onChange={() => {}} style={{ accentColor: 'rgb(var(--yb-600))' }} />
           <span className="text-[15px]">{o}</span>
         </label>
       ))}
@@ -95,7 +95,7 @@ function Field({ q, val, onChange }: { q: typeof SECTIONS[0]['qs'][0]; val: any;
           const sel = vs.includes(o)
           return <div key={o} onClick={() => toggle(o)}
             className="px-4 py-2 rounded-full cursor-pointer text-sm transition-all"
-            style={{ border: `1.5px solid ${sel ? '#0061F9' : '#DCE6F5'}`, background: sel ? '#EAF3FF' : '#fff', color: sel ? '#0061F9' : '#5B6B85', fontWeight: sel ? 600 : 400 }}>{o}</div>
+            style={{ border: `1.5px solid ${sel ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-line))'}`, background: sel ? 'rgb(var(--yb-50))' : '#fff', color: sel ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-slate))', fontWeight: sel ? 600 : 400 }}>{o}</div>
         })}
       </div>
     )
@@ -108,12 +108,12 @@ function Field({ q, val, onChange }: { q: typeof SECTIONS[0]['qs'][0]; val: any;
           {[1, 2, 3, 4, 5].map(n => (
             <div key={n} onClick={() => onChange(n)}
               className="w-11 h-11 rounded-xl flex items-center justify-center cursor-pointer font-semibold transition-all"
-              style={{ border: `1.5px solid ${v === n ? '#0061F9' : '#DCE6F5'}`, background: v === n ? '#0061F9' : '#fff', color: v === n ? '#fff' : '#5B6B85' }}>
+              style={{ border: `1.5px solid ${v === n ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-line))'}`, background: v === n ? 'rgb(var(--yb-600))' : '#fff', color: v === n ? '#fff' : 'rgb(var(--yb-slate))' }}>
               {n}
             </div>
           ))}
         </div>
-        <div className="flex justify-between text-xs text-[#5B6B85]"><span>Prefer stability</span><span>Enjoy ambiguity</span></div>
+        <div className="flex justify-between text-xs text-yb-slate"><span>Prefer stability</span><span>Enjoy ambiguity</span></div>
       </div>
     )
   }
@@ -204,7 +204,7 @@ export default function QuestionnairePage() {
         />
       )}
 
-      <div className="relative mb-8 overflow-hidden rounded-2xl bg-ink-gradient p-5 text-white shadow-[0_20px_50px_-28px_rgba(10,34,87,.7)]">
+      <div className="relative mb-8 overflow-hidden rounded-2xl bg-ink-gradient p-5 text-white shadow-[0_20px_50px_-28px_rgb(var(--yb-ink)/.7)]">
         <div className="absolute inset-0 opacity-[0.1] [background-image:radial-gradient(rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:16px_16px]" />
         <div className="relative mb-3 flex items-center justify-between">
           <span className="text-[13px] font-semibold">Section {step + 1} of {SECTIONS.length}</span>
@@ -214,7 +214,7 @@ export default function QuestionnairePage() {
           {SECTIONS.map((_, i) => (
             <div key={i} className="h-2 flex-1 overflow-hidden rounded-full bg-white/15">
               <motion.div
-                className="h-full rounded-full bg-gradient-to-r from-[#5CC4FF] to-[#05C8FE]"
+                className="h-full rounded-full bg-gradient-to-r from-yb-300 to-yb-cyan"
                 initial={false}
                 animate={{ width: i < step ? '100%' : i === step ? `${Math.max(8, (answeredInSection / section.qs.length) * 100)}%` : '0%' }}
                 transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}

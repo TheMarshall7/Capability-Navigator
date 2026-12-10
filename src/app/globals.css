@@ -12,7 +12,7 @@
   }
 
   body {
-    background-color: #EEF5FE;
+    background-color: rgb(var(--yb-bg));
     overflow-x: hidden;
     font-feature-settings: 'cv11', 'ss01';
   }
@@ -22,8 +22,8 @@
   }
 
   ::selection {
-    background: #D4E8FF;
-    color: #0A2257;
+    background: rgb(var(--yb-100));
+    color: rgb(var(--yb-ink));
   }
 
   ::-webkit-scrollbar {
@@ -31,16 +31,16 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #EEF5FE;
+    background: rgb(var(--yb-bg));
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #CBD5E5;
+    background: rgb(var(--yb-slate-300));
     border-radius: 4px;
   }
 
   :focus-visible {
-    outline: 2px solid #0061F9;
+    outline: 2px solid rgb(var(--yb-600));
     outline-offset: 2px;
   }
 
@@ -90,10 +90,10 @@
   /* Brand surfaces */
   .card {
     @apply rounded-2xl border shadow-card;
-    border-color: #D9E3F2;
+    border-color: rgb(var(--yb-line));
     background:
-      radial-gradient(420px circle at var(--mx, -400px) var(--my, -400px), rgba(0,97,249, 0.08), transparent 45%),
-      linear-gradient(180deg, #FFFFFF 0%, #FBFCFF 100%);
+      radial-gradient(420px circle at var(--mx, -400px) var(--my, -400px), rgb(var(--yb-600)/0.08), transparent 45%),
+      linear-gradient(180deg, #FFFFFF 0%, rgb(var(--yb-surface)) 100%);
   }
 
   .card-hover {
@@ -102,14 +102,14 @@
   }
   .card-hover:hover {
     @apply shadow-lift;
-    border-color: #A9C4F8;
+    border-color: rgb(var(--yb-200));
   }
 
   /* Tinted surface for secondary panels */
   .surface-tint {
     @apply rounded-2xl border;
-    border-color: #D3E0F5;
-    background: linear-gradient(135deg, #EAF3FF 0%, #E6F2FB 100%);
+    border-color: rgb(var(--yb-line-2));
+    background: linear-gradient(135deg, rgb(var(--yb-50)) 0%, rgb(var(--yb-sky-light)) 100%);
   }
 
   .yb-ripple {
@@ -130,26 +130,26 @@
   }
 
   .text-gradient {
-    background: linear-gradient(100deg, #0061F9 0%, #1A7CFA 45%, #0A9BFA 100%);
+    background: linear-gradient(100deg, rgb(var(--yb-600)) 0%, rgb(var(--yb-500)) 45%, rgb(var(--yb-bright)) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .bg-brand-gradient {
-    background: linear-gradient(135deg, #0050F4 0%, #0061F9 45%, #0A9BFA 80%, #05C8FE 100%);
+    background: linear-gradient(135deg, rgb(var(--yb-700)) 0%, rgb(var(--yb-600)) 45%, rgb(var(--yb-bright)) 80%, rgb(var(--yb-cyan)) 100%);
   }
 
   /* Signature band — mirrors the logo tile: electric blue with cyan light */
   .bg-ink-gradient {
     background:
-      radial-gradient(520px 320px at 100% 0%, rgba(5, 220, 254, 0.55), transparent 60%),
-      radial-gradient(460px 300px at 0% 100%, rgba(4, 180, 254, 0.40), transparent 60%),
-      linear-gradient(135deg, #0055F2 0%, #0066FA 50%, #0A84F8 100%);
+      radial-gradient(520px 320px at 100% 0%, rgb(var(--yb-glow)/0.55), transparent 60%),
+      radial-gradient(460px 300px at 0% 100%, rgb(var(--yb-bright)/0.40), transparent 60%),
+      linear-gradient(135deg, rgb(var(--yb-700)) 0%, rgb(var(--yb-600)) 50%, rgb(var(--yb-sky)) 100%);
   }
 
   .shimmer {
-    background: linear-gradient(90deg, #EEF2F8 0%, #F8FAFE 40%, #EEF2F8 80%);
+    background: linear-gradient(90deg, rgb(var(--yb-slate-50)) 0%, rgb(var(--yb-surface)) 40%, rgb(var(--yb-slate-50)) 80%);
     background-size: 200% 100%;
     animation: shimmer 1.6s linear infinite;
   }
@@ -184,3 +184,26 @@
 
 /* Larger-text accessibility mode (Settings / Help) */
 html.yb-large body { zoom: 1.12; }
+
+/* ── Themes ─────────────────────────────────────────────────────────────
+   Palettes live in src/lib/theme/themes.ts and are injected as [data-theme] rules in the page head.
+   While the person switches theme, colours glide instead of snapping. */
+html.yb-theme-switching *, html.yb-theme-switching *::before, html.yb-theme-switching *::after {
+  transition: background-color .45s ease, border-color .45s ease, color .45s ease, fill .45s ease, stroke .45s ease, box-shadow .45s ease !important;
+}
+
+/* Rainbow: multi-colour gradients and logo */
+[data-theme="rainbow"] .text-gradient {
+  background-image: linear-gradient(100deg, #6A2FE8 0%, #E8317E 35%, #FF8A00 65%, #00B4D8 100%) !important;
+}
+[data-theme="rainbow"] .bg-brand-gradient {
+  background: linear-gradient(135deg, #6A2FE8 0%, #E8317E 40%, #FF8A00 75%, #F5C400 100%);
+}
+[data-theme="rainbow"] .bg-ink-gradient {
+  background:
+    radial-gradient(520px 320px at 100% 0%, rgba(255, 79, 163, .55), transparent 60%),
+    radial-gradient(460px 300px at 0% 100%, rgba(0, 180, 216, .45), transparent 60%),
+    linear-gradient(135deg, #4B1FB8 0%, #6A2FE8 50%, #B8329E 100%);
+}
+[data-theme="rainbow"] .yb-logo-rainbow { display: inline; }
+.yb-logo-rainbow { display: none; }

@@ -89,22 +89,22 @@ export default function CareerVelocity() {
         </div>
         <div className="text-right">
           <div className="font-display text-[28px] font-extrabold text-brand-600"><CountUp value={pct} suffix="%" /></div>
-          <div className="text-xs text-[#5B6B85]">{completed}/{total} done</div>
+          <div className="text-xs text-yb-slate">{completed}/{total} done</div>
         </div>
       </div>
 
       {/* Progress bar */}
-      <div className="bg-[#DCE6F5] rounded-full h-2 mb-3 overflow-hidden">
+      <div className="bg-yb-line rounded-full h-2 mb-3 overflow-hidden">
         <div className="h-full rounded-full transition-all duration-700"
-          style={{ width: `${pct}%`, background: pct === 100 ? '#0A8FE8' : 'linear-gradient(90deg, #0061F9, #0050D6)' }} />
+          style={{ width: `${pct}%`, background: pct === 100 ? 'rgb(var(--yb-sky))' : 'linear-gradient(90deg, rgb(var(--yb-600)), rgb(var(--yb-700)))' }} />
       </div>
 
       {/* Recently completed */}
       {recentlyCompleted.length > 0 && (
         <div className="mb-3">
-          <div className="text-xs text-[#5B6B85] mb-1.5">Recently completed</div>
+          <div className="text-xs text-yb-slate mb-1.5">Recently completed</div>
           {recentlyCompleted.map(label => (
-            <div key={label} className="flex items-center gap-2 text-xs text-[#0A8FE8] py-0.5">
+            <div key={label} className="flex items-center gap-2 text-xs text-yb-sky py-0.5">
               <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0" />
               <span className="truncate">{label}</span>
             </div>
@@ -114,14 +114,14 @@ export default function CareerVelocity() {
 
       {pct === 100 ? (
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-[#0A8FE8]">🎉 All milestones complete!</span>
-          <Link href="/outcome" className="text-xs text-[#0061F9] font-medium no-underline hover:underline">
+          <span className="text-sm font-semibold text-yb-sky">🎉 All milestones complete!</span>
+          <Link href="/outcome" className="text-xs text-yb-600 font-medium no-underline hover:underline">
             Log your outcome →
           </Link>
         </div>
       ) : (
         <Link href={`/roadmap/${pathwayId}`}
-          className="text-sm text-[#0061F9] font-medium no-underline hover:underline">
+          className="text-sm text-yb-600 font-medium no-underline hover:underline">
           Continue roadmap →
         </Link>
       )}

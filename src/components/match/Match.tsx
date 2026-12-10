@@ -256,7 +256,7 @@ function EvidenceList({ m }: { m: PathwayMatch }) {
   )
 }
 
-const distTone = (s: number) => (s < 30 ? 'text-emerald-700 bg-emerald-50 ring-emerald-200' : s < 55 ? 'text-sky bg-sky-light ring-[#C3E6FC]' : s < 75 ? 'text-amber-700 bg-amber-50 ring-amber-200' : 'text-rose-700 bg-rose-50 ring-rose-200')
+const distTone = (s: number) => (s < 30 ? 'text-emerald-700 bg-emerald-50 ring-emerald-200' : s < 55 ? 'text-sky bg-sky-light ring-yb-100' : s < 75 ? 'text-amber-700 bg-amber-50 ring-amber-200' : 'text-rose-700 bg-rose-50 ring-rose-200')
 
 function DistanceChip({ m }: { m: PathwayMatch }) {
   return (

@@ -1,6 +1,6 @@
 'use client'
 
-const COLORS = ['#0061F9', '#1A8CFB', '#5CC4FF', '#0A8FE8', '#05C8FE', '#0A84F0', '#22C55E', '#F59E0B']
+const COLORS = ['rgb(var(--yb-600))', 'rgb(var(--yb-500))', 'rgb(var(--yb-300))', 'rgb(var(--yb-sky))', 'rgb(var(--yb-cyan))', 'rgb(var(--yb-sky))', '#22C55E', '#F59E0B']
 
 /** Small confetti burst from a point (or an element's centre). DOM-only, cleans itself up. */
 export function celebrate(origin?: { x: number; y: number } | Element | null, count = 28) {

@@ -104,7 +104,7 @@ export function SectionView({ s }: { s: Section }) {
                   <span className="font-medium text-ink">{b.label}</span>
                   <span className="font-semibold tabular-nums text-brand-700"><CountUp value={b.value} /></span>
                 </div>
-                <AnimatedBar value={b.value} delay={i * 0.08} color={b.value >= 70 ? 'linear-gradient(90deg,#0A9BFA,#0061F9)' : b.value >= 40 ? '#3A98FC' : '#A9D2FF'} />
+                <AnimatedBar value={b.value} delay={i * 0.08} color={b.value >= 70 ? 'linear-gradient(90deg,rgb(var(--yb-bright)),rgb(var(--yb-600)))' : b.value >= 40 ? 'rgb(var(--yb-400))' : 'rgb(var(--yb-200))'} />
                 {b.note && <div className="mt-1 text-[12px] text-slate">{b.note}</div>}
               </div>
             ))}

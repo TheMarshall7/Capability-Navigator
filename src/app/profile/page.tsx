@@ -67,7 +67,7 @@ export default async function ProfilePage() {
     <div className="page-shell-medium">
       {/* Header */}
       <Reveal>
-        <div className="relative mb-6 overflow-clip rounded-3xl bg-ink-gradient p-6 text-white shadow-[0_24px_60px_-30px_rgba(10,34,87,.6)] sm:p-8">
+        <div className="relative mb-6 overflow-clip rounded-3xl bg-ink-gradient p-6 text-white shadow-[0_24px_60px_-30px_rgb(var(--yb-ink)/.6)] sm:p-8">
           <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:16px_16px]" />
           <div className="relative flex flex-col-reverse gap-4 sm:flex-row sm:items-start">
           <div className="min-w-0 flex-1">
@@ -165,7 +165,7 @@ export default async function ProfilePage() {
           <Stagger className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {hiddenStrengths.map((h) => (
               <StaggerItem key={h.title}>
-                <div className="relative h-full overflow-hidden rounded-2xl border border-[#C3E6FC] bg-gradient-to-br from-sky-light to-white p-5">
+                <div className="relative h-full overflow-hidden rounded-2xl border border-yb-100 bg-gradient-to-br from-sky-light to-white p-5">
                   <Sparkles className="absolute right-4 top-4 h-4 w-4 text-sky/40" />
                   <div className="font-display text-[15px] font-bold text-ink">{h.title}</div>
                   <div className="mt-1.5 text-sm leading-relaxed text-slate">{h.explanation}</div>
@@ -194,7 +194,7 @@ export default async function ProfilePage() {
                     <span className="font-semibold text-ink">{p.title}</span>
                     <span className="font-bold tabular-nums text-brand-600"><CountUp value={p.capability_overlap} suffix="%" /></span>
                   </div>
-                  <AnimatedBar value={p.capability_overlap} delay={i * 0.12} color={i === 0 ? 'linear-gradient(90deg,#1A8CFB,#0050D6)' : '#0A8FE8'} />
+                  <AnimatedBar value={p.capability_overlap} delay={i * 0.12} color={i === 0 ? 'linear-gradient(90deg,rgb(var(--yb-500)),rgb(var(--yb-700)))' : 'rgb(var(--yb-sky))'} />
                 </div>
               ))}
             </div>

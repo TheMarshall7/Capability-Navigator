@@ -101,7 +101,7 @@ export default function GeneratingPage() {
       <AiWorking size={170} />
 
       <div className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-brand-700 shadow-card ring-1 ring-brand-100">
-        <LiveDot color="#0061F9" /> Analysing · {pct}%
+        <LiveDot color="rgb(var(--yb-600))" /> Analysing · {pct}%
       </div>
       <h2 className="mt-4 font-display text-[28px] font-extrabold tracking-tight sm:text-[34px]">
         Building your capability profile
@@ -118,7 +118,7 @@ export default function GeneratingPage() {
             <motion.div
               key={s}
               className="flex items-center gap-3 rounded-xl px-3 py-2.5"
-              animate={{ opacity: i <= stepIdx ? 1 : 0.35, backgroundColor: on ? '#EAF3FF' : 'rgba(0,0,0,0)' }}
+              animate={{ opacity: i <= stepIdx ? 1 : 0.35, backgroundColor: on ? 'rgb(var(--yb-50))' : 'rgba(0,0,0,0)' }}
               transition={{ duration: 0.4 }}
             >
               <span className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full ${done ? 'bg-emerald-500 text-white' : on ? 'bg-brand-600 text-white' : 'bg-canvas ring-1 ring-line'}`}>

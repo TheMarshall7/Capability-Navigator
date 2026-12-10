@@ -42,25 +42,25 @@ export function CvBuilderGenerationProgress({ phase }: { phase: number }) {
   }, [clampedPhase])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A2257]/50 backdrop-blur-sm px-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-yb-ink/50 backdrop-blur-sm px-6">
       <Card className="w-full max-w-md !py-8 !px-8 text-center !shadow-2xl">
         <div className="mb-5"><AiWorking size={140} /></div>
         <div className="mb-4 flex justify-center gap-1.5">
           {Array.from({ length: CV_BUILDER_TOTAL_PHASES }, (_, i) => (
-            <span key={i} className="h-1.5 rounded-full transition-all duration-500" style={{ width: i + 1 === clampedPhase ? 28 : 10, background: i + 1 <= clampedPhase ? '#0061F9' : '#D4E8FF' }} />
+            <span key={i} className="h-1.5 rounded-full transition-all duration-500" style={{ width: i + 1 === clampedPhase ? 28 : 10, background: i + 1 <= clampedPhase ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-100))' }} />
           ))}
         </div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#0061F9] mb-2">
+        <p className="text-xs font-semibold uppercase tracking-widest text-yb-600 mb-2">
           Phase {clampedPhase} of {CV_BUILDER_TOTAL_PHASES}
         </p>
         <h2 className="text-xl mb-2" style={{ fontFamily: 'var(--font-display)' }}>
           {info.title}
         </h2>
-        <p className="text-sm text-[#5B6B85] leading-relaxed mb-6">
+        <p className="text-sm text-yb-slate leading-relaxed mb-6">
           {info.detail}
         </p>
-        <ProgressBar value={barValue} max={100} color="#0061F9" />
-        <p className="text-xs text-[#5B6B85] mt-3">
+        <ProgressBar value={barValue} max={100} color="rgb(var(--yb-600))" />
+        <p className="text-xs text-yb-slate mt-3">
           Each step can take up to a minute, please keep this tab open.
         </p>
       </Card>

@@ -1,5 +1,5 @@
 export const C = {
-  bg: '#F5F8FD', card: '#FFFFFF', text: '#0A2257', muted: '#5B6B85',
-  border: '#DCE6F5', accent: '#0061F9', accentLight: '#EAF3FF',
-  teal: '#0A8FE8', tealLight: '#E3F4FE', warn: '#E8A838', warnLight: '#FEF7E8',
+  bg: 'rgb(var(--yb-surface))', card: '#FFFFFF', text: 'rgb(var(--yb-ink))', muted: 'rgb(var(--yb-slate))',
+  border: 'rgb(var(--yb-line))', accent: 'rgb(var(--yb-600))', accentLight: 'rgb(var(--yb-50))',
+  teal: 'rgb(var(--yb-sky))', tealLight: 'rgb(var(--yb-sky-light))', warn: '#E8A838', warnLight: '#FEF7E8',
 }

@@ -14,7 +14,7 @@ import { OPPOSITE, TYPE_ITEMS, type Axis, type Letter } from '@/lib/assessment/t
 const EASE = [0.22, 1, 0.36, 1] as const
 const AXES: Axis[] = ['EI', 'NS', 'FT', 'JP']
 const AXIS_NAME: Record<Axis, string> = { EI: 'Energy', NS: 'Information', FT: 'Decisions', JP: 'Structure' }
-const BRAND = '#0061F9'
+const BRAND = 'rgb(var(--yb-600))'
 const VIOLET = '#7C3AED'
 
 type Percents = Record<Axis, Record<string, number>>
@@ -46,7 +46,7 @@ export function TypeReveal({ code, size = 'lg', caption }: { code: string; size?
           return (
             <motion.div key={i}
               className={clsx('relative flex items-center justify-center rounded-xl font-display font-extrabold', box,
-                done ? 'bg-brand-gradient text-white shadow-[0_10px_30px_-10px_rgba(0,97,249,.65)]' : 'bg-brand-50 text-brand-300')}
+                done ? 'bg-brand-gradient text-white shadow-[0_10px_30px_-10px_rgb(var(--yb-600)/.65)]' : 'bg-brand-50 text-brand-300')}
               animate={done && !reduce ? { rotateX: [90, 0], scale: [0.9, 1.06, 1] } : {}}
               transition={{ duration: 0.45, ease: EASE }}
               style={{ transformPerspective: 400 }}>
@@ -136,8 +136,8 @@ export function BigFiveRadar({ scores, live = false, size = 260 }: { scores: Par
         <radialGradient id="b5fill" cx="50%" cy="50%" r="60%"><stop offset="0%" stopColor={BRAND} stopOpacity="0.45" /><stop offset="100%" stopColor={VIOLET} stopOpacity="0.25" /></radialGradient>
         <linearGradient id="b5sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor={BRAND} stopOpacity="0" /><stop offset="100%" stopColor={BRAND} stopOpacity="0.35" /></linearGradient>
       </defs>
-      {[0.25, 0.5, 0.75, 1].map(k => <polygon key={k} points={poly(TRAIT_ORDER.map(() => k * 100), cx, cy, R)} fill="none" stroke="#E3E8F2" strokeWidth={1} />)}
-      {TRAIT_ORDER.map((_, i) => { const [x, y] = pt(cx, cy, R, i, 5); return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#E3E8F2" /> })}
+      {[0.25, 0.5, 0.75, 1].map(k => <polygon key={k} points={poly(TRAIT_ORDER.map(() => k * 100), cx, cy, R)} fill="none" stroke="rgb(var(--yb-line))" strokeWidth={1} />)}
+      {TRAIT_ORDER.map((_, i) => { const [x, y] = pt(cx, cy, R, i, 5); return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="rgb(var(--yb-line))" /> })}
       {!reduce && (
         <motion.g style={{ originX: `${cx}px`, originY: `${cy}px` }} initial={{ rotate: 0, opacity: 1 }}
           animate={live ? { rotate: 360 } : { rotate: 360, opacity: [1, 1, 0] }}
@@ -146,7 +146,7 @@ export function BigFiveRadar({ scores, live = false, size = 260 }: { scores: Par
           <line x1={cx} y1={cy} x2={cx} y2={cy - R} stroke={BRAND} strokeWidth={1.5} strokeOpacity={0.7} />
         </motion.g>
       )}
-      <polygon points={poly(avg, cx, cy, R)} fill="none" stroke="#94A3B8" strokeDasharray="4 4" strokeWidth={1.2} />
+      <polygon points={poly(avg, cx, cy, R)} fill="none" stroke="rgb(var(--yb-slate-400))" strokeDasharray="4 4" strokeWidth={1.2} />
       <motion.polygon fill="url(#b5fill)" stroke={BRAND} strokeWidth={2} strokeLinejoin="round"
         initial={reduce ? false : { points: poly(zero, cx, cy, R) }} animate={{ points: poly(vals, cx, cy, R) }}
         transition={{ duration: live ? 0.45 : 1.1, ease: EASE, delay: live || reduce ? 0 : 0.9 }} />
@@ -225,8 +225,8 @@ export function HollandHex({ interests, size = 230 }: { interests: { key: Intere
   return (
     <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[240px]" role="img"
       aria-label={`Holland interests: ${HOLLAND_ORDER.map((k, i) => `${HOLLAND[k].name} ${vals[i]}`).join(', ')}`}>
-      <defs><linearGradient id="hexfill" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={BRAND} stopOpacity="0.4" /><stop offset="100%" stopColor="#0A8FE8" stopOpacity="0.2" /></linearGradient></defs>
-      {[0.33, 0.66, 1].map(k => <polygon key={k} points={poly(HOLLAND_ORDER.map(() => k * 100), cx, cy, R)} fill="none" stroke="#E3E8F2" />)}
+      <defs><linearGradient id="hexfill" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={BRAND} stopOpacity="0.4" /><stop offset="100%" stopColor="rgb(var(--yb-sky))" stopOpacity="0.2" /></linearGradient></defs>
+      {[0.33, 0.66, 1].map(k => <polygon key={k} points={poly(HOLLAND_ORDER.map(() => k * 100), cx, cy, R)} fill="none" stroke="rgb(var(--yb-line))" />)}
       <motion.polygon fill="url(#hexfill)" stroke={BRAND} strokeWidth={2} strokeLinejoin="round"
         initial={reduce ? false : { points: poly(HOLLAND_ORDER.map(() => 4), cx, cy, R) }} animate={{ points: poly(vals, cx, cy, R) }}
         transition={{ duration: 1.1, ease: EASE, delay: 0.2 }} />

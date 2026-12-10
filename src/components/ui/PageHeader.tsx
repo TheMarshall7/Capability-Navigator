@@ -30,20 +30,20 @@ export function PageHeader({
     <div
       data-tour="page-header"
       className={clsx(
-        'relative mb-8 overflow-clip rounded-3xl bg-ink-gradient px-6 py-7 text-white shadow-[0_24px_60px_-30px_rgba(10,34,87,.7)] ring-1 ring-white/15 sm:px-8 sm:py-9',
+        'relative mb-8 overflow-clip rounded-3xl bg-ink-gradient px-6 py-7 text-white shadow-[0_24px_60px_-30px_rgb(var(--yb-ink)/.7)] ring-1 ring-white/15 sm:px-8 sm:py-9',
         className,
       )}
     >
       <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:16px_16px]" />
       <motion.div
         aria-hidden="true"
-        className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[#05DCFE]/35 blur-3xl"
+        className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-yb-glow/35 blur-3xl"
         animate={reduce ? undefined : { x: [0, -30, 0], y: [0, 20, 0], scale: [1, 1.1, 1] }}
         transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
       />
       <motion.div
         aria-hidden="true"
-        className="absolute -bottom-24 left-10 h-56 w-56 rounded-full bg-[#04B4FE]/30 blur-3xl"
+        className="absolute -bottom-24 left-10 h-56 w-56 rounded-full bg-yb-bright/30 blur-3xl"
         animate={reduce ? undefined : { x: [0, 40, 0], y: [0, -10, 0] }}
         transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
       />
@@ -54,7 +54,7 @@ export function PageHeader({
               {eyebrow}
             </motion.div>
           )}
-          <motion.h1 {...item(0.06)} className="font-display text-[28px] font-extrabold leading-[1.12] tracking-[-0.025em] text-white sm:text-[36px] [&_.text-gradient]:[background:linear-gradient(100deg,#9ED8FF,#5CC4FF_50%,#7DD3FC)] [&_.text-gradient]:[-webkit-background-clip:text] [&_.text-gradient]:[background-clip:text]">
+          <motion.h1 {...item(0.06)} className="font-display text-[28px] font-extrabold leading-[1.12] tracking-[-0.025em] text-white sm:text-[36px] [&_.text-gradient]:[background:linear-gradient(100deg,rgb(var(--yb-300)),#5CC4FF_50%,rgb(var(--yb-300)))] [&_.text-gradient]:[-webkit-background-clip:text] [&_.text-gradient]:[background-clip:text]">
             {title}
           </motion.h1>
           {subtitle && (

@@ -114,13 +114,13 @@ export default function OutcomePage() {
   const pill = (value: string, current: string, label: string, set: (v: any) => void) => (
     <div onClick={() => set(value)}
       className="px-4 py-2.5 rounded-full cursor-pointer text-sm transition-all select-none"
-      style={{ border: `1.5px solid ${current === value ? '#0061F9' : '#DCE6F5'}`, background: current === value ? '#EAF3FF' : '#fff', color: current === value ? '#0061F9' : '#5B6B85', fontWeight: current === value ? 600 : 400 }}>
+      style={{ border: `1.5px solid ${current === value ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-line))'}`, background: current === value ? 'rgb(var(--yb-50))' : '#fff', color: current === value ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-slate))', fontWeight: current === value ? 600 : 400 }}>
       {label}
     </div>
   )
 
   if (loading) return (
-    <div className="min-h-[60vh] flex items-center justify-center text-[#5B6B85]">Loading...</div>
+    <div className="min-h-[60vh] flex items-center justify-center text-yb-slate">Loading...</div>
   )
 
   if (saved) return (
@@ -129,7 +129,7 @@ export default function OutcomePage() {
       <h2 className="text-2xl font-semibold mb-3" style={{ fontFamily: 'var(--font-display)' }}>
         {madeTheMove === 'yes' ? 'Congratulations, and thank you.' : 'Thanks for updating us.'}
       </h2>
-      <p className="text-[#5B6B85] max-w-sm leading-relaxed mb-6">
+      <p className="text-yb-slate max-w-sm leading-relaxed mb-6">
         {madeTheMove === 'yes'
           ? 'Your transition data helps the platform show future users what real moves look like, including the timeline and what actually worked.'
           : 'We\'ll be here when you\'re ready. Keep working through your roadmap and check back in.'}
@@ -181,13 +181,13 @@ export default function OutcomePage() {
                 <label className="block font-medium text-[15px] mb-2">Your original role</label>
                 <input value={originalRole} onChange={e => setOriginalRole(e.target.value)}
                   placeholder="e.g. Secondary Teacher"
-                  className="w-full px-4 py-3 border border-[#DCE6F5] rounded-xl text-sm outline-none focus:border-[#0061F9] transition-colors" />
+                  className="w-full px-4 py-3 border border-yb-line rounded-xl text-sm outline-none focus:border-yb-600 transition-colors" />
               </div>
               <div>
                 <label className="block font-medium text-[15px] mb-2">Your new role</label>
                 <input value={newRole} onChange={e => setNewRole(e.target.value)}
                   placeholder="e.g. Learning Designer"
-                  className="w-full px-4 py-3 border border-[#DCE6F5] rounded-xl text-sm outline-none focus:border-[#0061F9] transition-colors" />
+                  className="w-full px-4 py-3 border border-yb-line rounded-xl text-sm outline-none focus:border-yb-600 transition-colors" />
               </div>
             </div>
 
@@ -197,7 +197,7 @@ export default function OutcomePage() {
                 {[['1', '< 1 month'], ['3', '1 to 3 months'], ['6', '3 to 6 months'], ['9', '6 to 9 months'], ['12', '9 to 12 months'], ['18', '12 to 18 months'], ['24', '18+ months']].map(([v, l]) => (
                   <div key={v} onClick={() => setTimeTaken(v)}
                     className="px-3 py-2 rounded-full cursor-pointer text-sm transition-all"
-                    style={{ border: `1.5px solid ${timeTaken === v ? '#0061F9' : '#DCE6F5'}`, background: timeTaken === v ? '#EAF3FF' : '#fff', color: timeTaken === v ? '#0061F9' : '#5B6B85', fontWeight: timeTaken === v ? 600 : 400 }}>
+                    style={{ border: `1.5px solid ${timeTaken === v ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-line))'}`, background: timeTaken === v ? 'rgb(var(--yb-50))' : '#fff', color: timeTaken === v ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-slate))', fontWeight: timeTaken === v ? 600 : 400 }}>
                     {l}
                   </div>
                 ))}
@@ -216,8 +216,8 @@ export default function OutcomePage() {
                 <div className="flex items-center gap-2 mt-2">
                   <input type="number" value={salaryPct} onChange={e => setSalaryPct(e.target.value)}
                     placeholder="Approx %"
-                    className="w-28 px-4 py-2.5 border border-[#DCE6F5] rounded-xl text-sm outline-none focus:border-[#0061F9] transition-colors" />
-                  <span className="text-sm text-[#5B6B85]">% approximate change (optional)</span>
+                    className="w-28 px-4 py-2.5 border border-yb-line rounded-xl text-sm outline-none focus:border-yb-600 transition-colors" />
+                  <span className="text-sm text-yb-slate">% approximate change (optional)</span>
                 </div>
               ) : null}
             </div>
@@ -253,17 +253,17 @@ export default function OutcomePage() {
 
         {/* Public sharing opt-in — only when move completed */}
         {madeTheMove === 'yes' && (
-          <div className="p-4 rounded-xl border border-[#DCE6F5] bg-[#F5F8FD]">
+          <div className="p-4 rounded-xl border border-yb-line bg-yb-surface">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isPublic}
                 onChange={e => setIsPublic(e.target.checked)}
-                className="mt-1 accent-[#0A8FE8]"
+                className="mt-1 accent-yb-sky"
               />
               <div>
                 <span className="font-medium text-[15px] block mb-1">Share my story anonymously to help others</span>
-                <span className="text-xs text-[#5B6B85] leading-relaxed">
+                <span className="text-xs text-yb-slate leading-relaxed">
                   Your name and details are never shown. Only the move, the timeline, and what worked.
                 </span>
               </div>
@@ -274,7 +274,7 @@ export default function OutcomePage() {
                   value={headline}
                   onChange={e => setHeadline(e.target.value)}
                   placeholder="Sum up your move in one line (optional)"
-                  className="w-full px-4 py-3 border border-[#DCE6F5] rounded-xl text-sm outline-none focus:border-[#0061F9] transition-colors bg-white"
+                  className="w-full px-4 py-3 border border-yb-line rounded-xl text-sm outline-none focus:border-yb-600 transition-colors bg-white"
                 />
               </div>
             )}
@@ -295,7 +295,7 @@ export default function OutcomePage() {
         </Btn>
       </div>
 
-      <p className="text-xs text-[#5B6B85] mt-4 leading-relaxed">
+      <p className="text-xs text-yb-slate mt-4 leading-relaxed">
         Your data is anonymised before being used to build transition insights. Individual responses are never shared.
       </p>
     </div>

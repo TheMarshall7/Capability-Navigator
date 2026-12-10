@@ -67,7 +67,7 @@ export default function AuthPage() {
   if (confirmed) return (
     <div className="min-h-[80vh] flex items-center justify-center p-6">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="card text-center max-w-sm p-8">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_12px_28px_-10px_rgba(0,97,249,.8)] animate-float"><MailCheck className="h-8 w-8" /></div>
+        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_12px_28px_-10px_rgb(var(--yb-600)/.8)] animate-float"><MailCheck className="h-8 w-8" /></div>
         <h2 className="font-display text-2xl font-bold mb-3">Check your email</h2>
         <p className="text-slate leading-relaxed mb-6">
           We sent a confirmation link to <strong className="text-ink">{email}</strong>. Click it to activate your account.
@@ -125,11 +125,11 @@ export default function AuthPage() {
 
         <Card className="!p-7">
           {/* Tab switcher */}
-          <div className="flex bg-[#EAF0FA] rounded-xl p-1 mb-6">
+          <div className="flex bg-yb-slate-50 rounded-xl p-1 mb-6">
             {(['signup', 'login'] as const).map(m => (
               <button key={m} onClick={() => { setMode(m); setError('') }}
                 className="relative flex-1 py-2.5 rounded-lg text-sm font-semibold cursor-pointer border-none bg-transparent transition-colors"
-                style={{ color: mode === m ? '#0A2257' : '#5B6B85' }}>
+                style={{ color: mode === m ? 'rgb(var(--yb-ink))' : 'rgb(var(--yb-slate))' }}>
                 {mode === m && <motion.span layoutId="auth-mode" className="absolute inset-0 rounded-lg bg-white shadow-card" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
                 <span className="relative">{m === 'signup' ? 'Sign up' : 'Log in'}</span>
               </button>

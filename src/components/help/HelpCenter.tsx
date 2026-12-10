@@ -95,7 +95,7 @@ export function HelpCenter() {
         data-tour="help-button"
         aria-label="Help"
         onClick={() => { setOpen(o => !o); setPulse(false) }}
-        className="fixed bottom-4 right-4 z-[90] flex h-12 items-center gap-2 rounded-full border-none bg-brand-gradient px-3.5 sm:bottom-5 sm:right-5 sm:h-14 sm:pl-4 sm:pr-5 text-[15px] font-semibold text-white shadow-[0_14px_30px_-10px_rgba(0,97,249,.8)] cursor-pointer"
+        className="fixed bottom-4 right-4 z-[90] flex h-12 items-center gap-2 rounded-full border-none bg-brand-gradient px-3.5 sm:bottom-5 sm:right-5 sm:h-14 sm:pl-4 sm:pr-5 text-[15px] font-semibold text-white shadow-[0_14px_30px_-10px_rgb(var(--yb-600)/.8)] cursor-pointer"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.96 }}
       >

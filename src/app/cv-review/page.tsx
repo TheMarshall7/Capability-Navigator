@@ -121,7 +121,7 @@ function buildDocumentNodes(
         className={`rounded px-0.5 cursor-pointer transition-opacity ${isActive ? 'cv-highlight-active' : ''}`}
         style={{
           background: isStrong
-            ? isActive ? 'rgba(10,143,232, 0.45)' : 'rgba(10,143,232, 0.18)'
+            ? isActive ? 'rgb(var(--yb-sky)/0.45)' : 'rgb(var(--yb-sky)/0.18)'
             : isActive ? 'rgba(232, 168, 56, 0.5)' : 'rgba(232, 168, 56, 0.2)',
           opacity: isActive ? 1 : 0.7,
           color: 'inherit',
@@ -155,12 +155,12 @@ function OverviewTab({ review, skipToQuestionnaire }: { review: CvReviewResult; 
       {review.overview.summary && (
         <Card className="mb-4">
           <h2 className="text-lg mb-3" style={{ fontFamily: 'var(--font-display)' }}>Overall assessment</h2>
-          <p className="text-[#0A2257] leading-relaxed mb-4">{review.overview.summary}</p>
+          <p className="text-yb-ink leading-relaxed mb-4">{review.overview.summary}</p>
           <div className="grid md:grid-cols-2 gap-4">
             {review.overview.strengthsSummary.length > 0 && (
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#0A8FE8] mb-2">Key strengths</p>
-                <ul className="text-sm text-[#0A2257] space-y-1.5 list-disc pl-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-yb-sky mb-2">Key strengths</p>
+                <ul className="text-sm text-yb-ink space-y-1.5 list-disc pl-4">
                   {review.overview.strengthsSummary.map((s, i) => <li key={i}>{s}</li>)}
                 </ul>
               </div>
@@ -168,7 +168,7 @@ function OverviewTab({ review, skipToQuestionnaire }: { review: CvReviewResult; 
             {review.overview.improvementsSummary.length > 0 && (
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#E8A838] mb-2">Priority improvements</p>
-                <ul className="text-sm text-[#0A2257] space-y-1.5 list-disc pl-4">
+                <ul className="text-sm text-yb-ink space-y-1.5 list-disc pl-4">
                   {review.overview.improvementsSummary.map((s, i) => <li key={i}>{s}</li>)}
                 </ul>
               </div>
@@ -187,11 +187,11 @@ function OverviewTab({ review, skipToQuestionnaire }: { review: CvReviewResult; 
                 onClick={() => toggleSection(idx)}
                 className="w-full flex items-center justify-between text-left bg-transparent border-none cursor-pointer p-0"
               >
-                <span className="font-medium text-[#0A2257]">{section.name}</span>
-                <span className="text-[#5B6B85] text-sm">{expandedSections.has(idx) ? '−' : '+'}</span>
+                <span className="font-medium text-yb-ink">{section.name}</span>
+                <span className="text-yb-slate text-sm">{expandedSections.has(idx) ? '−' : '+'}</span>
               </button>
               {expandedSections.has(idx) && (
-                <p className="text-sm text-[#0A2257] leading-relaxed mt-3 pt-3 border-t border-[#DCE6F5]">
+                <p className="text-sm text-yb-ink leading-relaxed mt-3 pt-3 border-t border-yb-line">
                   {section.assessment}
                 </p>
               )}
@@ -201,9 +201,9 @@ function OverviewTab({ review, skipToQuestionnaire }: { review: CvReviewResult; 
       )}
 
       {review.regional_notes && (
-        <Card className="mb-4 ![background:#F5F8FD]">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6B85] mb-1">Regional conventions</p>
-          <p className="text-sm text-[#0A2257] leading-relaxed">{review.regional_notes}</p>
+        <Card className="mb-4 ![background:rgb(var(--yb-surface))]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-yb-slate mb-1">Regional conventions</p>
+          <p className="text-sm text-yb-ink leading-relaxed">{review.regional_notes}</p>
         </Card>
       )}
 
@@ -254,7 +254,7 @@ function HighlightsTab({
 
   return (
     <div>
-      <div className="flex bg-[#F5F8FD] rounded-xl p-1 mb-4">
+      <div className="flex bg-yb-surface rounded-xl p-1 mb-4">
         {(['strong', 'improve'] as const).map(t => (
           <button
             key={t}
@@ -263,7 +263,7 @@ function HighlightsTab({
             className="flex-1 py-2.5 rounded-lg text-sm font-medium cursor-pointer border-none transition-all"
             style={{
               background: tab === t ? '#fff' : 'transparent',
-              color: tab === t ? '#0A2257' : '#5B6B85',
+              color: tab === t ? 'rgb(var(--yb-ink))' : 'rgb(var(--yb-slate))',
             }}
           >
             {t === 'strong' ? `What's strong (${strongHighlights.length})` : `What to improve (${improveHighlights.length})`}
@@ -280,7 +280,7 @@ function HighlightsTab({
             return (
               <Card
                 key={listIndex}
-                className={`!py-4 cursor-pointer transition-all ${isActive ? '!border-[#0061F9] !shadow-sm' : ''}`}
+                className={`!py-4 cursor-pointer transition-all ${isActive ? '!border-yb-600 !shadow-sm' : ''}`}
                 onClick={() => scrollToListItem(listIndex)}
               >
                 <div
@@ -294,18 +294,18 @@ function HighlightsTab({
                       {CATEGORY_LABELS[h.category] || h.category}
                     </Badge>
                     {h.section && (
-                      <span className="text-xs text-[#5B6B85]">{h.section}</span>
+                      <span className="text-xs text-yb-slate">{h.section}</span>
                     )}
                     {!anchored && (
-                      <span className="text-xs text-[#5B6B85] italic">not located in CV</span>
+                      <span className="text-xs text-yb-slate italic">not located in CV</span>
                     )}
                   </div>
-                  <blockquote className="text-sm text-[#5B6B85] border-l-2 border-[#DCE6F5] pl-3 mb-2 italic leading-relaxed">
+                  <blockquote className="text-sm text-yb-slate border-l-2 border-yb-line pl-3 mb-2 italic leading-relaxed">
                     &ldquo;{h.quote}&rdquo;
                   </blockquote>
-                  <p className="text-sm text-[#0A2257] leading-relaxed">{h.label}</p>
+                  <p className="text-sm text-yb-ink leading-relaxed">{h.label}</p>
                   {h.suggestion && (
-                    <p className="text-sm text-[#0A8FE8] mt-2 leading-relaxed">
+                    <p className="text-sm text-yb-sky mt-2 leading-relaxed">
                       <span className="font-medium">Try instead: </span>{h.suggestion}
                     </p>
                   )}
@@ -316,11 +316,11 @@ function HighlightsTab({
         </div>
 
         <Card className="!p-6 md:!p-8 lg:sticky lg:top-6 lg:self-start max-h-[520px] overflow-y-auto">
-          <p className="text-xs text-[#5B6B85] mb-3 uppercase tracking-wide font-medium">
+          <p className="text-xs text-yb-slate mb-3 uppercase tracking-wide font-medium">
             Your CV, click a highlight
           </p>
           <div
-            className="text-[14px] leading-[1.85] text-[#0A2257] whitespace-pre-wrap"
+            className="text-[14px] leading-[1.85] text-yb-ink whitespace-pre-wrap"
             style={{ fontFamily: 'var(--font-body)' }}
           >
             {buildDocumentNodes(cvText, tabLocated, activeListIndex ?? -1, tab, markRefs, scrollToListItem)}
@@ -342,7 +342,7 @@ function CareerChangeTab({ review }: { review: CvReviewResult }) {
 
   if (!cc && !reframing?.length && !keywordGaps?.length) {
     return (
-      <div className="text-sm text-[#5B6B85] py-8 text-center">
+      <div className="text-sm text-yb-slate py-8 text-center">
         Career-change analysis was not included in this review. Try re-running the analysis from the dashboard.
       </div>
     )
@@ -356,10 +356,10 @@ function CareerChangeTab({ review }: { review: CvReviewResult }) {
   }
 
   const formatColors: Record<string, { bg: string; text: string; border: string }> = {
-    hybrid: { bg: '#EFF9FF', text: '#0A8FE8', border: '#D1FAE5' },
+    hybrid: { bg: 'rgb(var(--yb-50))', text: 'rgb(var(--yb-sky))', border: '#D1FAE5' },
     chronological: { bg: '#FEF7E8', text: '#E8A838', border: '#FDE68A' },
     functional: { bg: '#FEF2F2', text: '#DC2626', border: '#FECACA' },
-    unclear: { bg: '#F5F8FD', text: '#5B6B85', border: '#DCE6F5' },
+    unclear: { bg: 'rgb(var(--yb-surface))', text: 'rgb(var(--yb-slate))', border: 'rgb(var(--yb-line))' },
   }
 
   const fc = cc ? (formatColors[cc.format] ?? formatColors.unclear) : null
@@ -378,19 +378,19 @@ function CareerChangeTab({ review }: { review: CvReviewResult }) {
 
           <div className="space-y-4">
             <Card className="!py-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6B85] mb-2">Summary / pivot formula</p>
-              <p className="text-sm text-[#0A2257] leading-relaxed">{cc.summary_quality || 'None'}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-yb-slate mb-2">Summary / pivot formula</p>
+              <p className="text-sm text-yb-ink leading-relaxed">{cc.summary_quality || 'None'}</p>
             </Card>
             <Card className="!py-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6B85] mb-2">Transition evidence</p>
-              <p className="text-sm text-[#0A2257] leading-relaxed">{cc.transition_evidence || 'None'}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-yb-slate mb-2">Transition evidence</p>
+              <p className="text-sm text-yb-ink leading-relaxed">{cc.transition_evidence || 'None'}</p>
             </Card>
             <div className="grid grid-cols-2 gap-3">
               <div
                 className="rounded-xl border px-3 py-2.5 text-sm"
                 style={cc.jargon_translation_needed
                   ? { background: '#FEF7E8', borderColor: '#FDE68A', color: '#92400E' }
-                  : { background: '#EFF9FF', borderColor: '#D1FAE5', color: '#166534' }}
+                  : { background: 'rgb(var(--yb-50))', borderColor: '#D1FAE5', color: '#166534' }}
               >
                 <span className="font-medium">Jargon translation: </span>
                 {cc.jargon_translation_needed ? 'Needed, old-field language detected' : 'Good, target language used'}
@@ -398,8 +398,8 @@ function CareerChangeTab({ review }: { review: CvReviewResult }) {
               <div
                 className="rounded-xl border px-3 py-2.5 text-sm"
                 style={cc.cover_letter_recommended
-                  ? { background: '#EAF3FF', borderColor: '#E0E7FF', color: '#0050D6' }
-                  : { background: '#F5F8FD', borderColor: '#DCE6F5', color: '#5B6B85' }}
+                  ? { background: 'rgb(var(--yb-50))', borderColor: 'rgb(var(--yb-100))', color: 'rgb(var(--yb-700))' }
+                  : { background: 'rgb(var(--yb-surface))', borderColor: 'rgb(var(--yb-line))', color: 'rgb(var(--yb-slate))' }}
               >
                 <span className="font-medium">Cover letter: </span>
                 {cc.cover_letter_recommended ? 'Strongly recommended for this pivot' : 'Optional'}
@@ -416,21 +416,21 @@ function CareerChangeTab({ review }: { review: CvReviewResult }) {
           </h3>
           <div className="flex flex-col gap-4">
             {reframing.map((ex, i) => (
-              <div key={i} className="rounded-xl border border-[#DCE6F5] overflow-hidden">
-                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#DCE6F5]">
+              <div key={i} className="rounded-xl border border-yb-line overflow-hidden">
+                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-yb-line">
                   <div className="p-4 bg-[#FEF2F2]">
                     <div className="text-xs font-semibold text-[#DC2626] mb-1.5">YOUR TEXT (BEFORE)</div>
-                    <p className="text-sm text-[#0A2257] leading-relaxed italic">&ldquo;{ex.before}&rdquo;</p>
+                    <p className="text-sm text-yb-ink leading-relaxed italic">&ldquo;{ex.before}&rdquo;</p>
                   </div>
-                  <div className="p-4 bg-[#EFF9FF]">
-                    <div className="text-xs font-semibold text-[#0A8FE8] mb-1.5">REFRAMED (AFTER)</div>
-                    <p className="text-sm text-[#0A2257] leading-relaxed">{ex.after}</p>
+                  <div className="p-4 bg-yb-50">
+                    <div className="text-xs font-semibold text-yb-sky mb-1.5">REFRAMED (AFTER)</div>
+                    <p className="text-sm text-yb-ink leading-relaxed">{ex.after}</p>
                   </div>
                 </div>
                 {ex.why && (
-                  <div className="px-4 py-3 bg-[#F5F8FD] border-t border-[#DCE6F5]">
-                    <span className="text-xs font-semibold text-[#5B6B85]">WHY: </span>
-                    <span className="text-xs text-[#5B6B85]">{ex.why}</span>
+                  <div className="px-4 py-3 bg-yb-surface border-t border-yb-line">
+                    <span className="text-xs font-semibold text-yb-slate">WHY: </span>
+                    <span className="text-xs text-yb-slate">{ex.why}</span>
                   </div>
                 )}
               </div>
@@ -444,18 +444,18 @@ function CareerChangeTab({ review }: { review: CvReviewResult }) {
           <h3 className="text-lg mb-3" style={{ fontFamily: 'var(--font-display)' }}>
             Keyword gaps vs your target pathway
           </h3>
-          <div className="rounded-xl border border-[#DCE6F5] overflow-hidden">
-            <div className="grid grid-cols-2 bg-[#F5F8FD] px-4 py-2 border-b border-[#DCE6F5]">
-              <div className="text-xs font-semibold text-[#5B6B85]">MISSING SKILL / KEYWORD</div>
-              <div className="text-xs font-semibold text-[#5B6B85]">RECOMMENDATION</div>
+          <div className="rounded-xl border border-yb-line overflow-hidden">
+            <div className="grid grid-cols-2 bg-yb-surface px-4 py-2 border-b border-yb-line">
+              <div className="text-xs font-semibold text-yb-slate">MISSING SKILL / KEYWORD</div>
+              <div className="text-xs font-semibold text-yb-slate">RECOMMENDATION</div>
             </div>
             {keywordGaps.map((gap, i) => (
               <div
                 key={i}
-                className="grid grid-cols-2 px-4 py-3 text-sm border-b border-[#DCE6F5] last:border-0"
+                className="grid grid-cols-2 px-4 py-3 text-sm border-b border-yb-line last:border-0"
               >
-                <div className="font-medium text-[#0A2257] pr-3">{gap.skill}</div>
-                <div className="text-[#5B6B85]">{gap.note}</div>
+                <div className="font-medium text-yb-ink pr-3">{gap.skill}</div>
+                <div className="text-yb-slate">{gap.note}</div>
               </div>
             ))}
           </div>
@@ -471,7 +471,7 @@ function AtsChecklistTab({ review }: { review: CvReviewResult }) {
 
   if ((!checklist || checklist.length === 0) && (!atsRisks || atsRisks.length === 0)) {
     return (
-      <div className="text-sm text-[#5B6B85] py-8 text-center">
+      <div className="text-sm text-yb-slate py-8 text-center">
         ATS analysis was not included in this review. Try re-running the analysis from the dashboard.
       </div>
     )
@@ -492,15 +492,15 @@ function AtsChecklistTab({ review }: { review: CvReviewResult }) {
             <div
               className="w-14 h-14 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0"
               style={{
-                background: pct >= 80 ? '#E3F4FE' : pct >= 60 ? '#FEF7E8' : '#FEF2F2',
-                color: pct >= 80 ? '#0A8FE8' : pct >= 60 ? '#E8A838' : '#DC2626',
+                background: pct >= 80 ? 'rgb(var(--yb-sky-light))' : pct >= 60 ? '#FEF7E8' : '#FEF2F2',
+                color: pct >= 80 ? 'rgb(var(--yb-sky))' : pct >= 60 ? '#E8A838' : '#DC2626',
               }}
             >
               {pct}%
             </div>
             <div>
-              <div className="font-medium text-[#0A2257]">{passed} of {total} checks passed</div>
-              <div className="text-sm text-[#5B6B85]">
+              <div className="font-medium text-yb-ink">{passed} of {total} checks passed</div>
+              <div className="text-sm text-yb-slate">
                 {pct >= 80
                   ? 'This CV is well-optimised for ATS and recruiters.'
                   : pct >= 60
@@ -527,8 +527,8 @@ function AtsChecklistTab({ review }: { review: CvReviewResult }) {
                   {item.passed ? '✓' : '✗'}
                 </span>
                 <div>
-                  <div className="text-sm text-[#0A2257]">{item.item}</div>
-                  {item.note && <div className="text-xs text-[#5B6B85] mt-0.5">{item.note}</div>}
+                  <div className="text-sm text-yb-ink">{item.item}</div>
+                  {item.note && <div className="text-xs text-yb-slate mt-0.5">{item.note}</div>}
                 </div>
               </div>
             ))}
@@ -545,9 +545,9 @@ function AtsChecklistTab({ review }: { review: CvReviewResult }) {
               <div className="flex flex-col gap-2">
                 {criticalRisks.map((risk, i) => (
                   <div key={i} className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3">
-                    <p className="text-sm text-[#0A2257]">{risk.issue}</p>
+                    <p className="text-sm text-yb-ink">{risk.issue}</p>
                     {risk.quote && (
-                      <p className="text-xs text-[#5B6B85] mt-1 italic">&ldquo;{risk.quote}&rdquo;</p>
+                      <p className="text-xs text-yb-slate mt-1 italic">&ldquo;{risk.quote}&rdquo;</p>
                     )}
                   </div>
                 ))}
@@ -560,9 +560,9 @@ function AtsChecklistTab({ review }: { review: CvReviewResult }) {
               <div className="flex flex-col gap-2">
                 {warningRisks.map((risk, i) => (
                   <div key={i} className="rounded-xl border border-[#FDE68A] bg-[#FEF7E8] px-4 py-3">
-                    <p className="text-sm text-[#0A2257]">{risk.issue}</p>
+                    <p className="text-sm text-yb-ink">{risk.issue}</p>
                     {risk.quote && (
-                      <p className="text-xs text-[#5B6B85] mt-1 italic">&ldquo;{risk.quote}&rdquo;</p>
+                      <p className="text-xs text-yb-slate mt-1 italic">&ldquo;{risk.quote}&rdquo;</p>
                     )}
                   </div>
                 ))}
@@ -738,8 +738,8 @@ function CVReviewContent() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center px-6">
-        <div className="w-8 h-8 border-2 border-[#DCE6F5] rounded-full animate-spin mb-4" style={{ borderTopColor: '#0061F9' }} />
-        <p className="text-[#5B6B85] text-sm">Reviewing your CV in depth…</p>
+        <div className="w-8 h-8 border-2 border-yb-line rounded-full animate-spin mb-4" style={{ borderTopColor: 'rgb(var(--yb-600))' }} />
+        <p className="text-yb-slate text-sm">Reviewing your CV in depth…</p>
       </div>
     )
   }
@@ -827,7 +827,7 @@ function CVReviewContent() {
 
       {analysisError && (
         <Card className="mb-4 ![background:#FEF7E8] !border-[#E8A838]">
-          <p className="text-sm leading-relaxed text-[#0A2257] mb-4">{analysisError}</p>
+          <p className="text-sm leading-relaxed text-yb-ink mb-4">{analysisError}</p>
           <div className="flex gap-3 flex-wrap">
             <Btn size="sm" variant="outline" onClick={() => {
               setLoading(true)
@@ -853,7 +853,7 @@ function CVReviewContent() {
       {review && (
         <>
           {/* Tab bar */}
-          <div className="flex gap-1 mb-1 p-1 bg-[#F5F8FD] rounded-xl w-fit flex-wrap">
+          <div className="flex gap-1 mb-1 p-1 bg-yb-surface rounded-xl w-fit flex-wrap">
             {visibleTabs.map(t => (
               <button
                 key={t.id}
@@ -861,8 +861,8 @@ function CVReviewContent() {
                 onClick={() => setReportTab(t.id)}
                 className="px-4 py-2.5 text-sm font-medium rounded-xl cursor-pointer transition-all duration-150 bg-transparent border-none"
                 style={reportTab === t.id
-                  ? { background: '#0061F9', color: '#fff' }
-                  : { color: '#5B6B85' }}
+                  ? { background: 'rgb(var(--yb-600))', color: '#fff' }
+                  : { color: 'rgb(var(--yb-slate))' }}
               >
                 {t.label}
               </button>
@@ -891,7 +891,7 @@ function CVReviewContent() {
       {analysisError && !review && (
         <Card className="mb-6 !p-8 md:!p-10">
           <div
-            className="text-[15px] leading-[1.85] text-[#0A2257] whitespace-pre-wrap"
+            className="text-[15px] leading-[1.85] text-yb-ink whitespace-pre-wrap"
             style={{ fontFamily: 'var(--font-body)' }}
           >
             {cvText}
@@ -901,8 +901,8 @@ function CVReviewContent() {
 
       <style>{`
         @keyframes cv-highlight-pulse {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(0,97,249, 0); }
-          50% { box-shadow: 0 0 0 4px rgba(0,97,249, 0.2); }
+          0%, 100% { box-shadow: 0 0 0 0 rgb(var(--yb-600)/0); }
+          50% { box-shadow: 0 0 0 4px rgb(var(--yb-600)/0.2); }
         }
         .cv-highlight-active { animation: cv-highlight-pulse 1.2s ease-in-out 1; }
       `}</style>
@@ -914,8 +914,8 @@ export default function CVReviewPage() {
   return (
     <Suspense fallback={
       <div className="min-h-[60vh] flex flex-col items-center justify-center px-6">
-        <div className="w-8 h-8 border-2 border-[#DCE6F5] rounded-full animate-spin mb-4" style={{ borderTopColor: '#0061F9' }} />
-        <p className="text-[#5B6B85] text-sm">Loading…</p>
+        <div className="w-8 h-8 border-2 border-yb-line rounded-full animate-spin mb-4" style={{ borderTopColor: 'rgb(var(--yb-600))' }} />
+        <p className="text-yb-slate text-sm">Loading…</p>
       </div>
     }>
       <CVReviewContent />

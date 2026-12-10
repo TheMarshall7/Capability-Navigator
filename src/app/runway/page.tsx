@@ -20,7 +20,7 @@ function Slider({ label, value, onChange, min, max, step, prefix = '£', suffix 
         <span className="text-[13.5px] font-semibold text-ink">{label}</span>
         <span className="font-display text-[16px] font-bold tabular-nums text-brand-700">{prefix}{value.toLocaleString()}{suffix}</span>
       </div>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} className="w-full accent-[#0061F9]" aria-label={label} />
+      <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} className="w-full accent-yb-600" aria-label={label} />
       {hint && <div className="mt-0.5 text-[11.5px] text-slate">{hint}</div>}
     </div>
   )
@@ -99,13 +99,13 @@ export default function RunwayPage() {
               <defs>
                 <linearGradient id="rw" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={safe ? '#10B981' : '#F59E0B'} stopOpacity=".3" /><stop offset="1" stopColor={safe ? '#10B981' : '#F59E0B'} stopOpacity="0" /></linearGradient>
               </defs>
-              <line x1={pad} x2={W - pad} y1={y(p.buffer * p.expenses)} y2={y(p.buffer * p.expenses)} stroke="#94A3B8" strokeDasharray="4 4" />
-              <text x={W - pad} y={y(p.buffer * p.expenses) - 5} textAnchor="end" fontSize="10" fill="#5B6B85">safety buffer</text>
+              <line x1={pad} x2={W - pad} y1={y(p.buffer * p.expenses)} y2={y(p.buffer * p.expenses)} stroke="rgb(var(--yb-slate-400))" strokeDasharray="4 4" />
+              <text x={W - pad} y={y(p.buffer * p.expenses) - 5} textAnchor="end" fontSize="10" fill="rgb(var(--yb-slate))">safety buffer</text>
               {min < 0 && <line x1={pad} x2={W - pad} y1={y(0)} y2={y(0)} stroke="#DC2626" strokeOpacity=".4" />}
-              <rect x={x(p.switchIn)} width={Math.max(0, x(p.switchIn + p.gapMonths) - x(p.switchIn))} y={pad} height={H - pad * 2} fill="#0061F9" opacity=".06" />
+              <rect x={x(p.switchIn)} width={Math.max(0, x(p.switchIn + p.gapMonths) - x(p.switchIn))} y={pad} height={H - pad * 2} fill="rgb(var(--yb-600))" opacity=".06" />
               <motion.path key={path} d={area} fill="url(#rw)" initial={{ opacity: 0 }} animate={{ opacity: 1 }} />
               <motion.path key={`l${path}`} d={path} fill="none" stroke={safe ? '#10B981' : '#F59E0B'} strokeWidth="3" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8 }} />
-              {[0, 6, 12, 18, 24].map(m => <text key={m} x={x(m)} y={H - 8} fontSize="10" textAnchor="middle" fill="#5B6B85">{m === 0 ? 'now' : `${m}m`}</text>)}
+              {[0, 6, 12, 18, 24].map(m => <text key={m} x={x(m)} y={H - 8} fontSize="10" textAnchor="middle" fill="rgb(var(--yb-slate))">{m === 0 ? 'now' : `${m}m`}</text>)}
               <circle cx={x(lowestMonth)} cy={y(lowest)} r="5" fill="#fff" stroke={safe ? '#10B981' : '#F59E0B'} strokeWidth="3" />
             </svg>
             <p className="mt-2 text-[12.5px] text-slate">Shaded area = the gap between jobs. This is a simple plan, not financial advice, check big decisions with a qualified adviser.</p>

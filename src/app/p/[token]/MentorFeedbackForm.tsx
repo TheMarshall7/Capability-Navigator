@@ -31,10 +31,10 @@ export default function MentorFeedbackForm({ shareLinkId, name }: { shareLinkId:
   }
 
   if (done) return (
-    <div className="text-center py-10 px-6 bg-[#E3F4FE] rounded-2xl border border-[#0A8FE8]">
+    <div className="text-center py-10 px-6 bg-yb-sky-light rounded-2xl border border-yb-sky">
       <div className="text-4xl mb-3">💙</div>
       <h3 className="text-xl font-semibold mb-2" style={{ fontFamily: 'var(--font-display)' }}>Thank you for your validation</h3>
-      <p className="text-sm text-[#5B6B85] leading-relaxed">
+      <p className="text-sm text-yb-slate leading-relaxed">
         Your feedback has been shared with {name}. This kind of external perspective is genuinely valuable, and rare to receive honestly.
       </p>
     </div>
@@ -42,17 +42,17 @@ export default function MentorFeedbackForm({ shareLinkId, name }: { shareLinkId:
 
   const pillStyle = (active: boolean) => ({
     padding: '9px 16px', borderRadius: 99, cursor: 'pointer' as const, fontSize: 14,
-    border: `1.5px solid ${active ? '#0061F9' : '#DCE6F5'}`,
-    background: active ? '#EAF3FF' : '#fff',
-    color: active ? '#0061F9' : '#5B6B85',
+    border: `1.5px solid ${active ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-line))'}`,
+    background: active ? 'rgb(var(--yb-50))' : '#fff',
+    color: active ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-slate))',
     fontWeight: active ? 600 : 400, transition: 'all .15s',
   })
 
   return (
-    <div className="bg-white border border-[#DCE6F5] rounded-2xl overflow-hidden">
-      <div className="px-6 py-4 bg-[#F5F8FD] border-b border-[#DCE6F5]">
+    <div className="bg-white border border-yb-line rounded-2xl overflow-hidden">
+      <div className="px-6 py-4 bg-yb-surface border-b border-yb-line">
         <div className="font-semibold text-[15px]">Leave your validation</div>
-        <div className="text-sm text-[#5B6B85] mt-0.5">No account needed · Takes 2 minutes</div>
+        <div className="text-sm text-yb-slate mt-0.5">No account needed · Takes 2 minutes</div>
       </div>
 
       <div className="p-6 flex flex-col gap-6">

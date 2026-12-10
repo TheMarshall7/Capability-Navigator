@@ -1,26 +1,29 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Bell, Brain, Compass, Globe2, Type } from 'lucide-react'
+import { Bell, Brain, Compass, Globe2, Smile, Type } from 'lucide-react'
 import { Toggle } from '@/components/ui/Toggle'
 import { COUNTRIES } from '@/lib/brain-types'
 import { useItems } from '@/lib/use-items'
 import { resetAllTours } from '@/components/help/tour-state'
 import { setLargeText, getLargeText } from '@/components/help/a11y'
 
+type Prefs = { emailNudges?: boolean; country?: string; theme?: string; showCharacter?: boolean }
+
 export function PreferencesCard() {
-  const prefs = useItems<{ emailNudges?: boolean; country?: string }>('prefs')
+  const prefs = useItems<Prefs>('prefs')
   const [large, setLarge] = useState(false)
   const [tourReset, setTourReset] = useState(false)
   useEffect(() => setLarge(getLargeText()), [])
   const emailOn = prefs.items[0]?.data.emailNudges !== false
 
-  const setPref = async (patch: { emailNudges?: boolean; country?: string }) => {
+  const setPref = async (patch: Partial<Prefs>) => {
     if (prefs.items[0]) await prefs.update(prefs.items[0].id, { ...prefs.items[0].data, ...patch })
     else await prefs.add({ emailNudges: true, ...patch })
   }
   const setEmail = (v: boolean) => setPref({ emailNudges: v })
   const country = prefs.items[0]?.data.country || ''
+  const showCharacter = prefs.items[0]?.data.showCharacter === true
 
   return (
     <div className="card mb-5 p-6" data-tour="preferences">
@@ -38,6 +41,11 @@ export function PreferencesCard() {
             <option value="">Not set</option>
             {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
+        </div>
+        <div className="flex items-center gap-3">
+          <Smile className="h-5 w-5 text-brand-600" />
+          <div className="flex-1"><div className="text-[14px] font-medium">Show my character on my home screen</div><div className="text-[12.5px] text-slate">Your personality character greets you on your dashboard and daily welcome. <Link href="/character" className="font-semibold text-brand-600 no-underline hover:underline">Customise it</Link></div></div>
+          <Toggle on={showCharacter} onChange={v => setPref({ showCharacter: v })} label="Show my character on my home screen" />
         </div>
         <div className="flex items-center gap-3">
           <Brain className="h-5 w-5 text-brand-600" />

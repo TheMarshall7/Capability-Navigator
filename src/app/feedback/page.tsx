@@ -48,7 +48,7 @@ export default function FeedbackPage() {
     <div className="min-h-[60vh] flex flex-col items-center justify-center px-6 text-center">
       <div className="text-6xl mb-5">🙌</div>
       <h2 className="page-title mb-3">Thank you for your feedback</h2>
-      <p className="text-[#5B6B85] max-w-sm leading-relaxed mb-8">
+      <p className="text-yb-slate max-w-sm leading-relaxed mb-8">
         This genuinely helps us improve. The goal is for the profile to feel like a human read you, not an algorithm sorted you.
       </p>
       <div className="flex gap-3">
@@ -59,10 +59,10 @@ export default function FeedbackPage() {
   )
 
   const pillStyle = (active: boolean) => ({
-    padding: '10px 20px', border: `1.5px solid ${active ? '#0061F9' : '#DCE6F5'}`,
+    padding: '10px 20px', border: `1.5px solid ${active ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-line))'}`,
     borderRadius: 99, cursor: 'pointer' as const,
-    background: active ? '#EAF3FF' : '#fff',
-    color: active ? '#0061F9' : '#5B6B85',
+    background: active ? 'rgb(var(--yb-50))' : '#fff',
+    color: active ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-slate))',
     fontWeight: active ? 600 : 400, fontSize: 14, transition: 'all .15s',
   })
 
@@ -82,12 +82,12 @@ export default function FeedbackPage() {
             {[1, 2, 3, 4, 5].map(n => (
               <div key={n} onClick={() => setAccuracy(n)}
                 className="w-12 h-12 rounded-xl flex items-center justify-center cursor-pointer font-semibold text-base transition-all hover:-translate-y-0.5 hover:shadow-card"
-                style={{ border: `1.5px solid ${accuracy === n ? '#0061F9' : '#DCE6F5'}`, background: accuracy === n ? '#0061F9' : '#fff', color: accuracy === n ? '#fff' : '#5B6B85' }}>
+                style={{ border: `1.5px solid ${accuracy === n ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-line))'}`, background: accuracy === n ? 'rgb(var(--yb-600))' : '#fff', color: accuracy === n ? '#fff' : 'rgb(var(--yb-slate))' }}>
                 {n}
               </div>
             ))}
           </div>
-          <div className="flex justify-between mt-2 text-xs text-[#5B6B85]"><span>Not accurate</span><span>Very accurate</span></div>
+          <div className="flex justify-between mt-2 text-xs text-yb-slate"><span>Not accurate</span><span>Very accurate</span></div>
         </div>
 
         {/* Revealed */}

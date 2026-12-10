@@ -157,11 +157,11 @@ export default function CVUploadPage() {
       />
 
       {/* Tab */}
-      <div className="flex bg-[#EAF0FA] rounded-xl p-1 mb-6">
+      <div className="flex bg-yb-slate-50 rounded-xl p-1 mb-6">
         {(['upload', 'paste'] as const).map(m => (
           <button key={m} onClick={() => setMode(m)}
             className="relative flex-1 py-2.5 rounded-lg text-sm font-semibold cursor-pointer border-none bg-transparent transition-colors"
-            style={{ color: mode === m ? '#0A2257' : '#5B6B85' }}>
+            style={{ color: mode === m ? 'rgb(var(--yb-ink))' : 'rgb(var(--yb-slate))' }}>
             {mode === m && <motion.span layoutId="upload-mode" className="absolute inset-0 rounded-lg bg-white shadow-card" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
             <span className="relative inline-flex items-center gap-1.5">{m === 'upload' ? <><UploadCloud className="h-4 w-4" /> Upload file</> : <><ClipboardPaste className="h-4 w-4" /> Paste text</>}</span>
           </button>
@@ -175,19 +175,19 @@ export default function CVUploadPage() {
             onDragOver={e => { e.preventDefault(); setDragging(true) }}
             onDragLeave={() => setDragging(false)}
             onDrop={handleDrop}
-            className="group relative overflow-hidden border-2 border-dashed rounded-2xl p-14 text-center cursor-pointer transition-all hover:border-[#8CC8FD]"
-            style={{ borderColor: dragging ? '#0061F9' : file ? '#0A8FE8' : '#DCE6F5', background: dragging ? '#EAF3FF' : file ? '#E3F4FE' : '#fff' }}>
+            className="group relative overflow-hidden border-2 border-dashed rounded-2xl p-14 text-center cursor-pointer transition-all hover:border-yb-200"
+            style={{ borderColor: dragging ? 'rgb(var(--yb-600))' : file ? 'rgb(var(--yb-sky))' : 'rgb(var(--yb-line))', background: dragging ? 'rgb(var(--yb-50))' : file ? 'rgb(var(--yb-sky-light))' : '#fff' }}>
             {file ? (
               <>
                 <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-sky shadow-card"><FileCheck2 className="h-7 w-7" /></motion.div>
-                <div className="font-semibold text-[#0A8FE8] mb-1">{file.name}</div>
-                <div className="text-sm text-[#5B6B85]">{(file.size / 1024).toFixed(0)}KB · Click to replace</div>
+                <div className="font-semibold text-yb-sky mb-1">{file.name}</div>
+                <div className="text-sm text-yb-slate">{(file.size / 1024).toFixed(0)}KB · Click to replace</div>
               </>
             ) : (
               <>
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_10px_24px_-10px_rgba(0,97,249,.8)] animate-float"><UploadCloud className="h-7 w-7" /></div>
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_10px_24px_-10px_rgb(var(--yb-600)/.8)] animate-float"><UploadCloud className="h-7 w-7" /></div>
                 <div className="font-semibold mb-2">Drop your CV here or click to browse</div>
-                <div className="text-sm text-[#5B6B85]">PDF, DOC, DOCX, or TXT · Max 10MB</div>
+                <div className="text-sm text-yb-slate">PDF, DOC, DOCX, or TXT · Max 10MB</div>
               </>
             )}
           </div>
@@ -198,15 +198,15 @@ export default function CVUploadPage() {
           value={pasteText}
           onChange={e => setPasteText(e.target.value)}
           placeholder="Paste your CV text here..."
-          className="w-full min-h-[280px] p-4 border border-[#DCE6F5] rounded-2xl text-sm leading-relaxed resize-y outline-none focus:border-[#0061F9] transition-colors"
+          className="w-full min-h-[280px] p-4 border border-yb-line rounded-2xl text-sm leading-relaxed resize-y outline-none focus:border-yb-600 transition-colors"
           style={{ fontFamily: 'var(--font-body)' }}
         />
       )}
 
       {error && <div className="mt-3 text-sm text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-4 py-3">{error}</div>}
 
-      <div className="mt-4 p-4 bg-[#EAF3FF] rounded-xl">
-        <p className="text-sm text-[#5B6B85] leading-relaxed">
+      <div className="mt-4 p-4 bg-yb-50 rounded-xl">
+        <p className="text-sm text-yb-slate leading-relaxed">
           <Lock className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-brand-600" /> Your CV is stored securely and never shared with employers. Delete it anytime from Settings.
         </p>
       </div>

@@ -53,7 +53,7 @@ export default function LibraryPage() {
         {open && (
           <motion.div className="fixed inset-0 z-[60] flex justify-end bg-ink/40 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)}>
             <motion.div
-              className="h-full w-full max-w-[720px] overflow-y-auto bg-[#F3F8FE] p-5 sm:p-8"
+              className="h-full w-full max-w-[720px] overflow-y-auto bg-yb-canvas p-5 sm:p-8"
               initial={{ x: 60 }} animate={{ x: 0 }} exit={{ x: 60 }}
               onClick={e => e.stopPropagation()}
             >

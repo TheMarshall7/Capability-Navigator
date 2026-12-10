@@ -70,7 +70,7 @@ export function useEvidence() {
 
 const LEVELS = [
   { label: 'Claimed', help: 'Found in your CV by the AI. Add proof to make it stronger.', cls: 'bg-slate-50 text-slate ring-line' },
-  { label: 'Shown', help: 'Backed by a STAR story or practice task.', cls: 'bg-sky-light text-sky ring-[#C3E6FC]' },
+  { label: 'Shown', help: 'Backed by a STAR story or practice task.', cls: 'bg-sky-light text-sky ring-yb-100' },
   { label: 'Proven', help: 'Scored 70+ in a realistic simulation, or earned a badge.', cls: 'bg-brand-50 text-brand-700 ring-brand-100' },
   { label: 'Endorsed', help: 'Confirmed by someone who has seen you do it.', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
 ]

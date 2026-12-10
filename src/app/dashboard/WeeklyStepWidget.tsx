@@ -24,28 +24,28 @@ export default function WeeklyStepWidget() {
       <div
         onClick={() => setOpen(o => !o)}
         className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 p-4 sm:p-5 cursor-pointer"
-        style={{ background: 'linear-gradient(100deg, #EAF3FF, #F5FAFF)' }}>
+        style={{ background: 'linear-gradient(100deg, rgb(var(--yb-50)), rgb(var(--yb-canvas)))' }}>
         <div className="flex items-center gap-3 min-w-0">
-          <div className="relative w-10 h-10 bg-brand-gradient rounded-xl flex items-center justify-center text-white flex-shrink-0 shadow-[0_8px_18px_-8px_rgba(0,97,249,.8)]"><Target className="h-5 w-5" /><span className="absolute -right-1 -top-1"><LiveDot color="#F59E0B" /></span></div>
+          <div className="relative w-10 h-10 bg-brand-gradient rounded-xl flex items-center justify-center text-white flex-shrink-0 shadow-[0_8px_18px_-8px_rgb(var(--yb-600)/.8)]"><Target className="h-5 w-5" /><span className="absolute -right-1 -top-1"><LiveDot color="#F59E0B" /></span></div>
           <div className="min-w-0">
             <div className="font-semibold text-[15px]">Your step this week</div>
-            <div className="text-sm text-[#5B6B85] mt-0.5">{current.title} · {current.effort}</div>
+            <div className="text-sm text-yb-slate mt-0.5">{current.title} · {current.effort}</div>
           </div>
         </div>
         <div className="flex items-center gap-3 self-start sm:self-auto flex-shrink-0">
-          <span className="text-xs px-2.5 py-1 bg-[#0061F9] text-white rounded-full font-semibold">Week {doneCount + 1} of 16</span>
-          <span className="text-[#5B6B85] transition-transform" style={{ transform: open ? 'rotate(180deg)' : 'none', display: 'inline-block' }}>↓</span>
+          <span className="text-xs px-2.5 py-1 bg-yb-600 text-white rounded-full font-semibold">Week {doneCount + 1} of 16</span>
+          <span className="text-yb-slate transition-transform" style={{ transform: open ? 'rotate(180deg)' : 'none', display: 'inline-block' }}>↓</span>
         </div>
       </div>
 
       {open && (
-        <div className="p-5 border-t border-[#DCE6F5]">
+        <div className="p-5 border-t border-yb-line">
           <p className="font-medium text-[15px] mb-2">{current.action}</p>
-          <p className="text-sm text-[#5B6B85] leading-relaxed mb-4">{current.detail}</p>
+          <p className="text-sm text-yb-slate leading-relaxed mb-4">{current.detail}</p>
           {current.copy && <CopyBlock text={current.copy} label={current.copyLabel} />}
-          <div className="mt-4 p-4 bg-white border border-[#DCE6F5] rounded-xl border-l-4" style={{ borderLeftColor: '#0061F9' }}>
-            <div className="text-xs font-bold text-[#0061F9] tracking-widest mb-2">WHY THIS WEEK</div>
-            <p className="text-sm text-[#5B6B85] leading-relaxed italic" style={{ fontFamily: 'var(--font-display)' }}>{current.why}</p>
+          <div className="mt-4 p-4 bg-white border border-yb-line rounded-xl border-l-4" style={{ borderLeftColor: 'rgb(var(--yb-600))' }}>
+            <div className="text-xs font-bold text-yb-600 tracking-widest mb-2">WHY THIS WEEK</div>
+            <p className="text-sm text-yb-slate leading-relaxed italic" style={{ fontFamily: 'var(--font-display)' }}>{current.why}</p>
           </div>
           {/* Progress dots */}
           <div className="flex gap-1.5 mt-5 items-center flex-wrap">
@@ -53,10 +53,10 @@ export default function WeeklyStepWidget() {
               const w = WEEKS[i]
               return (
                 <div key={i} className="rounded-full transition-all"
-                  style={{ width: w?.current ? 14 : 8, height: w?.current ? 14 : 8, background: w?.done ? '#0061F9' : w?.current ? '#0A2257' : '#DCE6F5', border: w?.current ? '2px solid #0061F9' : 'none' }} />
+                  style={{ width: w?.current ? 14 : 8, height: w?.current ? 14 : 8, background: w?.done ? 'rgb(var(--yb-600))' : w?.current ? 'rgb(var(--yb-ink))' : 'rgb(var(--yb-line))', border: w?.current ? '2px solid rgb(var(--yb-600))' : 'none' }} />
               )
             })}
-            <span className="text-xs text-[#5B6B85] ml-2">week {doneCount + 1} of 16</span>
+            <span className="text-xs text-yb-slate ml-2">week {doneCount + 1} of 16</span>
           </div>
         </div>
       )}

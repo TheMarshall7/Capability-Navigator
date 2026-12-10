@@ -3,6 +3,7 @@ import { PageGuide } from '@/components/motion/PageGuide'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ShieldCheck } from 'lucide-react'
 import { PreferencesCard } from '@/components/settings/PreferencesCard'
+import { ThemeCard } from '@/components/settings/ThemeCard'
 import { AiUsageCard } from '@/components/settings/AiUsageCard'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -101,6 +102,7 @@ export default function SettingsPage() {
         subtitle="You are always in control of your profile and data."
       />
 
+      <ThemeCard />
       <PreferencesCard />
       <AiUsageCard />
 
@@ -109,19 +111,19 @@ export default function SettingsPage() {
         <div className="font-semibold mb-5">Profile details</div>
         <div className="flex flex-col gap-4">
           <div>
-            <label className="text-xs font-semibold text-[#5B6B85] block mb-1.5">Full name</label>
+            <label className="text-xs font-semibold text-yb-slate block mb-1.5">Full name</label>
             <Input value={name} onChange={e => { setName(e.target.value); setSaved(false) }} />
           </div>
           <div>
-            <label className="text-xs font-semibold text-[#5B6B85] block mb-1.5">Email</label>
-            <Input value={email} readOnly className="!bg-[#F5F8FD] !text-[#5B6B85]" />
-            <p className="text-xs text-[#5B6B85] mt-1">Email cannot be changed here. Contact support if needed.</p>
+            <label className="text-xs font-semibold text-yb-slate block mb-1.5">Email</label>
+            <Input value={email} readOnly className="!bg-yb-surface !text-yb-slate" />
+            <p className="text-xs text-yb-slate mt-1">Email cannot be changed here. Contact support if needed.</p>
           </div>
         </div>
         <div className="mt-5">
           {saveError && <div className="text-sm text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-4 py-3 mb-3">{saveError}</div>}
           {saved ? (
-            <div className="text-sm text-[#0A8FE8] font-medium">✓ Saved successfully</div>
+            <div className="text-sm text-yb-sky font-medium">✓ Saved successfully</div>
           ) : (
             <Btn onClick={saveProfile} loading={saving}>Save changes</Btn>
           )}
@@ -132,10 +134,10 @@ export default function SettingsPage() {
       <Card className="mb-5">
         <div className="font-semibold mb-4">Your data</div>
 
-        <div className="flex justify-between items-center py-4 border-b border-[#DCE6F5]">
+        <div className="flex justify-between items-center py-4 border-b border-yb-line">
           <div>
             <div className="text-sm font-medium">Uploaded CV</div>
-            <div className="text-xs text-[#5B6B85] mt-0.5">{cvFile || 'No CV uploaded'}</div>
+            <div className="text-xs text-yb-slate mt-0.5">{cvFile || 'No CV uploaded'}</div>
             {cvDeleteError && <div className="text-xs text-[#DC2626] mt-1">{cvDeleteError}</div>}
           </div>
           {cvFile ? (
@@ -148,7 +150,7 @@ export default function SettingsPage() {
         <div className="flex justify-between items-center py-4">
           <div>
             <div className="text-sm font-medium">Capability profile</div>
-            <div className="text-xs text-[#5B6B85] mt-0.5">Regenerate from your latest CV and answers</div>
+            <div className="text-xs text-yb-slate mt-0.5">Regenerate from your latest CV and answers</div>
           </div>
           <Btn size="sm" variant="outline" onClick={() => router.push('/generating')}>Regenerate</Btn>
         </div>
@@ -157,7 +159,7 @@ export default function SettingsPage() {
       {/* Danger zone */}
       <Card className="mb-5" style={{ background: '#FEF2F2', border: '1px solid #FECACA' }}>
         <div className="font-semibold text-[#DC2626] mb-2">Danger zone</div>
-        <p className="text-sm text-[#5B6B85] mb-4 leading-relaxed">
+        <p className="text-sm text-yb-slate mb-4 leading-relaxed">
           Deleting your account permanently removes all your data. This cannot be undone. We do not keep backups of personal data.
         </p>
         {confirmDelete ? (
@@ -171,8 +173,8 @@ export default function SettingsPage() {
       </Card>
 
       {/* Privacy note */}
-      <div className="p-4 bg-[#EAF3FF] rounded-xl">
-        <p className="text-sm text-[#5B6B85] leading-relaxed">
+      <div className="p-4 bg-yb-50 rounded-xl">
+        <p className="text-sm text-yb-slate leading-relaxed">
           🔒 We do not sell your personal data. We do not share it with employers. AI suggestions are guidance, not a judgement of your worth or potential.
         </p>
       </div>

@@ -10,16 +10,16 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
       <h2 className="text-2xl font-semibold mb-3" style={{ fontFamily: 'var(--font-display)' }}>
         Something went wrong
       </h2>
-      <p className="text-[#5B6B85] mb-6 max-w-sm leading-relaxed">
+      <p className="text-yb-slate mb-6 max-w-sm leading-relaxed">
         {error.message || 'An unexpected error occurred. Please try again.'}
       </p>
       <div className="flex gap-3">
         <button onClick={reset}
-          className="px-6 py-3 bg-[#0061F9] text-white rounded-xl cursor-pointer border-none font-medium">
+          className="px-6 py-3 bg-yb-600 text-white rounded-xl cursor-pointer border-none font-medium">
           Try again
         </button>
         <a href="/dashboard"
-          className="px-6 py-3 border border-[#DCE6F5] rounded-xl text-[#0A2257] no-underline font-medium hover:bg-[#F5F8FD] transition-colors">
+          className="px-6 py-3 border border-yb-line rounded-xl text-yb-ink no-underline font-medium hover:bg-yb-surface transition-colors">
           Go to dashboard
         </a>
       </div>

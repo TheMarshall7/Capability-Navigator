@@ -50,7 +50,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 export function EmptyState({ icon, title, text, action }: { icon: ReactNode; title: string; text: string; action?: ReactNode }) {
   return (
     <div className="card flex flex-col items-center p-10 text-center">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_10px_24px_-10px_rgba(0,97,249,.8)] animate-float [&>svg]:h-7 [&>svg]:w-7">{icon}</div>
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_10px_24px_-10px_rgb(var(--yb-600)/.8)] animate-float [&>svg]:h-7 [&>svg]:w-7">{icon}</div>
       <div className="font-display text-[18px] font-bold text-ink">{title}</div>
       <p className="mt-1 max-w-[420px] text-[14px] text-slate">{text}</p>
       {action && <div className="mt-5">{action}</div>}

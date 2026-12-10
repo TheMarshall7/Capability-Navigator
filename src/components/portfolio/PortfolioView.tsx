@@ -3,9 +3,9 @@ import type { PortfolioData, PortfolioProject } from '@/lib/portfolio'
 import { safeImage, safeUrl, type PortfolioTheme } from '@/lib/portfolio-util'
 
 const THEMES: Record<PortfolioTheme, { bg: string; accent: string; soft: string }> = {
-  blue: { bg: 'linear-gradient(135deg,#0055F2,#0066FA 50%,#0A84F8)', accent: '#0061F9', soft: '#EAF2FF' },
-  sky: { bg: 'linear-gradient(135deg,#0A84F8,#05B4F0 60%,#05C8FE)', accent: '#0A84F8', soft: '#E6F6FE' },
-  navy: { bg: 'linear-gradient(135deg,#072D6E,#0A3E95 60%,#0050D6)', accent: '#0A3E95', soft: '#E8EEF8' },
+  blue: { bg: 'linear-gradient(135deg,rgb(var(--yb-700)),rgb(var(--yb-600)) 50%,rgb(var(--yb-sky)))', accent: 'rgb(var(--yb-600))', soft: 'rgb(var(--yb-50))' },
+  sky: { bg: 'linear-gradient(135deg,rgb(var(--yb-sky)),rgb(var(--yb-bright)) 60%,rgb(var(--yb-cyan)))', accent: 'rgb(var(--yb-sky))', soft: 'rgb(var(--yb-sky-light))' },
+  navy: { bg: 'linear-gradient(135deg,rgb(var(--yb-ink-2)),rgb(var(--yb-800)) 60%,rgb(var(--yb-700)))', accent: 'rgb(var(--yb-800))', soft: 'rgb(var(--yb-slate-50))' },
   emerald: { bg: 'linear-gradient(135deg,#047857,#059669 55%,#10B981)', accent: '#059669', soft: '#E7F7F0' },
   violet: { bg: 'linear-gradient(135deg,#5B21B6,#7C3AED 55%,#A78BFA)', accent: '#7C3AED', soft: '#F0EAFE' },
   sunset: { bg: 'linear-gradient(135deg,#EA580C,#F97316 50%,#F43F5E)', accent: '#EA580C', soft: '#FFF0E6' },

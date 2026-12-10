@@ -11,7 +11,7 @@ import { FREQUENCY, LIKES_ITEMS, LIKES_SCALE, type Answer, type ExampleAnswer, t
 
 const choice = (on: boolean) =>
   clsx('w-full rounded-2xl border px-4 py-3.5 text-left text-[15px] font-medium cursor-pointer transition-all',
-    on ? 'border-brand-600 bg-brand-50 text-brand-800 shadow-[0_0_0_3px_rgba(0,97,249,.12)]' : 'border-line bg-white text-ink hover:border-brand-300 hover:bg-brand-50/40')
+    on ? 'border-brand-600 bg-brand-50 text-brand-800 shadow-[0_0_0_3px_rgb(var(--yb-600)/.12)]' : 'border-line bg-white text-ink hover:border-brand-300 hover:bg-brand-50/40')
 
 export function QuestionInput({ q, value, onChange }: { q: Question; value: Answer | undefined; onChange: (v: Answer) => void }) {
   switch (q.type) {
@@ -164,7 +164,7 @@ export function QuestionInput({ q, value, onChange }: { q: Question; value: Answ
         const on = val[id] === side
         return (
           <button type="button" role="radio" aria-checked={on} onClick={() => onChange({ ...val, [id]: on ? '' : side })}
-            className={clsx('w-full rounded-xl border px-3 py-2.5 text-left text-[14px] leading-snug cursor-pointer transition', on ? 'border-brand-600 bg-brand-50 font-semibold text-brand-800 shadow-[0_0_0_3px_rgba(0,97,249,.12)]' : 'border-line bg-white text-ink hover:border-brand-300')}>{text}</button>
+            className={clsx('w-full rounded-xl border px-3 py-2.5 text-left text-[14px] leading-snug cursor-pointer transition', on ? 'border-brand-600 bg-brand-50 font-semibold text-brand-800 shadow-[0_0_0_3px_rgb(var(--yb-600)/.12)]' : 'border-line bg-white text-ink hover:border-brand-300')}>{text}</button>
         )
       }
       return (

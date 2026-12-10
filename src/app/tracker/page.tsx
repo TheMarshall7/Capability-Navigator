@@ -17,9 +17,9 @@ import { useItems, type Item } from '@/lib/use-items'
 import type { AppStage, Application } from '@/lib/records'
 
 const STAGES: { id: AppStage; label: string; color: string; hint: string }[] = [
-  { id: 'saved', label: 'Saved', color: '#5B6B85', hint: 'Jobs you’re interested in' },
-  { id: 'applied', label: 'Applied', color: '#0061F9', hint: 'Waiting to hear back' },
-  { id: 'interviewing', label: 'Interviewing', color: '#0A8FE8', hint: 'In the process' },
+  { id: 'saved', label: 'Saved', color: 'rgb(var(--yb-slate))', hint: 'Jobs you’re interested in' },
+  { id: 'applied', label: 'Applied', color: 'rgb(var(--yb-600))', hint: 'Waiting to hear back' },
+  { id: 'interviewing', label: 'Interviewing', color: 'rgb(var(--yb-sky))', hint: 'In the process' },
   { id: 'offer', label: 'Offer', color: '#16A34A', hint: 'You did it!' },
   { id: 'rejected', label: 'Not this time', color: '#B45309', hint: 'Learn and move on' },
 ]

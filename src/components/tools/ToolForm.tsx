@@ -81,7 +81,7 @@ export function FieldInput({ f, value, onChange }: { f: ToolField; value: unknow
               key={o}
               type="button"
               onClick={() => onChange(o)}
-              className={clsx('rounded-xl border px-3.5 py-2 text-[14px] font-medium cursor-pointer transition-all', value === o ? 'border-brand-500 bg-brand-600 text-white shadow-[0_6px_14px_-6px_rgba(0,97,249,.7)]' : 'border-line bg-white text-ink hover:border-brand-300')}
+              className={clsx('rounded-xl border px-3.5 py-2 text-[14px] font-medium cursor-pointer transition-all', value === o ? 'border-brand-500 bg-brand-600 text-white shadow-[0_6px_14px_-6px_rgb(var(--yb-600)/.7)]' : 'border-line bg-white text-ink hover:border-brand-300')}
             >
               {o}
             </button>

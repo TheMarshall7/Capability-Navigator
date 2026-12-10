@@ -90,7 +90,7 @@ function SalaryBar({ sector, index, maxHigh, run, delay }: {
           <span style={{ fontSize: 13, fontWeight: 600, color: base ? 'rgba(255,255,255,.75)' : '#FFFFFF' }}>{sector.name}</span>
           <span style={{ fontSize: 12, color: 'rgba(255,255,255,.6)', marginLeft: 8 }}>{sector.role}</span>
         </div>
-        <span style={{ fontSize: 13, fontWeight: 700, color: base ? 'rgba(255,255,255,.7)' : '#7CC6FF' }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: base ? 'rgba(255,255,255,.7)' : 'rgb(var(--yb-300))' }}>
           {(run && inView) ? `${fmt(lo)} to ${fmt(hi)}` : `${fmt(sector.low)} to ${fmt(sector.high)}`}
         </span>
       </div>
@@ -98,10 +98,10 @@ function SalaryBar({ sector, index, maxHigh, run, delay }: {
         <div style={{
           position: 'absolute', top: 0, bottom: 0, left: `${lp}%`,
           width: `${wp}%`, transform: (run && inView) ? 'scaleX(1)' : 'scaleX(0)', transformOrigin: 'left', willChange: 'transform',
-          background: base ? 'rgba(255,255,255,.4)' : 'linear-gradient(90deg,#5CC4FF,#1A8CFB)',
+          background: base ? 'rgba(255,255,255,.4)' : 'linear-gradient(90deg,rgb(var(--yb-300)),rgb(var(--yb-500)))',
           borderRadius: 99,
           transition: `transform .8s cubic-bezier(.16,1,.3,1) ${delay}ms`,
-          boxShadow: base ? 'none' : '0 0 14px rgba(92,196,255,.45)',
+          boxShadow: base ? 'none' : '0 0 14px rgb(var(--yb-300)/.45)',
         }} />
       </div>
     </div>
@@ -126,15 +126,15 @@ export default function SalaryBridgeSection() {
   }, [])
 
   return (
-    <div ref={ref} style={{ background: 'linear-gradient(180deg,#0B357F 0%,#062455 100%)', borderTop: '1px solid rgba(255,255,255,.12)', boxShadow: 'inset 0 30px 60px -40px rgba(0,0,0,.45)', padding: 'clamp(48px, 10vw, 100px) 0' }}>
+    <div ref={ref} style={{ background: 'linear-gradient(180deg,rgb(var(--yb-800)) 0%,rgb(var(--yb-ink)) 100%)', borderTop: '1px solid rgba(255,255,255,.12)', boxShadow: 'inset 0 30px 60px -40px rgba(0,0,0,.45)', padding: 'clamp(48px, 10vw, 100px) 0' }}>
       <div style={{ maxWidth: 900, margin: '0 auto', padding: '0 clamp(16px, 4vw, 32px)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
-          <div style={{ width: 28, height: 1, background: '#7CC6FF' }} />
-          <span style={{ fontSize: 11, letterSpacing: 2, color: '#7CC6FF', fontWeight: 600 }}>THE SALARY BRIDGE</span>
+          <div style={{ width: 28, height: 1, background: 'rgb(var(--yb-300))' }} />
+          <span style={{ fontSize: 11, letterSpacing: 2, color: 'rgb(var(--yb-300))', fontWeight: 600 }}>THE SALARY BRIDGE</span>
         </div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,4vw,50px)', color: '#FAFCFF', lineHeight: 1.15, marginBottom: 16 }}>
-          The same capability.<br /><span style={{ background: 'linear-gradient(100deg,#5CC4FF,#1A8CFB 50%,#05C8FE)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Three different valuations.</span>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px,4vw,50px)', color: 'rgb(var(--yb-surface))', lineHeight: 1.15, marginBottom: 16 }}>
+          The same capability.<br /><span style={{ background: 'linear-gradient(100deg,rgb(var(--yb-300)),rgb(var(--yb-500)) 50%,rgb(var(--yb-cyan)))', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Three different valuations.</span>
         </h2>
         <p style={{ fontSize: 15, color: 'rgba(255,255,255,.8)', lineHeight: 1.8, maxWidth: 500, marginBottom: 48 }}>
           The market doesn't pay for what you know. It pays for which industry you're selling it to.
@@ -144,10 +144,10 @@ export default function SalaryBridgeSection() {
         <div style={{ display: 'flex', gap: 8, marginBottom: 40, flexWrap: 'nowrap', overflowX: 'auto', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', paddingBottom: 4 }}>
           {PROFILES.map((sp, i) => (
             <button key={sp.id} onClick={() => setActive(i)} style={{
-              padding: '9px 18px', border: `1px solid ${active === i ? '#7CC6FF' : 'rgba(255,255,255,.28)'}`,
+              padding: '9px 18px', border: `1px solid ${active === i ? 'rgb(var(--yb-300))' : 'rgba(255,255,255,.28)'}`,
               borderRadius: 99, cursor: 'pointer',
-              background: active === i ? 'rgba(124,198,255,.16)' : 'rgba(255,255,255,.04)',
-              color: active === i ? '#BFE3FF' : 'rgba(255,255,255,.8)',
+              background: active === i ? 'rgb(var(--yb-300)/.16)' : 'rgba(255,255,255,.04)',
+              color: active === i ? 'rgb(var(--yb-100))' : 'rgba(255,255,255,.8)',
               fontSize: 13, fontWeight: active === i ? 600 : 400,
               fontFamily: 'var(--font-body)', transition: 'all .2s', flexShrink: 0,
             }}>
@@ -157,9 +157,9 @@ export default function SalaryBridgeSection() {
         </div>
 
         {/* Capability label */}
-        <div style={{ marginBottom: 32, padding: '18px 22px', background: 'rgba(255,255,255,.08)', borderRadius: 14, borderLeft: '3px solid #5CC4FF', boxShadow: '0 18px 36px -18px rgba(0,0,0,.5)' }}>
+        <div style={{ marginBottom: 32, padding: '18px 22px', background: 'rgba(255,255,255,.08)', borderRadius: 14, borderLeft: '3px solid rgb(var(--yb-300))', boxShadow: '0 18px 36px -18px rgba(0,0,0,.5)' }}>
           <div style={{ fontSize: 11, letterSpacing: 1.5, color: 'rgba(255,255,255,.65)', marginBottom: 6 }}>CAPABILITY BEING PRICED</div>
-          <div style={{ fontSize: 16, fontWeight: 600, color: '#FAFCFF' }}>{p.capability}</div>
+          <div style={{ fontSize: 16, fontWeight: 600, color: 'rgb(var(--yb-surface))' }}>{p.capability}</div>
         </div>
 
         {/* Scale labels */}
@@ -176,10 +176,10 @@ export default function SalaryBridgeSection() {
         </div>
 
         {/* Gap callout */}
-        <div style={{ marginTop: 28, padding: '20px 24px', background: 'rgba(255,255,255,.08)', border: '1px solid rgba(124,198,255,.4)', borderRadius: 16, boxShadow: '0 24px 48px -24px rgba(0,0,0,.55)', display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div style={{ marginTop: 28, padding: '20px 24px', background: 'rgba(255,255,255,.08)', border: '1px solid rgb(var(--yb-300)/.4)', borderRadius: 16, boxShadow: '0 24px 48px -24px rgba(0,0,0,.55)', display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 140 }}>
-            <div style={{ fontSize: 11, letterSpacing: 1.5, color: '#7CC6FF', fontWeight: 600, marginBottom: 6 }}>THE GAP</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 34, color: '#FAFCFF', fontWeight: 600 }}>
+            <div style={{ fontSize: 11, letterSpacing: 1.5, color: 'rgb(var(--yb-300))', fontWeight: 600, marginBottom: 6 }}>THE GAP</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 34, color: 'rgb(var(--yb-surface))', fontWeight: 600 }}>
               +{inView ? fmt(gapCount) : fmt(gap)}
             </div>
             <div style={{ fontSize: 13, color: 'rgba(255,255,255,.75)', marginTop: 4 }}>

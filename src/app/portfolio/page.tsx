@@ -171,7 +171,7 @@ export default function PortfolioPage() {
           <Field label="Colour theme">
             <div className="flex flex-wrap gap-2">
               {THEME_KEYS.map(t => (
-                <button key={t} type="button" onClick={() => setData({ theme: t })} className={clsx('h-9 w-12 rounded-lg border-2 cursor-pointer', p.data.theme === t ? 'border-ink' : 'border-transparent')} style={{ background: ({ blue: '#0061F9', sky: '#05B4F0', navy: '#072D6E', emerald: '#059669', violet: '#7C3AED', sunset: '#F97316', charcoal: '#1F2937' } as Record<string, string>)[t] }} aria-label={t} />
+                <button key={t} type="button" onClick={() => setData({ theme: t })} className={clsx('h-9 w-12 rounded-lg border-2 cursor-pointer', p.data.theme === t ? 'border-ink' : 'border-transparent')} style={{ background: ({ blue: 'rgb(var(--yb-600))', sky: 'rgb(var(--yb-bright))', navy: 'rgb(var(--yb-ink-2))', emerald: '#059669', violet: '#7C3AED', sunset: '#F97316', charcoal: '#1F2937' } as Record<string, string>)[t] }} aria-label={t} />
               ))}
             </div>
           </Field>

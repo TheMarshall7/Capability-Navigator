@@ -49,7 +49,7 @@ export default async function TransitionsPage({ searchParams }: PageProps) {
   return (
     <div className="page-shell">
       <PageHeader
-        eyebrow={<><LiveDot color="#0A8FE8" /> Transition records</>}
+        eyebrow={<><LiveDot color="rgb(var(--yb-sky))" /> Transition records</>}
         title="Real transitions, real timelines"
         subtitle="Actual moves logged by people on Youbility, not predictions or AI estimates. Every story is anonymised and shared with permission."
       />
@@ -66,17 +66,17 @@ export default async function TransitionsPage({ searchParams }: PageProps) {
       )}
 
       {showStatsBanner && pairStat && medianMonths != null && (
-        <div className="mb-6 px-5 py-4 rounded-xl bg-[#E3F4FE] border border-[#3D8A7A30] text-sm text-[#0A2257]">
-          <span className="font-semibold text-[#0A8FE8]">
+        <div className="mb-6 px-5 py-4 rounded-xl bg-yb-sky-light border border-[#3D8A7A30] text-sm text-yb-ink">
+          <span className="font-semibold text-yb-sky">
             {pairStat.transition_count} people made this move · median {medianMonths} months
           </span>
         </div>
       )}
 
       {showExamples && (
-        <div className="mb-6 px-5 py-4 rounded-xl bg-[#EAF3FF] border border-[#E07A5F30]">
-          <div className="text-xs font-bold tracking-widest text-[#0061F9] mb-1">EXAMPLE TRANSITIONS</div>
-          <p className="text-sm text-[#5B6B85] leading-relaxed">
+        <div className="mb-6 px-5 py-4 rounded-xl bg-yb-50 border border-[#E07A5F30]">
+          <div className="text-xs font-bold tracking-widest text-yb-600 mb-1">EXAMPLE TRANSITIONS</div>
+          <p className="text-sm text-yb-slate leading-relaxed">
             Real user stories appear here as people log their moves.
           </p>
         </div>
@@ -84,12 +84,12 @@ export default async function TransitionsPage({ searchParams }: PageProps) {
 
       {filteredEmpty ? (
         <div className="text-center py-16 px-6">
-          <p className="text-[#5B6B85] mb-6 leading-relaxed max-w-md mx-auto">
+          <p className="text-yb-slate mb-6 leading-relaxed max-w-md mx-auto">
             No one has logged this exact move yet. Be the first.
           </p>
           <Link
             href={user ? '/outcome' : '/auth'}
-            className="inline-flex px-6 py-3 bg-[#0061F9] text-white rounded-xl text-sm font-semibold no-underline hover:bg-[#0050D6] transition-colors"
+            className="inline-flex px-6 py-3 bg-yb-600 text-white rounded-xl text-sm font-semibold no-underline hover:bg-yb-700 transition-colors"
           >
             {user ? 'Log your outcome →' : 'Sign up and log your move →'}
           </Link>
@@ -102,7 +102,7 @@ export default async function TransitionsPage({ searchParams }: PageProps) {
         </div>
       )}
 
-      <p className="text-xs text-[#5B6B85] text-center leading-relaxed">
+      <p className="text-xs text-yb-slate text-center leading-relaxed">
         Stories are anonymised and shared with permission.
       </p>
     </div>

@@ -136,8 +136,8 @@ export function LiveBadge({ label = 'Live', className }: { label?: string; class
 export function AnimatedBar({
   value,
   max = 100,
-  color = '#0061F9',
-  track = '#EAF0FA',
+  color = 'rgb(var(--yb-600))',
+  track = 'rgb(var(--yb-slate-50))',
   height = 8,
   delay = 0,
   className,
@@ -182,8 +182,8 @@ export function ProgressRing({
   value,
   size = 96,
   stroke = 8,
-  color = '#0061F9',
-  track = '#EAF0FA',
+  color = 'rgb(var(--yb-600))',
+  track = 'rgb(var(--yb-slate-50))',
   label,
   sublabel,
   light = false,
@@ -239,7 +239,7 @@ export function Sparkline({
   points,
   width = 120,
   height = 36,
-  color = '#0061F9',
+  color = 'rgb(var(--yb-600))',
 }: {
   points: number[]
   width?: number

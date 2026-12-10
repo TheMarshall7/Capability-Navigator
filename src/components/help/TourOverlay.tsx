@@ -81,7 +81,7 @@ export function TourOverlay({ steps: rawSteps, onClose }: { steps: TourStep[]; o
   return createPortal(
     <div className="fixed inset-0 z-[200]" aria-live="polite">
       {/* Click-catcher (closes the tour) */}
-      <div className="absolute inset-0" onClick={() => onClose(false)} style={{ background: rect ? 'transparent' : 'rgba(7,20,52,0.62)' }} />
+      <div className="absolute inset-0" onClick={() => onClose(false)} style={{ background: rect ? 'transparent' : 'rgb(var(--yb-deep)/0.62)' }} />
       {/* Spotlight: a hole made with a giant shadow, so the rest of the page is dimmed */}
       {rect && (
         <motion.div
@@ -89,9 +89,9 @@ export function TourOverlay({ steps: rawSteps, onClose }: { steps: TourStep[]; o
           initial={false}
           animate={{ top: rect.top, left: rect.left, width: rect.width, height: rect.height }}
           transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-          style={{ boxShadow: '0 0 0 9999px rgba(7,20,52,0.62), 0 0 0 3px #5CC4FF, 0 0 0 9px rgba(92,196,255,.25), 0 0 40px rgba(92,196,255,.45)' }}
+          style={{ boxShadow: '0 0 0 9999px rgb(var(--yb-deep)/0.62), 0 0 0 3px rgb(var(--yb-300)), 0 0 0 9px rgb(var(--yb-300)/.25), 0 0 40px rgb(var(--yb-300)/.45)' }}
         >
-          <span className="absolute inset-0 rounded-2xl ring-2 ring-[#5CC4FF] animate-ping2" />
+          <span className="absolute inset-0 rounded-2xl ring-2 ring-yb-300 animate-ping2" />
         </motion.div>
       )}
 
@@ -115,11 +115,11 @@ export function TourOverlay({ steps: rawSteps, onClose }: { steps: TourStep[]; o
           <p className="mt-1.5 text-[15px] leading-relaxed text-slate">{step.body}</p>
           <div className="mt-4 flex items-center justify-between gap-2">
             <div className="flex gap-1">
-              {steps.map((_, n) => <span key={n} className="h-1.5 rounded-full transition-all" style={{ width: n === i ? 18 : 6, background: n <= i ? '#0061F9' : '#D4E8FF' }} />)}
+              {steps.map((_, n) => <span key={n} className="h-1.5 rounded-full transition-all" style={{ width: n === i ? 18 : 6, background: n <= i ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-100))' }} />)}
             </div>
             <div className="flex gap-2">
               {i > 0 && <button type="button" onClick={() => setI(i - 1)} className="inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3 py-2 text-[14px] font-semibold text-ink cursor-pointer"><ArrowLeft className="h-4 w-4" /> Back</button>}
-              <button type="button" onClick={() => (last ? onClose(true) : setI(i + 1))} className="inline-flex items-center gap-1 rounded-xl border-none bg-brand-gradient px-4 py-2 text-[14px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(0,97,249,.7)] cursor-pointer">
+              <button type="button" onClick={() => (last ? onClose(true) : setI(i + 1))} className="inline-flex items-center gap-1 rounded-xl border-none bg-brand-gradient px-4 py-2 text-[14px] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(var(--yb-600)/.7)] cursor-pointer">
                 {last ? <><Check className="h-4 w-4" /> Got it</> : <>Next <ArrowRight className="h-4 w-4" /></>}
               </button>
             </div>

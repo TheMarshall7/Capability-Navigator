@@ -41,6 +41,14 @@ function writeLocal<T>(kind: string, items: Item<T>[]) {
   }
 }
 
+// Several components can hold the same kind (e.g. two cards editing "prefs"). Every write is
+// broadcast so each copy stays current and one can't overwrite another with stale data.
+type Sync<T> = { op: 'upsert'; item: Item<T>; from: symbol } | { op: 'remove'; id: string; from: symbol }
+const syncEvent = (kind: string) => `yb-items-sync:${kind}`
+function broadcast<T>(kind: string, msg: Sync<T>) {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(syncEvent(kind), { detail: msg }))
+}
+
 const uid = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
     ? crypto.randomUUID()
@@ -59,6 +67,23 @@ export function useItems<T extends object>(kind: string) {
   itemsRef.current = items
   const [mode, setMode] = useState<Mode>('loading')
   const [userId, setUserId] = useState<string | null>(null)
+  const self = useMemo(() => Symbol(kind), [kind])
+
+  useEffect(() => {
+    const on = (e: Event) => {
+      const msg = (e as CustomEvent<Sync<T>>).detail
+      if (msg.from === self) return
+      setItems(prev => {
+        const next = msg.op === 'remove'
+          ? prev.filter(it => it.id !== msg.id)
+          : prev.some(it => it.id === msg.item.id) ? prev.map(it => (it.id === msg.item.id ? msg.item : it)) : [msg.item, ...prev]
+        itemsRef.current = next
+        return next
+      })
+    }
+    window.addEventListener(syncEvent(kind), on)
+    return () => window.removeEventListener(syncEvent(kind), on)
+  }, [kind, self])
 
   const load = useCallback(async () => {
     try {
@@ -98,6 +123,7 @@ export function useItems<T extends object>(kind: string) {
           .single()
         if (!error && row) {
           setItems(prev => [row as Item<T>, ...prev])
+          broadcast(kind, { op: 'upsert', item: row as Item<T>, from: self })
           return row as Item<T>
         }
       }
@@ -107,9 +133,10 @@ export function useItems<T extends object>(kind: string) {
         writeLocal(kind, next)
         return next
       })
+      broadcast(kind, { op: 'upsert', item, from: self })
       return item
     },
-    [kind, mode, supabase, userId],
+    [kind, mode, supabase, userId, self],
   )
 
   const update = useCallback(
@@ -125,11 +152,13 @@ export function useItems<T extends object>(kind: string) {
         if (mode !== 'cloud') writeLocal(kind, next)
         return next
       })
+      itemsRef.current = itemsRef.current.map(it => (it.id === id ? { ...it, data: merged, updated_at: now } : it))
+      broadcast(kind, { op: 'upsert', item: { ...current, data: merged, updated_at: now }, from: self })
       if (mode === 'cloud') {
         await supabase.from('user_items').update({ data: merged, updated_at: now }).eq('id', id)
       }
     },
-    [kind, mode, supabase],
+    [kind, mode, supabase, self],
   )
 
   const remove = useCallback(
@@ -139,9 +168,10 @@ export function useItems<T extends object>(kind: string) {
         if (mode !== 'cloud') writeLocal(kind, next)
         return next
       })
+      broadcast(kind, { op: 'remove', id, from: self })
       if (mode === 'cloud') await supabase.from('user_items').delete().eq('id', id)
     },
-    [kind, mode, supabase],
+    [kind, mode, supabase, self],
   )
 
   return { items, add, update, remove, mode, loading: mode === 'loading', reload: load }

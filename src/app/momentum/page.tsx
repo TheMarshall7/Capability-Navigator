@@ -106,7 +106,7 @@ export default function MomentumPage() {
         </div>
         <div className="card flex items-center justify-around gap-4 p-5">
           <ProgressRing value={stats.interviewRate} size={104} sublabel="interview rate" />
-          <ProgressRing value={stats.avgPractice} size={104} color="#0A8FE8" sublabel="practice avg" />
+          <ProgressRing value={stats.avgPractice} size={104} color="rgb(var(--yb-sky))" sublabel="practice avg" />
         </div>
       </div>
 
@@ -131,7 +131,7 @@ export default function MomentumPage() {
             {stats.weekly.map((n, i) => (
               <div key={i} className="flex flex-1 flex-col items-center gap-1">
                 <span className="text-[11px] font-semibold text-slate">{n || ''}</span>
-                <motion.div className="w-full rounded-t-lg bg-gradient-to-t from-[#0061F9] to-[#0A9BFA]" initial={{ height: 0 }} whileInView={{ height: `${(n / maxWeek) * 100}%` }} viewport={{ once: true }} transition={{ duration: 0.8, delay: i * 0.05 }} style={{ minHeight: n ? 6 : 2 }} />
+                <motion.div className="w-full rounded-t-lg bg-gradient-to-t from-yb-600 to-yb-bright" initial={{ height: 0 }} whileInView={{ height: `${(n / maxWeek) * 100}%` }} viewport={{ once: true }} transition={{ duration: 0.8, delay: i * 0.05 }} style={{ minHeight: n ? 6 : 2 }} />
                 <span className="text-[10px] text-slate">{i === 7 ? 'now' : `-${7 - i}w`}</span>
               </div>
             ))}
@@ -141,7 +141,7 @@ export default function MomentumPage() {
           <div className="mb-4 font-display text-[16px] font-bold">Activity, last 12 weeks</div>
           <div className="grid grid-flow-col grid-rows-7 gap-1">
             {stats.heat.map(h => (
-              <motion.div key={h.date} title={`${h.date}: ${h.n} actions`} initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} className="aspect-square rounded-[3px]" style={{ background: h.n === 0 ? '#E8F0FB' : h.n === 1 ? '#A9D2FF' : h.n < 4 ? '#3A98FC' : '#0050D6' }} />
+              <motion.div key={h.date} title={`${h.date}: ${h.n} actions`} initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} className="aspect-square rounded-[3px]" style={{ background: h.n === 0 ? 'rgb(var(--yb-slate-50))' : h.n === 1 ? 'rgb(var(--yb-200))' : h.n < 4 ? 'rgb(var(--yb-400))' : 'rgb(var(--yb-700))' }} />
             ))}
           </div>
         </div>

@@ -21,10 +21,10 @@ const btnSizes: Record<BtnSize, string> = {
 }
 const btnVariants: Record<BtnVariant, string> = {
   primary:
-    'bg-gradient-to-b from-[#1A74FB] to-[#0061F9] text-white shadow-[0_1px_0_rgba(255,255,255,.25)_inset,0_6px_16px_-6px_rgba(0,97,249,.6)] hover:from-[#0061F9] hover:to-[#0050D6] hover:shadow-[0_1px_0_rgba(255,255,255,.25)_inset,0_10px_22px_-8px_rgba(0,97,249,.7)] hover:-translate-y-px',
-  outline: 'bg-white text-[#0A2257] border border-solid border-[#D5DEEC] hover:border-[#8CC8FD] hover:text-[#0050D6] hover:bg-[#F8FAFF]',
-  ghost: 'bg-transparent text-[#5B6B85] hover:bg-[#EAF3FF] hover:text-[#0050D6]',
-  teal: 'bg-[#0A8FE8] text-white shadow-[0_6px_16px_-6px_rgba(10,143,232,.6)] hover:bg-[#0070C9] hover:-translate-y-px',
+    'bg-gradient-to-b from-yb-500 to-yb-600 text-white shadow-[0_1px_0_rgba(255,255,255,.25)_inset,0_6px_16px_-6px_rgb(var(--yb-600)/.6)] hover:from-yb-600 hover:to-yb-700 hover:shadow-[0_1px_0_rgba(255,255,255,.25)_inset,0_10px_22px_-8px_rgb(var(--yb-600)/.7)] hover:-translate-y-px',
+  outline: 'bg-white text-yb-ink border border-solid border-yb-line hover:border-yb-200 hover:text-yb-700 hover:bg-yb-surface',
+  ghost: 'bg-transparent text-yb-slate hover:bg-yb-50 hover:text-yb-700',
+  teal: 'bg-yb-sky text-white shadow-[0_6px_16px_-6px_rgb(var(--yb-sky)/.6)] hover:bg-yb-700 hover:-translate-y-px',
   danger: 'bg-[#FEE2E2] text-[#DC2626] hover:bg-[#FECACA]',
 }
 

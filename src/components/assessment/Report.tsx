@@ -28,7 +28,7 @@ import type { Section, ToolResult } from '@/lib/tools/types'
 
 const STATUS = {
   demonstrated: { label: 'Demonstrated', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200', help: 'Backed by a real example you gave' },
-  'self-reported': { label: 'Self-reported', cls: 'bg-sky-light text-sky ring-[#C3E6FC]', help: 'From your answers; add examples to prove it' },
+  'self-reported': { label: 'Self-reported', cls: 'bg-sky-light text-sky ring-yb-100', help: 'From your answers; add examples to prove it' },
   unknown: { label: 'Unknown', cls: 'bg-slate-50 text-slate ring-line', help: 'No information yet. Not a weakness.' },
 }
 
@@ -164,7 +164,7 @@ export function Report({ p, careers, at, onRegenerate }: { p: ProfileResults; ca
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-3">
           {p.hidden.map(h => (
-            <div key={h.title} className="relative overflow-hidden rounded-2xl border border-[#C3E6FC] bg-gradient-to-br from-sky-light to-white p-4">
+            <div key={h.title} className="relative overflow-hidden rounded-2xl border border-yb-100 bg-gradient-to-br from-sky-light to-white p-4">
               <Sparkles className="absolute right-3 top-3 h-4 w-4 text-sky/40" />
               <div className="font-semibold text-ink">{h.title}</div>
               <p className="mt-1 text-[13px] text-slate">{h.why}</p>

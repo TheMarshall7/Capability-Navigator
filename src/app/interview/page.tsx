@@ -141,7 +141,7 @@ export default function InterviewPage() {
       {q && !finished && (
         <div>
           <div className="mb-3 flex gap-1.5">
-            {qs.map((_, i) => <span key={i} className={clsx('h-1.5 flex-1 rounded-full', i < idx ? 'bg-brand-600' : i === idx ? 'bg-brand-300' : 'bg-[#DCE6F5]')} />)}
+            {qs.map((_, i) => <span key={i} className={clsx('h-1.5 flex-1 rounded-full', i < idx ? 'bg-brand-600' : i === idx ? 'bg-brand-300' : 'bg-yb-line')} />)}
           </div>
           <AnimatePresence mode="wait">
             <motion.div key={idx} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="card overflow-hidden">

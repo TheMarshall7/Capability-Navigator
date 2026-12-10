@@ -103,7 +103,7 @@ export function PageGuide({
                       >
                         <motion.span
                           className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-lg text-white [&>svg]:h-3.5 [&>svg]:w-3.5"
-                          animate={{ backgroundColor: done ? '#22C55E' : on ? '#1A8CFB' : 'rgba(255,255,255,0.12)' }}
+                          animate={{ backgroundColor: done ? '#22C55E' : on ? 'rgb(var(--yb-500))' : 'rgba(255,255,255,0.12)' }}
                         >
                           {done ? <Check strokeWidth={3} /> : s.icon}
                         </motion.span>
@@ -178,7 +178,7 @@ export function PageGuide({
                         aria-label={`Show step ${i + 1}`}
                         onClick={() => setActive(i)}
                         className="h-1.5 rounded-full border-none cursor-pointer p-0 transition-all duration-300"
-                        style={{ width: i === active ? 22 : 8, background: i === active ? '#0061F9' : '#D5DEEC' }}
+                        style={{ width: i === active ? 22 : 8, background: i === active ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-line))' }}
                       />
                     ))}
                   </div>

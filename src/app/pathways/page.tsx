@@ -111,7 +111,7 @@ export default async function PathwaysPage() {
               <div className={`card relative overflow-hidden p-5 sm:p-6 ${top ? 'ring-2 ring-brand-500/70' : ''}`}>
                 {top && <div className="absolute inset-x-0 top-0 h-1 bg-brand-gradient" />}
                 <div className="flex flex-wrap items-start gap-5">
-                  <ProgressRing value={p.capability_overlap} size={92} stroke={8} color={top ? '#0061F9' : '#0A8FE8'} sublabel="overlap" />
+                  <ProgressRing value={p.capability_overlap} size={92} stroke={8} color={top ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-sky))'} sublabel="overlap" />
                   <div className="min-w-0 flex-1">
                     <div className="mb-1.5 flex flex-wrap items-center gap-2">
                       <h3 className="font-display text-[20px] font-bold text-ink">{p.title}</h3>
@@ -124,8 +124,8 @@ export default async function PathwaysPage() {
                         <Clock className="h-3.5 w-3.5 text-slate" /> {p.estimated_transition_time}
                       </span>
                       {evidence && medianMonths != null && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-light px-2.5 py-1 text-[12px] font-semibold text-sky ring-1 ring-[#C3E6FC]">
-                          <LiveDot color="#0A8FE8" /> {evidence.transition_count} people made this move · median {medianMonths} mo
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-light px-2.5 py-1 text-[12px] font-semibold text-sky ring-1 ring-yb-100">
+                          <LiveDot color="rgb(var(--yb-sky))" /> {evidence.transition_count} people made this move · median {medianMonths} mo
                         </span>
                       )}
                     </div>

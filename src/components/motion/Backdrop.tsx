@@ -11,9 +11,9 @@ export function Backdrop() {
     setLive(window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches)
   }, [])
   const blobs = [
-    { c: 'rgba(0,97,249,.16)', s: 620, x: ['-10%', '6%', '-10%'], y: ['-12%', '4%', '-12%'], left: '-8%', top: '-10%', d: 26 },
-    { c: 'rgba(5,200,254,.16)', s: 560, x: ['0%', '-8%', '0%'], y: ['0%', '10%', '0%'], left: '62%', top: '8%', d: 32 },
-    { c: 'rgba(10,155,250,.12)', s: 520, x: ['0%', '10%', '0%'], y: ['0%', '-8%', '0%'], left: '20%', top: '62%', d: 36 },
+    { c: 'rgb(var(--yb-600)/.16)', s: 620, x: ['-10%', '6%', '-10%'], y: ['-12%', '4%', '-12%'], left: '-8%', top: '-10%', d: 26 },
+    { c: 'rgb(var(--yb-cyan)/.16)', s: 560, x: ['0%', '-8%', '0%'], y: ['0%', '10%', '0%'], left: '62%', top: '8%', d: 32 },
+    { c: 'rgb(var(--yb-bright)/.12)', s: 520, x: ['0%', '10%', '0%'], y: ['0%', '-8%', '0%'], left: '20%', top: '62%', d: 36 },
   ]
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
@@ -27,7 +27,7 @@ export function Backdrop() {
           transition={{ duration: b.d, repeat: Infinity, ease: 'easeInOut' }}
         />
       ))}
-      <div className="absolute inset-0 opacity-[0.35] [background-image:linear-gradient(rgba(0,97,249,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(0,97,249,.06)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:linear-gradient(180deg,black,transparent_70%)]" />
+      <div className="absolute inset-0 opacity-[0.35] [background-image:linear-gradient(rgb(var(--yb-600)/.06)_1px,transparent_1px),linear-gradient(90deg,rgb(var(--yb-600)/.06)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:linear-gradient(180deg,black,transparent_70%)]" />
     </div>
   )
 }

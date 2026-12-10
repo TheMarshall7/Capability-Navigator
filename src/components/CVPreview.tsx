@@ -127,7 +127,7 @@ function SectionCopyBtn({ label, text }: { label: string; text: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="text-xs px-3 py-1 rounded-full border border-[#DCE6F5] text-[#5B6B85] hover:bg-[#F5F8FD] transition-colors cursor-pointer bg-transparent flex-shrink-0"
+      className="text-xs px-3 py-1 rounded-full border border-yb-line text-yb-slate hover:bg-yb-surface transition-colors cursor-pointer bg-transparent flex-shrink-0"
       style={status === 'failed' ? { color: '#DC2626', borderColor: '#FECACA' } : undefined}
     >
       {status === 'copied' ? 'Copied' : status === 'failed' ? 'Copy failed' : label}
@@ -138,7 +138,7 @@ function SectionCopyBtn({ label, text }: { label: string; text: string }) {
 function SectionHeader({ label, copyText: text }: { label: string; copyText?: string }) {
   return (
     <div className="flex items-center justify-between mb-4">
-      <div className="text-xs font-bold tracking-widest text-[#5B6B85]">{label}</div>
+      <div className="text-xs font-bold tracking-widest text-yb-slate">{label}</div>
       {text && <SectionCopyBtn label="Copy" text={text} />}
     </div>
   )
@@ -150,12 +150,12 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
       type="button"
       onClick={onClick}
       className="relative px-4 py-2.5 text-sm font-semibold rounded-xl cursor-pointer bg-transparent border-none transition-colors"
-      style={{ color: active ? '#fff' : '#5B6B85' }}
+      style={{ color: active ? '#fff' : 'rgb(var(--yb-slate))' }}
     >
       {active && (
         <motion.span
           layoutId="cv-tab-pill"
-          className="absolute inset-0 rounded-xl bg-gradient-to-b from-[#1A74FB] to-[#0061F9] shadow-[0_6px_14px_-6px_rgba(0,97,249,.7)]"
+          className="absolute inset-0 rounded-xl bg-gradient-to-b from-yb-500 to-yb-600 shadow-[0_6px_14px_-6px_rgb(var(--yb-600)/.7)]"
           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
         />
       )}
@@ -184,18 +184,18 @@ function YourCvTab({ content }: { content: CvDraftContent }) {
 
   return (
     <div>
-      <div className="inline-flex items-center gap-1.5 text-xs text-[#0A8FE8] bg-[#E3F4FE] px-3 py-1 rounded-full mb-6">
+      <div className="inline-flex items-center gap-1.5 text-xs text-yb-sky bg-yb-sky-light px-3 py-1 rounded-full mb-6">
         <span>◉</span>
         <span>{badge}</span>
       </div>
 
       {/* Contact block */}
       {content.contact?.name && (
-        <div className="mb-6 pb-6 border-b border-[#DCE6F5]">
-          <h2 className="text-xl font-bold text-[#0A2257] mb-1" style={{ fontFamily: 'var(--font-display)' }}>
+        <div className="mb-6 pb-6 border-b border-yb-line">
+          <h2 className="text-xl font-bold text-yb-ink mb-1" style={{ fontFamily: 'var(--font-display)' }}>
             {content.contact.name}
           </h2>
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-[#5B6B85]">
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-yb-slate">
             {content.contact.location && <span>{content.contact.location}</span>}
             {content.contact.email && <span>{content.contact.email}</span>}
             {content.contact.phone && <span>{content.contact.phone}</span>}
@@ -207,24 +207,24 @@ function YourCvTab({ content }: { content: CvDraftContent }) {
       {/* Headline */}
       <div className="mb-6">
         <SectionHeader label="HEADLINE" copyText={content.headline} />
-        <p className="text-[17px] font-semibold leading-relaxed text-[#0A2257]" style={{ fontFamily: 'var(--font-display)' }}>
+        <p className="text-[17px] font-semibold leading-relaxed text-yb-ink" style={{ fontFamily: 'var(--font-display)' }}>
           {content.headline}
         </p>
       </div>
 
       {/* Professional Summary */}
-      <div className="mb-6 pb-6 border-b border-[#DCE6F5]">
+      <div className="mb-6 pb-6 border-b border-yb-line">
         <SectionHeader label="PROFESSIONAL SUMMARY" copyText={content.summary} />
-        <p className="text-[15px] leading-[1.85] text-[#0A2257]">{content.summary}</p>
+        <p className="text-[15px] leading-[1.85] text-yb-ink">{content.summary}</p>
       </div>
 
       {/* Core Skills */}
       {content.core_skills?.length > 0 && (
-        <div className="mb-6 pb-6 border-b border-[#DCE6F5]">
+        <div className="mb-6 pb-6 border-b border-yb-line">
           <SectionHeader label="CORE SKILLS" copyText={content.core_skills.join(' • ')} />
           <div className="flex flex-wrap gap-2">
             {content.core_skills.map(skill => (
-              <span key={skill} className="text-xs px-3 py-1 rounded-full bg-[#E3F4FE] text-[#0A8FE8]">{skill}</span>
+              <span key={skill} className="text-xs px-3 py-1 rounded-full bg-yb-sky-light text-yb-sky">{skill}</span>
             ))}
           </div>
         </div>
@@ -232,13 +232,13 @@ function YourCvTab({ content }: { content: CvDraftContent }) {
 
       {/* Certifications & Projects */}
       {content.relevant_projects?.length > 0 && (
-        <div className="mb-6 pb-6 border-b border-[#DCE6F5]">
+        <div className="mb-6 pb-6 border-b border-yb-line">
           <SectionHeader label="CERTIFICATIONS & PROJECTS" />
           <div className="flex flex-col gap-3">
             {content.relevant_projects.map((p, i) => (
               <div key={i}>
-                <div className="font-medium text-[#0A2257] text-sm">{p.title}</div>
-                <div className="text-sm text-[#5B6B85] leading-relaxed">{p.description}</div>
+                <div className="font-medium text-yb-ink text-sm">{p.title}</div>
+                <div className="text-sm text-yb-slate leading-relaxed">{p.description}</div>
               </div>
             ))}
           </div>
@@ -247,15 +247,15 @@ function YourCvTab({ content }: { content: CvDraftContent }) {
 
       {/* Relevant Experience */}
       {relevantExp.length > 0 && (
-        <div className="mb-6 pb-6 border-b border-[#DCE6F5]">
+        <div className="mb-6 pb-6 border-b border-yb-line">
           <SectionHeader label="RELEVANT EXPERIENCE" />
           <div className="flex flex-col gap-6">
             {relevantExp.map((exp, i) => (
-              <div key={i} className="border-b border-[#EDF2F9] last:border-0 pb-5 last:pb-0">
+              <div key={i} className="border-b border-yb-slate-50 last:border-0 pb-5 last:pb-0">
                 <div className="flex justify-between items-start gap-3 mb-1">
                   <div>
-                    <div className="font-semibold text-[#0A2257]">{exp.title}</div>
-                    <div className="text-sm text-[#5B6B85]">
+                    <div className="font-semibold text-yb-ink">{exp.title}</div>
+                    <div className="text-sm text-yb-slate">
                       {exp.company}{exp.location ? `, ${exp.location}` : ''} · {exp.dates}
                     </div>
                   </div>
@@ -266,8 +266,8 @@ function YourCvTab({ content }: { content: CvDraftContent }) {
                 </div>
                 <ul className="mt-3 flex flex-col gap-2 pl-0 list-none">
                   {exp.bullets.map((bullet, j) => (
-                    <li key={j} className="text-sm text-[#0A2257] leading-relaxed flex gap-2">
-                      <span className="text-[#0061F9] flex-shrink-0 mt-0.5">•</span>
+                    <li key={j} className="text-sm text-yb-ink leading-relaxed flex gap-2">
+                      <span className="text-yb-600 flex-shrink-0 mt-0.5">•</span>
                       <span>{bullet}</span>
                     </li>
                   ))}
@@ -280,19 +280,19 @@ function YourCvTab({ content }: { content: CvDraftContent }) {
 
       {/* Additional Experience */}
       {additionalExp.length > 0 && (
-        <div className="mb-6 pb-6 border-b border-[#DCE6F5]">
+        <div className="mb-6 pb-6 border-b border-yb-line">
           <SectionHeader label="ADDITIONAL EXPERIENCE" />
           <div className="flex flex-col gap-3">
             {additionalExp.map((exp, i) => (
               <div key={i}>
                 <div className="flex justify-between items-start gap-3">
                   <div>
-                    <span className="font-medium text-[#0A2257] text-sm">{exp.title}</span>
-                    <span className="text-sm text-[#5B6B85]">, {exp.company}{exp.location ? `, ${exp.location}` : ''} · {exp.dates}</span>
+                    <span className="font-medium text-yb-ink text-sm">{exp.title}</span>
+                    <span className="text-sm text-yb-slate">, {exp.company}{exp.location ? `, ${exp.location}` : ''} · {exp.dates}</span>
                   </div>
                 </div>
                 {exp.bullets.slice(0, 1).map((bullet, j) => (
-                  <p key={j} className="text-sm text-[#5B6B85] leading-relaxed mt-1 flex gap-2">
+                  <p key={j} className="text-sm text-yb-slate leading-relaxed mt-1 flex gap-2">
                     <span className="flex-shrink-0">•</span>
                     <span>{bullet}</span>
                   </p>
@@ -305,14 +305,14 @@ function YourCvTab({ content }: { content: CvDraftContent }) {
 
       {/* Education */}
       {content.education?.length > 0 && (
-        <div className="mb-6 pb-6 border-b border-[#DCE6F5]">
+        <div className="mb-6 pb-6 border-b border-yb-line">
           <SectionHeader label="EDUCATION" />
           <div className="flex flex-col gap-3">
             {content.education.map((edu, i) => (
               <div key={i}>
-                <div className="font-medium text-[#0A2257] text-sm">{edu.qualification}</div>
-                <div className="text-sm text-[#5B6B85]">{edu.institution} · {edu.year}</div>
-                {edu.notes && <div className="text-xs text-[#5B6B85] mt-0.5">{edu.notes}</div>}
+                <div className="font-medium text-yb-ink text-sm">{edu.qualification}</div>
+                <div className="text-sm text-yb-slate">{edu.institution} · {edu.year}</div>
+                {edu.notes && <div className="text-xs text-yb-slate mt-0.5">{edu.notes}</div>}
               </div>
             ))}
           </div>
@@ -340,7 +340,7 @@ function CoverLetterTab({ content }: { content: CvDraftContent }) {
   const cl = content.cover_letter
   if (!cl?.opening && !cl?.body && !cl?.closing) {
     return (
-      <div className="text-sm text-[#5B6B85] py-8 text-center">
+      <div className="text-sm text-yb-slate py-8 text-center">
         No cover letter was generated. Try regenerating your CV.
       </div>
     )
@@ -353,7 +353,7 @@ function CoverLetterTab({ content }: { content: CvDraftContent }) {
       <div className="flex justify-end mb-4">
         <SectionCopyBtn label="Copy cover letter" text={fullText} />
       </div>
-      <div className="flex flex-col gap-5 text-[15px] text-[#0A2257] leading-[1.85]">
+      <div className="flex flex-col gap-5 text-[15px] text-yb-ink leading-[1.85]">
         {cl.opening && <p>{cl.opening}</p>}
         {cl.body && <p>{cl.body}</p>}
         {cl.closing && <p>{cl.closing}</p>}
@@ -373,34 +373,34 @@ function WhatChangedTab({ content }: { content: CvDraftContent }) {
       {/* Tailoring notes */}
       {content.tailoring_notes && (
         <div>
-          <div className="text-xs font-bold tracking-widest text-[#5B6B85] mb-3">REFRAMING STRATEGY</div>
-          <p className="text-[15px] text-[#0A2257] leading-[1.85]">{content.tailoring_notes}</p>
+          <div className="text-xs font-bold tracking-widest text-yb-slate mb-3">REFRAMING STRATEGY</div>
+          <p className="text-[15px] text-yb-ink leading-[1.85]">{content.tailoring_notes}</p>
         </div>
       )}
 
       {/* Before / after examples */}
       {hasReframing && (
         <div>
-          <div className="text-xs font-bold tracking-widest text-[#5B6B85] mb-3">
+          <div className="text-xs font-bold tracking-widest text-yb-slate mb-3">
             REFRAMING EXAMPLES ({content.reframing_examples.length})
           </div>
           <div className="flex flex-col gap-4">
             {content.reframing_examples.map((ex, i) => (
-              <div key={i} className="rounded-xl border border-[#DCE6F5] overflow-hidden">
-                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#DCE6F5]">
+              <div key={i} className="rounded-xl border border-yb-line overflow-hidden">
+                <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-yb-line">
                   <div className="p-4 bg-[#FEF2F2]">
                     <div className="text-xs font-semibold text-[#DC2626] mb-1.5">BEFORE</div>
-                    <p className="text-sm text-[#0A2257] leading-relaxed">{ex.before}</p>
+                    <p className="text-sm text-yb-ink leading-relaxed">{ex.before}</p>
                   </div>
-                  <div className="p-4 bg-[#EFF9FF]">
-                    <div className="text-xs font-semibold text-[#0A8FE8] mb-1.5">AFTER</div>
-                    <p className="text-sm text-[#0A2257] leading-relaxed">{ex.after}</p>
+                  <div className="p-4 bg-yb-50">
+                    <div className="text-xs font-semibold text-yb-sky mb-1.5">AFTER</div>
+                    <p className="text-sm text-yb-ink leading-relaxed">{ex.after}</p>
                   </div>
                 </div>
                 {ex.why && (
-                  <div className="px-4 py-3 bg-[#F5F8FD] border-t border-[#DCE6F5]">
-                    <span className="text-xs font-semibold text-[#5B6B85]">WHY: </span>
-                    <span className="text-xs text-[#5B6B85]">{ex.why}</span>
+                  <div className="px-4 py-3 bg-yb-surface border-t border-yb-line">
+                    <span className="text-xs font-semibold text-yb-slate">WHY: </span>
+                    <span className="text-xs text-yb-slate">{ex.why}</span>
                   </div>
                 )}
               </div>
@@ -412,19 +412,19 @@ function WhatChangedTab({ content }: { content: CvDraftContent }) {
       {/* Keyword mapping */}
       {hasKeywords && (
         <div>
-          <div className="text-xs font-bold tracking-widest text-[#5B6B85] mb-3">KEYWORD MAPPING</div>
-          <div className="rounded-xl border border-[#DCE6F5] overflow-hidden">
-            <div className="grid grid-cols-2 bg-[#F5F8FD] px-4 py-2 border-b border-[#DCE6F5]">
-              <div className="text-xs font-semibold text-[#5B6B85]">JD KEYWORD</div>
-              <div className="text-xs font-semibold text-[#5B6B85]">EVIDENCE IN YOUR CV</div>
+          <div className="text-xs font-bold tracking-widest text-yb-slate mb-3">KEYWORD MAPPING</div>
+          <div className="rounded-xl border border-yb-line overflow-hidden">
+            <div className="grid grid-cols-2 bg-yb-surface px-4 py-2 border-b border-yb-line">
+              <div className="text-xs font-semibold text-yb-slate">JD KEYWORD</div>
+              <div className="text-xs font-semibold text-yb-slate">EVIDENCE IN YOUR CV</div>
             </div>
             {content.keyword_mapping.map((km, i) => (
               <div
                 key={i}
-                className="grid grid-cols-2 px-4 py-3 text-sm border-b border-[#DCE6F5] last:border-0"
+                className="grid grid-cols-2 px-4 py-3 text-sm border-b border-yb-line last:border-0"
               >
-                <div className="font-medium text-[#0A2257] pr-3">{km.jd_keyword}</div>
-                <div className="text-[#5B6B85]">{km.evidence_in_cv}</div>
+                <div className="font-medium text-yb-ink pr-3">{km.jd_keyword}</div>
+                <div className="text-yb-slate">{km.evidence_in_cv}</div>
               </div>
             ))}
           </div>
@@ -434,12 +434,12 @@ function WhatChangedTab({ content }: { content: CvDraftContent }) {
       {/* Employment gaps */}
       {content.gaps_addressed?.length > 0 && (
         <div>
-          <div className="text-xs font-bold tracking-widest text-[#5B6B85] mb-3">GAPS ADDRESSED</div>
+          <div className="text-xs font-bold tracking-widest text-yb-slate mb-3">GAPS ADDRESSED</div>
           <div className="flex flex-col gap-3">
             {content.gaps_addressed.map((gap, i) => (
-              <div key={i} className="rounded-xl border border-[#DCE6F5] px-4 py-3">
-                <div className="text-xs font-semibold text-[#0A2257] mb-1">{gap.period}</div>
-                <p className="text-sm text-[#5B6B85]">{gap.explanation}</p>
+              <div key={i} className="rounded-xl border border-yb-line px-4 py-3">
+                <div className="text-xs font-semibold text-yb-ink mb-1">{gap.period}</div>
+                <p className="text-sm text-yb-slate">{gap.explanation}</p>
               </div>
             ))}
           </div>
@@ -447,7 +447,7 @@ function WhatChangedTab({ content }: { content: CvDraftContent }) {
       )}
 
       {!content.tailoring_notes && !hasReframing && !hasKeywords && (
-        <div className="text-sm text-[#5B6B85] py-8 text-center">
+        <div className="text-sm text-yb-slate py-8 text-center">
           No change notes were generated. Try regenerating your CV.
         </div>
       )}
@@ -461,7 +461,7 @@ function AtsChecklistTab({ content }: { content: CvDraftContent }) {
   const items = content.optimization_checklist
   if (!items?.length) {
     return (
-      <div className="text-sm text-[#5B6B85] py-8 text-center">
+      <div className="text-sm text-yb-slate py-8 text-center">
         No checklist was generated. Try regenerating your CV.
       </div>
     )
@@ -476,8 +476,8 @@ function AtsChecklistTab({ content }: { content: CvDraftContent }) {
       <div className="flex items-center gap-4 mb-6">
         <ProgressRing value={pct} size={72} stroke={7} color={pct >= 80 ? '#16A34A' : pct >= 60 ? '#E8A838' : '#DC2626'} sublabel="ATS" />
         <div>
-          <div className="font-medium text-[#0A2257]">{passed} of {total} checks passed</div>
-          <div className="text-sm text-[#5B6B85]">
+          <div className="font-medium text-yb-ink">{passed} of {total} checks passed</div>
+          <div className="text-sm text-yb-slate">
             {pct >= 80 ? 'This CV is well-optimised for ATS.' : pct >= 60 ? 'A few items need attention before applying.' : 'Several items need attention before applying.'}
           </div>
         </div>
@@ -494,8 +494,8 @@ function AtsChecklistTab({ content }: { content: CvDraftContent }) {
               {item.passed ? '✓' : '✗'}
             </span>
             <div>
-              <div className="text-sm text-[#0A2257]">{item.item}</div>
-              {item.note && <div className="text-xs text-[#5B6B85] mt-0.5">{item.note}</div>}
+              <div className="text-sm text-yb-ink">{item.item}</div>
+              {item.note && <div className="text-xs text-yb-slate mt-0.5">{item.note}</div>}
             </div>
           </div>
           </StaggerItem>
@@ -543,7 +543,7 @@ export default function CVPreview({ content, onRegenerate, regenerating }: CVPre
         <CvExportPanel content={content} />
       </div>
 
-      <div className="flex gap-1 mb-3 p-1 bg-white ring-1 ring-[#DCE6F5] shadow-card rounded-2xl w-fit flex-wrap">
+      <div className="flex gap-1 mb-3 p-1 bg-white ring-1 ring-yb-line shadow-card rounded-2xl w-fit flex-wrap">
         {visibleTabs.map(tab => (
           <TabButton key={tab.id} active={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}>
             {tab.label}

@@ -32,8 +32,8 @@ export default function OutcomesSection() {
       <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {OUTCOMES.map(({ icon: Icon, t, d }) => (
           <StaggerItem key={t}>
-            <div className="card card-hover h-full p-6 shadow-[0_26px_44px_-26px_rgba(10,34,87,.4),0_6px_14px_-8px_rgba(10,34,87,.12)]">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_8px_20px_-8px_rgba(0,97,249,.7)]"><Icon className="h-5 w-5" /></div>
+            <div className="card card-hover h-full p-6 shadow-[0_26px_44px_-26px_rgb(var(--yb-ink)/.4),0_6px_14px_-8px_rgb(var(--yb-ink)/.12)]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-[0_8px_20px_-8px_rgb(var(--yb-600)/.7)]"><Icon className="h-5 w-5" /></div>
               <div className="mt-4 font-display text-[16.5px] font-bold text-ink">{t}</div>
               <div className="mt-1.5 text-[14px] leading-relaxed text-slate">{d}</div>
             </div>
@@ -58,7 +58,7 @@ export default function OutcomesSection() {
 
       <Reveal delay={0.15}>
         <div className="mt-10 flex flex-col items-center gap-3 text-center">
-          <Link href="/assessment/quick" className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#1A74FB] to-[#0061F9] px-7 py-4 text-[16px] font-semibold text-white no-underline shadow-[0_10px_24px_-10px_rgba(0,97,249,.8)] transition-all hover:-translate-y-0.5">
+          <Link href="/assessment/quick" className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-yb-500 to-yb-600 px-7 py-4 text-[16px] font-semibold text-white no-underline shadow-[0_10px_24px_-10px_rgb(var(--yb-600)/.8)] transition-all hover:-translate-y-0.5">
             <Sparkles className="h-4 w-4" /> Try the 3-minute quick start
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>

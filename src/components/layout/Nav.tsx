@@ -102,7 +102,7 @@ export default function Nav() {
         <LogOut className="h-4 w-4" /> <span className="lg:hidden">Sign out</span>
       </button>
       <span className="hidden lg:block"><NudgeBell /></span>
-      <div className="hidden lg:flex w-9 h-9 ml-1 rounded-full bg-gradient-to-br from-[#5CC4FF] to-[#0061F9] items-center justify-center text-white text-sm font-semibold flex-shrink-0 ring-2 ring-white shadow-[0_4px_14px_-4px_rgba(0,97,249,.6)]">
+      <div className="hidden lg:flex w-9 h-9 ml-1 rounded-full bg-gradient-to-br from-yb-300 to-yb-600 items-center justify-center text-white text-sm font-semibold flex-shrink-0 ring-2 ring-white shadow-[0_4px_14px_-4px_rgb(var(--yb-600)/.6)]">
         {(name || user.email || '?')[0].toUpperCase()}
       </div>
     </>
@@ -120,7 +120,7 @@ export default function Nav() {
         <button
           data-magnetic
           onClick={() => { closeMenu(); router.push('/auth') }}
-          className="rounded-xl border-none bg-brand-gradient px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(0,97,249,.7)] transition-transform hover:-translate-y-px cursor-pointer"
+          className="rounded-xl border-none bg-brand-gradient px-4 py-2 text-[13px] font-semibold text-white shadow-[0_6px_18px_-6px_rgb(var(--yb-600)/.7)] transition-transform hover:-translate-y-px cursor-pointer"
         >
           Get started
         </button>
@@ -129,9 +129,9 @@ export default function Nav() {
   )
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-brand-100/70 bg-white/95 lg:bg-white/80 lg:backdrop-blur-xl shadow-[0_6px_24px_-14px_rgba(0,97,249,.35)]">
+    <nav className="sticky top-0 z-50 border-b border-brand-100/70 bg-white/95 lg:bg-white/80 lg:backdrop-blur-xl shadow-[0_6px_24px_-14px_rgb(var(--yb-600)/.35)]">
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-24 left-1/4 hidden h-40 w-96 rounded-full bg-[#05C8FE]/10 blur-3xl lg:block" />
+        <div className="absolute -top-24 left-1/4 hidden h-40 w-96 rounded-full bg-yb-cyan/10 blur-3xl lg:block" />
       </div>
       <div className="px-4 sm:px-6 flex items-center justify-between h-16">
         <Link href={isAuth ? '/dashboard' : '/'} className="flex items-center gap-2.5 no-underline shrink-0">
@@ -168,7 +168,7 @@ export default function Nav() {
 
       {/* Scroll progress */}
       <motion.div
-        className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-[#0061F9] via-[#0A9BFA] to-[#05DCFE]"
+        className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-yb-600 via-yb-bright to-yb-glow"
         style={{ scaleX: progress }}
       />
     </nav>

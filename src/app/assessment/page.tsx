@@ -9,6 +9,7 @@ import { Btn } from '@/components/ui/Btn'
 import { QuestionInput } from '@/components/assessment/QuestionInput'
 import { LivePersonality } from '@/components/assessment/PersonalityVisuals'
 import { useItems } from '@/lib/use-items'
+import type { DailyRecord } from '@/lib/daily'
 import { ASSESSMENT_VERSION, CV_PREFILL_IDS, QUESTIONS, SECTIONS, filledFromCv, isAnswered, isShown, type Answer, type Answers, type SectionId } from '@/lib/assessment/questions'
 import type { AssessmentRecord } from '@/lib/assessment/report-types'
 
@@ -20,6 +21,8 @@ export default function AssessmentPage() {
   const router = useRouter()
   const store = useItems<AssessmentRecord>('assessment')
   const rec = store.items[0]
+  // personality questions answered day by day before the assessment was started
+  const daily = useItems<DailyRecord>('daily')
   const [answers, setAnswers] = useState<Answers>({})
   const [index, setIndex] = useState(-1) // -1 = intro, QUESTIONS.length = review
   const [dir, setDir] = useState(1)
@@ -30,15 +33,17 @@ export default function AssessmentPage() {
 
   // Resume where they left off
   useEffect(() => {
-    if (store.mode === 'loading' || hydrated.current) return
+    if (store.mode === 'loading' || daily.loading || hydrated.current) return
     hydrated.current = true
+    const early = daily.items[0]?.data.answers
+    if (!rec && early) setAnswers(early)
     if (rec && !rec.data.completedAt) {
       setAnswers(rec.data.answers || {})
       const a = rec.data.answers || {}
       const at = QUESTIONS.findIndex(q => isShown(q, a) && !isAnswered(q, a[q.id]) && !q.optional)
       setIndex(at === -1 ? QUESTIONS.length : Math.max(0, at))
     }
-  }, [store.mode, rec])
+  }, [store.mode, rec, daily.loading, daily.items])
 
   const persist = useCallback((next: Answers, section: AssessmentRecord['section']) => {
     clearTimeout(saveTimer.current)

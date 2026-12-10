@@ -422,7 +422,7 @@ ${(job.description || '').slice(0, 3800)}`)
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#DCE6F5] rounded-full animate-spin" style={{ borderTopColor: '#0061F9' }} />
+        <div className="w-8 h-8 border-2 border-yb-line rounded-full animate-spin" style={{ borderTopColor: 'rgb(var(--yb-600))' }} />
       </div>
     )
   }
@@ -448,7 +448,7 @@ ${(job.description || '').slice(0, 3800)}`)
         <Card className="!py-12">
           <div className="text-4xl mb-4">◎</div>
           <h1 className="text-2xl mb-3" style={{ fontFamily: 'var(--font-display)' }}>CV Builder needs your profile first</h1>
-          <p className="text-[#5B6B85] leading-relaxed mb-6 max-w-md mx-auto">
+          <p className="text-yb-slate leading-relaxed mb-6 max-w-md mx-auto">
             The builder translates your experience into the language of your target pathway, but it needs your capability profile to know how.
           </p>
           <Btn onClick={() => router.push('/generating')}>Generate my profile →</Btn>
@@ -492,7 +492,7 @@ ${(job.description || '').slice(0, 3800)}`)
           <select
             value={pathwayId}
             onChange={e => handlePathwayChange(e.target.value)}
-            className="w-full px-4 py-3 border border-[#DCE6F5] rounded-xl text-[15px] bg-white text-[#0A2257] outline-none focus:border-[#0061F9] focus:shadow-glow transition-all cursor-pointer shadow-card"
+            className="w-full px-4 py-3 border border-yb-line rounded-xl text-[15px] bg-white text-yb-ink outline-none focus:border-yb-600 focus:shadow-glow transition-all cursor-pointer shadow-card"
           >
             {pathways.map(p => (
               <option key={p.id} value={p.id}>
@@ -512,7 +512,7 @@ ${(job.description || '').slice(0, 3800)}`)
           />
           {confirmRegenerate && !generating && (
             <Card className="mt-4 ![background:#FEF2F2] !border-[#FECACA]">
-              <p className="text-sm text-[#0A2257] mb-4">This will replace your current draft.</p>
+              <p className="text-sm text-yb-ink mb-4">This will replace your current draft.</p>
               <div className="flex gap-3">
                 <Btn size="sm" onClick={generate}>Yes, regenerate</Btn>
                 <Btn size="sm" variant="outline" onClick={() => setConfirmRegenerate(false)}>Cancel</Btn>
@@ -522,7 +522,7 @@ ${(job.description || '').slice(0, 3800)}`)
           <button
             type="button"
             onClick={() => setViewMode('input')}
-            className="mt-4 text-sm text-[#5B6B85] hover:text-[#0A2257] bg-transparent border-none cursor-pointer underline-offset-2 hover:underline"
+            className="mt-4 text-sm text-yb-slate hover:text-yb-ink bg-transparent border-none cursor-pointer underline-offset-2 hover:underline"
           >
             Edit inputs
           </button>
@@ -531,11 +531,11 @@ ${(job.description || '').slice(0, 3800)}`)
         <Card>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="text-xs font-semibold text-[#5B6B85] mb-1.5 block">Name</label>
+              <label className="text-xs font-semibold text-yb-slate mb-1.5 block">Name</label>
               <Input value={name} onChange={e => setName(e.target.value)} placeholder="Your name" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#5B6B85] mb-1.5 block">Location</label>
+              <label className="text-xs font-semibold text-yb-slate mb-1.5 block">Location</label>
               <Input value={location} onChange={e => {
                 setLocation(e.target.value)
                 setTargetRegion(inferRegion(e.target.value))
@@ -544,7 +544,7 @@ ${(job.description || '').slice(0, 3800)}`)
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="text-xs font-semibold text-[#5B6B85] mb-1.5 block">Target role</label>
+              <label className="text-xs font-semibold text-yb-slate mb-1.5 block">Target role</label>
               <Input
                 value={targetRole}
                 onChange={e => setTargetRole(e.target.value)}
@@ -552,11 +552,11 @@ ${(job.description || '').slice(0, 3800)}`)
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-[#5B6B85] mb-1.5 block">Target region</label>
+              <label className="text-xs font-semibold text-yb-slate mb-1.5 block">Target region</label>
               <select
                 value={targetRegion}
                 onChange={e => setTargetRegion(e.target.value as CvRegion)}
-                className="w-full px-4 py-3 border border-[#DCE6F5] rounded-xl text-[15px] bg-white text-[#0A2257] outline-none focus:border-[#0061F9] focus:shadow-glow transition-all cursor-pointer shadow-card"
+                className="w-full px-4 py-3 border border-yb-line rounded-xl text-[15px] bg-white text-yb-ink outline-none focus:border-yb-600 focus:shadow-glow transition-all cursor-pointer shadow-card"
               >
                 {REGIONS.map(r => (
                   <option key={r.value} value={r.value}>{r.label}</option>
@@ -565,8 +565,8 @@ ${(job.description || '').slice(0, 3800)}`)
             </div>
           </div>
           <div className="mb-4">
-            <label className="text-xs font-semibold text-[#5B6B85] mb-1.5 block">Work history</label>
-            <p className="text-xs text-[#5B6B85] mb-2">Rough notes are fine. The builder does the rewriting.</p>
+            <label className="text-xs font-semibold text-yb-slate mb-1.5 block">Work history</label>
+            <p className="text-xs text-yb-slate mb-2">Rough notes are fine. The builder does the rewriting.</p>
             <Textarea
               value={historyText}
               onChange={e => setHistoryText(e.target.value)}
@@ -579,25 +579,25 @@ ${(job.description || '').slice(0, 3800)}`)
               <button
                 type="button"
                 onClick={() => setShowJdInput(true)}
-                className="text-xs text-[#5B6B85] hover:text-[#0A2257] bg-transparent border-none cursor-pointer underline-offset-2 hover:underline"
+                className="text-xs text-yb-slate hover:text-yb-ink bg-transparent border-none cursor-pointer underline-offset-2 hover:underline"
               >
                 + Paste a job description to tailor keywords and language (optional)
               </button>
             ) : (
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-[#5B6B85]">Job description (optional)</label>
+                  <label className="text-xs font-semibold text-yb-slate">Job description (optional)</label>
                   <button
                     type="button"
                     onClick={() => { setShowJdInput(false); setJobDescription('') }}
-                    className="text-xs text-[#5B6B85] bg-transparent border-none cursor-pointer hover:text-[#0A2257]"
+                    className="text-xs text-yb-slate bg-transparent border-none cursor-pointer hover:text-yb-ink"
                   >
                     Remove
                   </button>
                 </div>
-                <p className="text-xs text-[#5B6B85] mb-2">The builder will mirror the posting's exact keywords and terminology.</p>
+                <p className="text-xs text-yb-slate mb-2">The builder will mirror the posting's exact keywords and terminology.</p>
                 {jobFrom && (
-                  <p className="mb-2 rounded-lg bg-[#EAF2FF] p-2.5 text-xs text-[#0A2257]">
+                  <p className="mb-2 rounded-lg bg-yb-50 p-2.5 text-xs text-yb-ink">
                     Pre-filled from <b>{jobFrom.title}{jobFrom.company ? ` at ${jobFrom.company}` : ''}</b>. Job sites often give only a short preview, so for the best result{jobFrom.url ? <> open <a href={jobFrom.url} target="_blank" rel="noreferrer" className="font-semibold underline">the full advert</a> and</> : ''} paste the whole text here. Your CV and cover letter are built together, using only what is true in your history.
                   </p>
                 )}
@@ -625,7 +625,7 @@ export default function CVBuilderPage() {
   return (
     <Suspense fallback={
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#DCE6F5] rounded-full animate-spin" style={{ borderTopColor: '#0061F9' }} />
+        <div className="w-8 h-8 border-2 border-yb-line rounded-full animate-spin" style={{ borderTopColor: 'rgb(var(--yb-600))' }} />
       </div>
     }>
       <CVBuilderContent />

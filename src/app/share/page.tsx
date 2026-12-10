@@ -71,7 +71,7 @@ export default function SharePage() {
     setTimeout(() => setCopied(false), 2000)
   }
 
-  if (loading) return <div className="flex items-center justify-center min-h-[50vh] text-[#5B6B85]">Loading...</div>
+  if (loading) return <div className="flex items-center justify-center min-h-[50vh] text-yb-slate">Loading...</div>
 
   const visOptions: { key: Visibility; label: string; desc: string }[] = [
     { key: 'private', label: '🔒 Private', desc: 'Only you can see this' },
@@ -113,13 +113,13 @@ export default function SharePage() {
           {visOptions.map(v => (
             <label key={v.key} onClick={() => createOrUpdate(v.key)}
               className="flex items-center gap-3 px-4 py-3 border rounded-xl cursor-pointer transition-all"
-              style={{ borderColor: visibility === v.key ? '#0061F9' : '#DCE6F5', background: visibility === v.key ? '#EAF3FF' : '#fff' }}>
-              <input type="radio" checked={visibility === v.key} onChange={() => {}} style={{ accentColor: '#0061F9' }} />
+              style={{ borderColor: visibility === v.key ? 'rgb(var(--yb-600))' : 'rgb(var(--yb-line))', background: visibility === v.key ? 'rgb(var(--yb-50))' : '#fff' }}>
+              <input type="radio" checked={visibility === v.key} onChange={() => {}} style={{ accentColor: 'rgb(var(--yb-600))' }} />
               <div>
                 <div className="font-medium text-sm">{v.label}</div>
-                <div className="text-xs text-[#5B6B85]">{v.desc}</div>
+                <div className="text-xs text-yb-slate">{v.desc}</div>
               </div>
-              {saving && visibility === v.key && <div className="ml-auto w-4 h-4 border-2 border-[#0061F9] border-t-transparent rounded-full animate-spin" />}
+              {saving && visibility === v.key && <div className="ml-auto w-4 h-4 border-2 border-yb-600 border-t-transparent rounded-full animate-spin" />}
             </label>
           ))}
         </div>
@@ -130,7 +130,7 @@ export default function SharePage() {
         <Card className="mb-5">
           <div className="font-semibold mb-3">Your share link</div>
           <div className="flex gap-2 mb-4">
-            <div className="flex-1 px-4 py-3 bg-[#F5F8FD] rounded-xl text-sm text-[#5B6B85] border border-[#DCE6F5] break-all">{shareUrl}</div>
+            <div className="flex-1 px-4 py-3 bg-yb-surface rounded-xl text-sm text-yb-slate border border-yb-line break-all">{shareUrl}</div>
             <Btn size="sm" onClick={copy}>{copied ? <><Check className="h-4 w-4" /> Copied</> : <><Copy className="h-4 w-4" /> Copy</>}</Btn>
           </div>
           <div className="flex gap-2 flex-wrap">
@@ -147,16 +147,16 @@ export default function SharePage() {
         </Card>
       ) : (
         <Card className="mb-5 text-center py-10">
-          <p className="text-[#5B6B85] mb-4">No share link yet. Choose a visibility setting above to create one.</p>
+          <p className="text-yb-slate mb-4">No share link yet. Choose a visibility setting above to create one.</p>
           <Btn onClick={() => createOrUpdate('mentor')} loading={saving}>Create share link</Btn>
         </Card>
       )}
 
       {/* Mentor info */}
       {visibility === 'mentor' && shareToken && (
-        <Card className="mb-5" style={{ background: '#E3F4FE', border: '1px solid #0A8FE8' }}>
-          <div className="font-semibold text-[#0A8FE8] mb-2">💬 Mentor review enabled</div>
-          <p className="text-sm text-[#5B6B85] leading-relaxed">
+        <Card className="mb-5" style={{ background: 'rgb(var(--yb-sky-light))', border: '1px solid rgb(var(--yb-sky))' }}>
+          <div className="font-semibold text-yb-sky mb-2">💬 Mentor review enabled</div>
+          <p className="text-sm text-yb-slate leading-relaxed">
             Anyone with your link can leave validation feedback without creating an account. You'll see their responses on your profile.
           </p>
         </Card>

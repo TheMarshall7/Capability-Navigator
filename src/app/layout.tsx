@@ -5,6 +5,9 @@ import AuthGuard from '@/components/layout/AuthGuard'
 import { Backdrop } from '@/components/motion/Backdrop'
 import { InteractionLayer } from '@/components/motion/InteractionLayer'
 import { HelpCenter } from '@/components/help/HelpCenter'
+import { DailyWelcome } from '@/components/welcome/DailyWelcome'
+import { THEME_BOOTSTRAP, allThemesCss } from '@/lib/theme/themes'
+import { ThemeSync } from '@/lib/theme/use-theme'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' })
@@ -24,7 +27,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${nunito.variable}`}>
+    <html lang="en" data-theme="electric-blue" suppressHydrationWarning className={`${inter.variable} ${jakarta.variable} ${nunito.variable}`}>
+      <head>
+        {/* Every colour theme's palette, then apply the person's saved theme before first paint */}
+        <style id="yb-themes" dangerouslySetInnerHTML={{ __html: allThemesCss() }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+      </head>
       <body className="min-h-screen font-sans antialiased text-ink">
         <Backdrop />
         <InteractionLayer />
@@ -32,6 +40,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main>{children}</main>
         <HelpCenter />
+        <ThemeSync />
+        <DailyWelcome />
       </body>
     </html>
   )

@@ -11,7 +11,7 @@ import { PageGuide } from '@/components/motion/PageGuide'
 import { Stagger, StaggerItem } from '@/components/motion'
 import { Compass, MousePointerClick, Bookmark } from 'lucide-react'
 
-const TONES = ['#0061F9', '#0A8FE8', '#1A7CFA', '#05A8F0', '#0050D6', '#0A9BFA']
+const TONES = ['rgb(var(--yb-600))', 'rgb(var(--yb-sky))', 'rgb(var(--yb-500))', 'rgb(var(--yb-bright))', 'rgb(var(--yb-700))', 'rgb(var(--yb-bright))']
 
 export default function ToolsHub() {
   const [q, setQ] = useState('')

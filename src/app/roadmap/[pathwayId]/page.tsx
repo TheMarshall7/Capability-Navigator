@@ -84,9 +84,9 @@ export default async function RoadmapPage({ params }: { params: { pathwayId: str
     { name: 'FutureLearn', href: `https://www.futurelearn.com/search?q=${q}`, icon: <GraduationCap /> },
   ]
   const phases = [
-    { label: 'First 3 months', items: r.threeMonthPlan, color: '#0061F9' },
-    { label: 'Months 4 to 6', items: r.sixMonthPlan, color: '#0A8FE8' },
-    { label: 'Months 7 to 12', items: r.twelveMonthPlan, color: '#0A84F0' },
+    { label: 'First 3 months', items: r.threeMonthPlan, color: 'rgb(var(--yb-600))' },
+    { label: 'Months 4 to 6', items: r.sixMonthPlan, color: 'rgb(var(--yb-sky))' },
+    { label: 'Months 7 to 12', items: r.twelveMonthPlan, color: 'rgb(var(--yb-sky))' },
   ]
 
   return (
@@ -96,7 +96,7 @@ export default async function RoadmapPage({ params }: { params: { pathwayId: str
       </Link>
 
       <Reveal>
-        <div className="relative mb-6 overflow-clip rounded-3xl bg-ink-gradient p-6 text-white shadow-[0_24px_60px_-30px_rgba(10,34,87,.6)] sm:p-8">
+        <div className="relative mb-6 overflow-clip rounded-3xl bg-ink-gradient p-6 text-white shadow-[0_24px_60px_-30px_rgb(var(--yb-ink)/.6)] sm:p-8">
           <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:16px_16px]" />
           <div className="relative flex flex-wrap items-center justify-between gap-6">
             <div className="min-w-0 max-w-[480px]">
@@ -162,9 +162,9 @@ export default async function RoadmapPage({ params }: { params: { pathwayId: str
       </Stagger>
 
       <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <RoadmapSection title="First 3 actions" items={r.firstThreeActions} tone="#0061F9" icon={<Zap />} />
-        <RoadmapSection title="Suggested learning" items={r.suggestedLearning} tone="#0A8FE8" icon={<GraduationCap />} />
-        <RoadmapSection title="Portfolio evidence" items={r.portfolioEvidence} tone="#0A84F0" icon={<Briefcase />}
+        <RoadmapSection title="First 3 actions" items={r.firstThreeActions} tone="rgb(var(--yb-600))" icon={<Zap />} />
+        <RoadmapSection title="Suggested learning" items={r.suggestedLearning} tone="rgb(var(--yb-sky))" icon={<GraduationCap />} />
+        <RoadmapSection title="Portfolio evidence" items={r.portfolioEvidence} tone="rgb(var(--yb-sky))" icon={<Briefcase />}
           action={item => `/tools/portfolio-piece?${new URLSearchParams({ target: r.targetCareer || pathway.title, idea: item }).toString()}`} />
       </div>
 
@@ -173,7 +173,7 @@ export default async function RoadmapPage({ params }: { params: { pathwayId: str
         <div className="card p-5 sm:p-6">
           <div className="mb-5 font-display text-[17px] font-bold">Your 12-month timeline</div>
           <div className="relative">
-            <div className="absolute bottom-2 left-[15px] top-2 w-[2px] bg-gradient-to-b from-[#0061F9] via-[#0A8FE8] to-[#0A84F0] opacity-30" />
+            <div className="absolute bottom-2 left-[15px] top-2 w-[2px] bg-gradient-to-b from-yb-600 via-yb-sky to-yb-sky opacity-30" />
             <Stagger className="flex flex-col gap-6">
               {phases.map(ph => (
                 <StaggerItem key={ph.label}>

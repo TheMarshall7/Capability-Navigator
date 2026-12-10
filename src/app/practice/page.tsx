@@ -29,7 +29,7 @@ function GradeView({ g, badge }: { g: Grade; badge?: Badge | null }) {
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="card mt-4 p-5">
       <div className="flex flex-wrap items-center gap-5">
-        <ProgressRing value={g.score} size={100} color={g.score >= PASS ? '#16A34A' : '#0061F9'} sublabel="score" />
+        <ProgressRing value={g.score} size={100} color={g.score >= PASS ? '#16A34A' : 'rgb(var(--yb-600))'} sublabel="score" />
         <div className="min-w-0 flex-1">
           <div className="font-display text-[17px] font-bold">{g.verdict}</div>
           {badge && (

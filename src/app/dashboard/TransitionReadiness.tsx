@@ -13,7 +13,7 @@ interface TransitionReadinessProps {
 }
 
 function ReadinessRing({ value }: { value: number }) {
-  const color = value >= 70 ? '#0A8FE8' : value >= 40 ? '#1A8CFB' : '#93B4F8'
+  const color = value >= 70 ? 'rgb(var(--yb-sky))' : value >= 40 ? 'rgb(var(--yb-500))' : 'rgb(var(--yb-300))'
   return <ProgressRing value={value} size={96} stroke={8} color={color} label={<CountUp value={value} />} sublabel="ready" />
 }
 
@@ -24,7 +24,7 @@ function MiniBar({ label, value, delay = 0 }: { label: string; value: number; de
         <span className="text-slate">{label}</span>
         <span className="font-semibold tabular-nums text-ink"><CountUp value={value} suffix="%" /></span>
       </div>
-      <AnimatedBar value={value} color="#0A8FE8" height={6} delay={delay} />
+      <AnimatedBar value={value} color="rgb(var(--yb-sky))" height={6} delay={delay} />
     </div>
   )
 }
@@ -47,7 +47,7 @@ export default function TransitionReadiness({
         <ReadinessRing value={score} />
         <div className="min-w-0">
           <div className="font-semibold text-[15px] mb-1">Your readiness score</div>
-          <p className="text-xs text-[#5B6B85] leading-relaxed">
+          <p className="text-xs text-yb-slate leading-relaxed">
             How positioned you are for your top pathway, based on capability match, roadmap progress, and profile depth.
           </p>
           {delta != null && delta !== 0 && (
@@ -66,7 +66,7 @@ export default function TransitionReadiness({
 
       <Link
         href={bottleneckHref}
-        className="inline-flex items-center gap-1 rounded-lg bg-sky-light px-3 py-2 text-sm font-semibold text-sky no-underline transition-colors hover:bg-[#D3ECF8]"
+        className="inline-flex items-center gap-1 rounded-lg bg-sky-light px-3 py-2 text-sm font-semibold text-sky no-underline transition-colors hover:bg-yb-100"
       >
         {bottleneckLabel}
       </Link>

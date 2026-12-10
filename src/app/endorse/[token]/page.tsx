@@ -85,7 +85,7 @@ export default function EndorsePage({ params }: { params: { token: string } }) {
                 <Textarea value={form.comment} onChange={e => setForm({ ...form, comment: e.target.value })} maxLength={700} placeholder="e.g. She rebuilt our medication audit process before our CQC inspection and trained the night team on it." />
               </Field>
               <label className="flex cursor-pointer items-start gap-2.5 text-[14px] text-ink">
-                <input type="checkbox" checked={form.confirm} onChange={e => setForm({ ...form, confirm: e.target.checked })} className="mt-1 h-4 w-4 accent-[#0061F9]" />
+                <input type="checkbox" checked={form.confirm} onChange={e => setForm({ ...form, confirm: e.target.checked })} className="mt-1 h-4 w-4 accent-yb-600" />
                 I have seen {first} use this capability in real work.
               </label>
               {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}

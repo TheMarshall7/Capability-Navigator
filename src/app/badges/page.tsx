@@ -10,7 +10,7 @@ import { PageGuide } from '@/components/motion/PageGuide'
 import { listBadges, type Badge } from '@/lib/badges'
 
 function BadgeMedal({ score, size = 76 }: { score: number; size?: number }) {
-  const tier = score >= 90 ? ['#F59E0B', '#FCD34D', 'Gold'] : score >= 80 ? ['#94A3B8', '#E2E8F0', 'Silver'] : ['#0061F9', '#5CC4FF', 'Verified']
+  const tier = score >= 90 ? ['#F59E0B', '#FCD34D', 'Gold'] : score >= 80 ? ['rgb(var(--yb-slate-400))', 'rgb(var(--yb-line))', 'Silver'] : ['rgb(var(--yb-600))', 'rgb(var(--yb-300))', 'Verified']
   return (
     <motion.div whileHover={{ rotate: [0, -6, 6, 0], scale: 1.06 }} className="relative flex-shrink-0" style={{ width: size, height: size }}>
       <svg viewBox="0 0 80 80" width={size} height={size}>

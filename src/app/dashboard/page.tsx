@@ -12,8 +12,9 @@ import {
   getReadinessDelta,
 } from '@/lib/readiness'
 import TransitionReadiness from './TransitionReadiness'
+import HomeHero from './HomeHero'
 import { FeatureTile } from '@/components/ui/FeatureTile'
-import { LiveBadge, LiveDot, ProgressRing, Reveal, Stagger, StaggerItem } from '@/components/motion'
+import { LiveBadge, Reveal, Stagger, StaggerItem } from '@/components/motion'
 import { PageGuide } from '@/components/motion/PageGuide'
 import { BadgeCheck, Dumbbell, KanbanSquare, LineChart, Mic, Search } from 'lucide-react'
 import ThisWeek from './ThisWeek'
@@ -119,42 +120,18 @@ export default async function DashboardPage() {
     }
   }
 
-  const firstName = name.split(' ')[0]
-  const hour = new Date().getHours()
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
-
   const nextStep = steps.find(s => !s.done)
 
   return (
     <div className="page-shell">
-      {/* Hero header */}
-      <Reveal>
-        <div className="relative mb-6 overflow-clip rounded-3xl bg-ink-gradient p-6 text-white shadow-[0_24px_60px_-30px_rgba(10,34,87,.6)] sm:p-8">
-          <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:16px_16px]" />
-          <div className="relative flex flex-wrap items-center justify-between gap-6">
-            <div className="min-w-0 max-w-[520px]">
-              <div className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-brand-200">
-                <LiveDot color="#5CC4FF" /> Your Youbility space
-              </div>
-              <h1 className="mt-2 font-display text-[28px] font-extrabold leading-tight tracking-tight sm:text-[34px]">
-                {greeting}, {firstName} 👋
-              </h1>
-              <p className="mt-2 text-[15px] leading-relaxed text-white/70">
-                {reportData
-                  ? 'Your capability profile is ready. Keep the momentum, explore pathways, sharpen your CV, or take this week’s step.'
-                  : 'You’re a few steps away from seeing what you’re really capable of. Let’s keep going.'}
-              </p>
-              {nextStep && (
-                <Link href={nextStep.href} data-tour="next-step" className="group mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-[14px] font-semibold text-brand-700 no-underline shadow-lg transition-transform hover:-translate-y-0.5">
-                  Next up: {nextStep.label}
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-              )}
-            </div>
-            <ProgressRing value={completionPct} size={124} stroke={10} color="#FFFFFF" track="rgba(255,255,255,.22)" sublabel="complete" light />
-          </div>
-        </div>
-      </Reveal>
+      <HomeHero
+        name={name}
+        goal={pathwaysData ? { id: pathwaysData.id, title: pathwaysData.title, overlap: pathwaysData.capability_overlap ?? 0 } : null}
+        completionPct={completionPct}
+        nextStep={nextStep ? { label: nextStep.label, href: nextStep.href } : null}
+        milestones={{ done: milestonesCompleted, total: milestonesTotal }}
+        readiness={readinessWidget ? { score: readinessWidget.score, delta: readinessWidget.delta } : null}
+      />
 
       <PageGuide
         id="dashboard"
@@ -230,22 +207,22 @@ export default async function DashboardPage() {
       </Reveal>
       <Stagger className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" >
         <StaggerItem>
-          <FeatureTile href="/tools/credential-bridge" icon={<BadgeCheck />} tone="#0050D6" title="Credential Bridge" text="Missing a qualification? See if it’s really required, and how to qualify without it." cta="Build my bridge" badge={<span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">Popular</span>} />
+          <FeatureTile href="/tools/credential-bridge" icon={<BadgeCheck />} tone="rgb(var(--yb-700))" title="Credential Bridge" text="Missing a qualification? See if it’s really required, and how to qualify without it." cta="Build my bridge" badge={<span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">Popular</span>} />
         </StaggerItem>
         <StaggerItem>
-          <FeatureTile href="/jobs" icon={<Search />} tone="#0A8FE8" title="Live job matches" text="Real openings for your pathways, ranked by how well you fit." cta="Find jobs" badge={<LiveBadge />} />
+          <FeatureTile href="/jobs" icon={<Search />} tone="rgb(var(--yb-sky))" title="Live job matches" text="Real openings for your pathways, ranked by how well you fit." cta="Find jobs" badge={<LiveBadge />} />
         </StaggerItem>
         <StaggerItem>
-          <FeatureTile href="/tracker" icon={<KanbanSquare />} tone="#0061F9" title="Application tracker" text="Every application, follow-up and interview on one board." cta="Open tracker" />
+          <FeatureTile href="/tracker" icon={<KanbanSquare />} tone="rgb(var(--yb-600))" title="Application tracker" text="Every application, follow-up and interview on one board." cta="Open tracker" />
         </StaggerItem>
         <StaggerItem>
-          <FeatureTile href="/practice" icon={<Dumbbell />} tone="#05A8F0" title="Try the job" text="Realistic work simulations with scored feedback, pass one to earn a badge." cta="Start practising" />
+          <FeatureTile href="/practice" icon={<Dumbbell />} tone="rgb(var(--yb-bright))" title="Try the job" text="Realistic work simulations with scored feedback, pass one to earn a badge." cta="Start practising" />
         </StaggerItem>
         <StaggerItem>
-          <FeatureTile href="/interview" icon={<Mic />} tone="#1A7CFA" title="Interview practice" text="Answer real questions out loud and get instant feedback." cta="Practise now" />
+          <FeatureTile href="/interview" icon={<Mic />} tone="rgb(var(--yb-500))" title="Interview practice" text="Answer real questions out loud and get instant feedback." cta="Practise now" />
         </StaggerItem>
         <StaggerItem>
-          <FeatureTile href="/momentum" icon={<LineChart />} tone="#0050D6" title="Momentum" text="Your streak, applications and progress over time." cta="See progress" />
+          <FeatureTile href="/momentum" icon={<LineChart />} tone="rgb(var(--yb-700))" title="Momentum" text="Your streak, applications and progress over time." cta="See progress" />
         </StaggerItem>
       </Stagger>
       <Stagger className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -262,7 +239,7 @@ export default async function DashboardPage() {
           <FeatureTile
             href={reportData ? '/pathways' : '/generating'}
             icon={<Compass />}
-            tone="#0A8FE8"
+            tone="rgb(var(--yb-sky))"
             title="Career pathways"
             text={pathwaysData ? `Top match: ${pathwaysData.title}` : 'Complete your profile to unlock your pathways.'}
             cta={pathwaysData ? 'Explore pathways' : 'Unlock pathways'}
@@ -273,7 +250,7 @@ export default async function DashboardPage() {
           <FeatureTile
             href="/coach"
             icon={<MessageCircle />}
-            tone="#0A84F0"
+            tone="rgb(var(--yb-sky))"
             title="Career coach"
             text="Ask anything, answers are personalised to your profile and target pathway."
             cta="Talk to your coach"
@@ -285,7 +262,7 @@ export default async function DashboardPage() {
             <FeatureTile
               href={reportData && pathwaysData ? `/cv-review?reanalyze=1&pathwayId=${pathwaysData.id}` : '/cv-review'}
               icon={<ScanSearch />}
-              tone="#0070E0"
+              tone="rgb(var(--yb-600))"
               title="CV analyzer"
               text={reportData && pathwaysData
                 ? `ATS audit and career-change diagnostics, reviewed against your ${pathwaysData.title} pathway.`
@@ -299,7 +276,7 @@ export default async function DashboardPage() {
             <FeatureTile
               href={`/cv-builder?pathwayId=${pathwaysData.id}`}
               icon={<PenLine />}
-              tone="#0050D6"
+              tone="rgb(var(--yb-700))"
               title={`CV builder for ${pathwaysData.title}`}
               text="A polished, ATS-safe CV and cover letter, download as PDF or Word."
               cta="Open CV builder"
@@ -310,7 +287,7 @@ export default async function DashboardPage() {
           <FeatureTile
             href="/transitions"
             icon={<Users />}
-            tone="#05B4F0"
+            tone="rgb(var(--yb-bright))"
             title="Transition stories"
             text="See real moves people have made, with timelines and what worked."
             cta="Browse stories"
