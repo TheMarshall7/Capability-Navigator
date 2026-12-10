@@ -72,7 +72,7 @@ export const CHARACTERS: Record<TypeCode, CharacterDef> = {
   INTP: { code: 'INTP', name: 'Logician', group: 'analysts', tagline: 'Pulls ideas apart to see how they really work.', action: 'type', actionLabel: 'Types up a theory',
     look: L({ skin: '#F0C9A8', hair: '#4A3426', hairStyle: 'curly', outfit: 'sweater', top: '#F1E6D3', bottom: '#45434F', shoes: '#F4F1EA', extras: ['glasses'], prop: 'laptop' }) },
   ENTJ: { code: 'ENTJ', name: 'Commander', group: 'analysts', tagline: 'Sees the goal, rallies the team and drives it home.', action: 'point', actionLabel: 'Points the way',
-    look: L({ skin: '#8A5A3E', hair: '#1E1A1C', hairStyle: 'bun', outfit: 'blazer', top: '#5E4C94', inner: '#F4EEE6', bottom: '#4E3F7E', shoes: '#2E2A33', extras: ['earrings'], prop: 'chart' }) },
+    look: L({ skin: '#F2D3BA', hair: '#3A2418', hairStyle: 'bun', outfit: 'blazer', top: '#5E4C94', inner: '#F4EEE6', bottom: '#4E3F7E', shoes: '#2E2A33', extras: ['earrings'], prop: 'chart' }) },
   ENTP: { code: 'ENTP', name: 'Debater', group: 'analysts', tagline: 'Sparks ideas, tests every angle, loves a challenge.', action: 'bounce', actionLabel: 'Has a lightning idea',
     look: L({ skin: '#9C6646', hair: '#1E1A1C', hairStyle: 'curly', outfit: 'jacket', top: '#4E3F86', inner: '#C9BDF0', bottom: '#2F2B3D', shoes: '#F4F1EA', prop: 'bolt' }) },
 
@@ -101,7 +101,7 @@ export const CHARACTERS: Record<TypeCode, CharacterDef> = {
   ESTP: { code: 'ESTP', name: 'Entrepreneur', group: 'explorers', tagline: 'Bold, quick and loves to be where the action is.', action: 'cool', actionLabel: 'Plays it cool',
     look: L({ skin: '#C69067', hair: '#221814', hairStyle: 'swept', outfit: 'puffer', top: '#F2BD3D', inner: '#2A2A30', bottom: '#6B5B4B', shoes: '#F4F1EA', extras: ['shades'], prop: 'none' }) },
   ESFP: { code: 'ESFP', name: 'Entertainer', group: 'explorers', tagline: 'Fun, generous and the life of every room.', action: 'sing', actionLabel: 'Takes the stage',
-    look: L({ skin: '#6E432D', hair: '#1E1A1C', hairStyle: 'curly', outfit: 'jacket', top: '#D9724A', inner: '#F4F1EA', bottom: '#3B4A66', shoes: '#F4F1EA', prop: 'mic' }) },
+    look: L({ skin: '#6E432D', hair: '#F2C230', hairStyle: 'curly', outfit: 'jacket', top: '#D9724A', inner: '#F4F1EA', bottom: '#3B4A66', shoes: '#F4F1EA', prop: 'mic' }) },
 }
 
 export const ALL_TYPES = GROUP_ORDER.flatMap(g => GROUPS[g].types)

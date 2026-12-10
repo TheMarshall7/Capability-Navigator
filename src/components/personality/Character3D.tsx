@@ -433,9 +433,28 @@ function FloatProp({ prop }: { prop: Look['prop'] }) {
 interface Pose { y: number; tilt: number; lean: number; twist: number; hx: number; hy: number; hz: number; rx: number; rz: number; ex: number; ez: number; lx: number; lz: number; elx: number; lgR: number; lgL: number; mouth: number }
 const zero = (): Pose => ({ y: 0, tilt: 0, lean: 0, twist: 0, hx: 0, hy: 0, hz: 0, rx: 0, rz: 0, ex: 0, ez: 0, lx: 0, lz: 0, elx: 0, lgR: 0, lgL: 0, mouth: 0 })
 
+/**
+ * Arm angles that put the right hand at a point (torso space), found by a small search over the
+ * same rig the figure uses: shoulder at (-0.19, 0.45, 0), elbow 0.27 down, hand 0.275 below it.
+ * Used so the Logician's hands rest on the keyboard instead of gripping the sides.
+ */
+function solveReach(tx: number, ty: number, tz: number) {
+  const e = new THREE.Euler(), m = new THREE.Matrix4(), hand = new THREE.Vector3(), best = { rx: 0, rz: 0, ex: 0, d: Infinity }
+  for (let rx = -1.6; rx <= 0; rx += 0.04) for (let rz = -0.3; rz <= 0.9; rz += 0.04) for (let ex = -2.2; ex <= 0; ex += 0.04) {
+    hand.set(0, -0.275, 0).applyMatrix4(m.makeRotationFromEuler(e.set(ex - 0.12, 0, 0)))  // hand in elbow space
+    hand.y -= 0.27                                                                            // elbow in shoulder space
+    hand.applyMatrix4(m.makeRotationFromEuler(e.set(rx, 0, -0.12 + rz)))                     // shoulder rotation
+    const d = (hand.x - 0.19 - tx) ** 2 + (hand.y + 0.45 - ty) ** 2 + (hand.z - tz) ** 2     // shoulder sits at (-0.19, 0.45, 0)
+    if (d < best.d) Object.assign(best, { rx, rz, ex, d })
+  }
+  return best
+}
+let keyboardReach: { rx: number; rz: number; ex: number } | null = null
+const onKeyboard = () => (keyboardReach ??= solveReach(-0.07, 0.165, 0.225))
+
 /** Resting arm positions when the prop needs holding. */
 function holdPose(prop: Look['prop'], q: Pose) {
-  if (prop === 'laptop') { q.rx = -0.42; q.rz = 0.2; q.ex = -0.95; q.lx = -0.42; q.lz = -0.2; q.elx = -0.95 }
+  if (prop === 'laptop') { const k = onKeyboard(); q.rx = k.rx; q.rz = k.rz; q.ex = k.ex; q.lx = k.rx; q.lz = -k.rz; q.elx = k.ex }
   if (prop === 'book' || prop === 'heart') { q.rx = -0.35; q.ex = -1.35; q.rz = 0.3 }
   if (prop === 'clipboard' || prop === 'palette' || prop === 'sprout') { q.lx = -0.3; q.elx = -1.3; q.lz = -0.25 }
   if (['chess', 'chart', 'cup', 'mic', 'camera', 'orb'].includes(prop)) { q.rx = -0.25; q.ex = -1.15; q.rz = 0.1 }
@@ -448,7 +467,7 @@ function actionPose(a: ActionId, t: number, e: number, q: Pose) {
   const s = e
   switch (a) {
     case 'think': q.rx = -0.85; q.rz = 0.4; q.ex = -2.3; q.lx = -0.45; q.lz = -0.4; q.elx = -1.4; q.hz = 0.14 + 0.05 * W(t, 2); q.hx = -0.1; q.hy = 0.15; break
-    case 'type': q.rx = -0.42; q.rz = 0.2; q.ex = -0.95 + 0.08 * s * W(t, 28); q.lx = -0.42; q.lz = -0.2; q.elx = -0.95 + 0.08 * s * W(t, 28, 1.6); q.hx = 0.25; q.hz = 0.04 * W(t, 3); break
+    case 'type': { const k = onKeyboard(); q.rx = k.rx + 0.025 * s * W(t, 22); q.rz = k.rz; q.ex = k.ex - 0.05 * s * Math.abs(W(t, 26)); q.lx = k.rx + 0.025 * s * W(t, 22, 1.7); q.lz = -k.rz; q.elx = k.ex - 0.05 * s * Math.abs(W(t, 26, 1.3)); } q.hx = 0.25; q.hz = 0.04 * W(t, 3); break
     case 'point': q.rx = -2.3 + 0.08 * W(t, 4); q.rz = -0.25; q.ex = -0.1; q.lz = 0.2; q.lean = -0.05; q.hx = -0.12; q.hy = 0.15; break
     case 'bounce': q.y = Math.abs(W(t, 7.5)) * 0.12 * s; q.rx = -2.7; q.rz = -0.45; q.lx = -2.7; q.lz = 0.45; q.ex = -0.2; q.elx = -0.2; q.hx = -0.1; q.lgR = -0.15 * Math.abs(W(t, 7.5)); q.lgL = q.lgR; q.mouth = 0.6; break
     case 'glow': q.rx = -0.7; q.rz = 0.25; q.ex = -0.75; q.lx = -0.7; q.lz = -0.2; q.elx = -0.9; q.hx = 0.08; q.hz = 0.08; q.y = 0.015 * W(t, 2); break

@@ -9,7 +9,7 @@ import { Btn } from '@/components/ui/Btn'
 import { QuestionInput } from '@/components/assessment/QuestionInput'
 import { LivePersonality } from '@/components/assessment/PersonalityVisuals'
 import { useItems } from '@/lib/use-items'
-import { ASSESSMENT_VERSION, QUESTIONS, SECTIONS, isAnswered, isShown, type Answer, type Answers, type SectionId } from '@/lib/assessment/questions'
+import { ASSESSMENT_VERSION, CV_PREFILL_IDS, QUESTIONS, SECTIONS, filledFromCv, isAnswered, isShown, type Answer, type Answers, type SectionId } from '@/lib/assessment/questions'
 import type { AssessmentRecord } from '@/lib/assessment/report-types'
 
 const SECTION_ICON: Record<SectionId, React.ReactNode> = {
@@ -53,7 +53,32 @@ export default function AssessmentPage() {
     }, 700)
   }, [store])
 
+  // Fill the background questions from their CV, once, so we don't ask what we already know.
+  const [prefill, setPrefill] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
+  const runPrefill = useCallback(async (base: Answers) => {
+    setPrefill('loading')
+    try {
+      const r = await fetch('/api/assessment/prefill', { method: 'POST' })
+      const j = await r.json()
+      if (!r.ok) throw new Error(j.error)
+      const got = (j.answers ?? {}) as Answers
+      const next: Answers = { ...base, _cvTried: 'yes' }
+      const filled: string[] = []
+      for (const id of Object.keys(got)) {
+        const qq = QUESTIONS.find(x => x.id === id)
+        if (qq && !isAnswered(qq, base[id])) { next[id] = got[id]; filled.push(id) }
+      }
+      next._cv = [...filledFromCv(base), ...filled]
+      setAnswers(next)
+      persist(next, 'background')
+      setPrefill('done')
+    } catch { setPrefill('error') }
+  }, [persist])
+
   const q = index >= 0 && index < QUESTIONS.length ? QUESTIONS[index] : null
+  useEffect(() => {
+    if (q?.type === 'cv' && prefill === 'idle' && !answers._cvTried) runPrefill(answers)
+  }, [q, prefill, answers, runPrefill])
   const sectionIdx = q ? SECTIONS.findIndex(s => s.id === q.section) : -1
   const sectionQs = q ? QUESTIONS.filter(x => x.section === q.section && (x === q || isShown(x, answers))) : []
   const posInSection = q ? sectionQs.indexOf(q) : 0
@@ -76,7 +101,7 @@ export default function AssessmentPage() {
     })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  const canNext = !q || q.optional || q.type === 'cv' || isAnswered(q, answers[q.id])
+  const canNext = !q || (q.type === 'cv' ? prefill !== 'loading' : q.optional || isAnswered(q, answers[q.id]))
 
   // Auto-advance on single choice and scales, like a conversation
   const pick = (v: Answer) => {
@@ -94,7 +119,7 @@ export default function AssessmentPage() {
     router.push('/assessment/report')
   }
 
-  const restart = () => { setAnswers({}); setIndex(0); setDir(1) }
+  const restart = () => { setAnswers({}); setPrefill('idle'); setIndex(0); setDir(1) }
 
   if (store.mode === 'loading' || (!hydrated.current && rec)) return <div className="page-shell-medium"><div className="h-72 animate-pulse rounded-3xl bg-canvas" /></div>
 
@@ -220,6 +245,9 @@ export default function AssessmentPage() {
           {q!.help && <p className="mt-1.5 text-[14px] leading-relaxed text-slate">{q!.help}</p>}
           <div className="mt-5">
             <QuestionInput q={q!} value={answers[q!.id]} onChange={pick} />
+            {q!.type === 'cv' && <CvPrefill state={prefill} answers={answers}
+              onEdit={id => { const next = { ...answers, _cv: filledFromCv(answers).filter(x => x !== id) }; setAnswers(next); persist(next, 'background') }}
+              onRetry={() => runPrefill(answers)} />}
           </div>
           {q!.section === 'personality' && <LivePersonality qid={q!.id} answers={answers} />}
         </motion.div>
@@ -232,6 +260,39 @@ export default function AssessmentPage() {
         </div>
       </div>
       <p className="mt-4 text-center text-[12px] text-slate">Your answers save automatically. You can close this page and come back later.</p>
+    </div>
+  )
+}
+
+const CV_LABEL: Record<string, string> = {
+  d_titles: 'Job titles', d_resp: 'What you did', d_years: 'Years working', d_edu: 'Education', d_quals: 'Qualifications',
+  d_tools: 'Tools and software', d_people: 'Largest team', d_proud: 'Proudest achievement', e_country: 'Country',
+}
+
+/** What we took from their CV. Each item can be handed back to them as a question. */
+function CvPrefill({ state, answers, onEdit, onRetry }: { state: 'idle' | 'loading' | 'done' | 'error'; answers: Answers; onEdit: (id: string) => void; onRetry: () => void }) {
+  const filled = CV_PREFILL_IDS.filter(id => filledFromCv(answers).includes(id))
+  if (state === 'loading') return <p className="mt-4 flex items-center gap-2 text-[13.5px] text-slate"><Sparkles className="h-4 w-4 animate-pulse text-brand-600" /> Reading your CV so we don’t ask you things it already tells us…</p>
+  if (state === 'error' && !filled.length) return <p className="mt-4 text-[13px] text-slate">We couldn’t read your CV just now. <button type="button" onClick={onRetry} className="border-none bg-transparent p-0 font-semibold text-brand-600 underline cursor-pointer">Try again</button> or press Next to answer the questions yourself.</p>
+  if (!filled.length) return null
+  const show = (id: string) => {
+    const v = answers[id]
+    const opt = QUESTIONS.find(x => x.id === id)?.options?.find(o => o.id === v)
+    return opt ? opt.label : Array.isArray(v) ? (v as string[]).join(' · ') : String(v ?? '')
+  }
+  return (
+    <div className="mt-4 rounded-2xl border border-line bg-white p-4">
+      <div className="text-[14px] font-bold text-ink">From your CV</div>
+      <p className="mt-0.5 text-[12.5px] text-slate">We’ve filled these in, so we’ll skip those questions and focus on you. Tap Edit to answer one yourself.</p>
+      <dl className="mt-3 space-y-2.5">
+        {filled.map(id => (
+          <div key={id} className="flex items-start gap-3 border-t border-line pt-2.5 first:border-0 first:pt-0">
+            <dt className="w-[130px] flex-shrink-0 text-[12.5px] font-semibold text-slate">{CV_LABEL[id]}</dt>
+            <dd className="m-0 min-w-0 flex-1 text-[13.5px] text-ink line-clamp-3">{show(id)}</dd>
+            <button type="button" onClick={() => onEdit(id)} className="flex-shrink-0 border-none bg-transparent p-0 text-[12.5px] font-semibold text-brand-600 cursor-pointer hover:underline">Edit</button>
+          </div>
+        ))}
+      </dl>
     </div>
   )
 }

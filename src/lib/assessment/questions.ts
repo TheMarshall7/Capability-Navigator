@@ -128,7 +128,7 @@ const FREQ_NOTE = 'Choose “Not experienced” if it doesn’t apply. That is r
 
 export const QUESTIONS: Question[] = [
   // ── Background & experience (10) ─────────────────────────────────────────
-  { id: 'd_cv', section: 'background', type: 'cv', prompt: 'Your CV', help: 'We read your CV to find the capabilities underneath your job titles. You can skip this if you don’t have one.', optional: true },
+  { id: 'd_cv', section: 'background', type: 'cv', prompt: 'Your CV', help: 'We read your CV so we don’t ask you things it already tells us. You can skip this if you don’t have one.', optional: true },
   { id: 'd_titles', section: 'background', type: 'text', prompt: 'Which job titles have you held?', help: 'List them in any order, including part-time and short roles.', placeholder: 'e.g. Sales Associate, Shift Supervisor, Store Manager' },
   { id: 'd_resp', section: 'background', type: 'list', prompt: 'What did you actually do in those jobs?', help: 'Plain actions, not titles. We’ve drafted these from your CV if we have it, so edit freely.', placeholder: 'e.g. Trained new starters on the till and stock system' },
   { id: 'd_years', section: 'background', type: 'single', prompt: 'How many years have you been working in total?', options: [
@@ -265,8 +265,15 @@ export const QUESTIONS: Question[] = [
 
 export const ASSESSMENT_VERSION = 'ycda-1.4'
 
+/**
+ * Background questions a CV can answer. When we fill them from the person's CV, their ids
+ * are listed in answers._cv and the screens are skipped: we don't ask what we already know.
+ */
+export const CV_PREFILL_IDS = ['d_titles', 'd_resp', 'd_years', 'd_edu', 'd_quals', 'd_tools', 'd_people', 'd_proud', 'e_country'] as const
+export const filledFromCv = (a: Answers): string[] => (Array.isArray(a._cv) ? (a._cv as string[]) : [])
+
 /** True when this screen is shown for these answers. */
-export const isShown = (q: Question, a: Answers) => !q.skipIf?.(a)
+export const isShown = (q: Question, a: Answers) => !q.skipIf?.(a) && !filledFromCv(a).includes(q.id)
 export const questionsFor = (s: SectionId) => QUESTIONS.filter(q => q.section === s)
 
 export type ExampleAnswer = Record<string, string>
