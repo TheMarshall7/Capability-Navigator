@@ -241,12 +241,12 @@ function Hair({ look, hatOn }: { look: Look; hatOn: boolean }) {
     case 'long':
       // inside a hood: the hood frames the face and the hair falls out the front, over the chest
       if (look.hat === 'hood') return <>{cap}{bangs}
-        {[-1, 1].map(sd => <Cap key={sd} r={0.095} len={0.5} c={c} p={[sd * 0.335, -0.08, 0.06]} s={[0.7, 1, 0.75]} rot={[-0.08, 0, sd * -0.12]} />)}</>
+        {[-1, 1].map(sd => <Cap key={sd} r={0.095} len={0.62} c={c} p={[sd * 0.285, 0.02, 0.2]} s={[0.7, 1, 0.72]} rot={[-0.12, 0, sd * -0.06]} />)}</>
       // under a hat: only the hat on top; hair comes out underneath at the sides and back
       if (hatOn) return <>
         <Lathe pts={[[0.0, 0.22], [0.3, 0.2], [0.36, 0.05], [0.36, -0.25], [0.32, -0.45], [0.0, -0.47]]} c={c} p={[0, 0.25, -0.1]} s={[1, 1, 0.55]} />
         <Shell r={0.343} c={c} p={HEAD_C} phi={[Math.PI / 2 + 0.9, Math.PI * 2 - 1.8]} theta={[0.9, 0.8]} />
-        {[-1, 1].map(sd => <Cap key={sd} r={0.085} len={0.36} c={c} p={[sd * 0.3, 0.02, 0.08]} rot={[0.1, 0, sd * -0.05]} />)}</>
+        {[-1, 1].map(sd => <Cap key={sd} r={0.088} len={0.56} c={c} p={[sd * 0.305, 0.1, 0.07]} rot={[0.1, 0, sd * -0.05]} />)}</>
       return <>{cap}{back}{bangs}
       <Lathe pts={[[0.0, 0.4], [0.3, 0.32], [0.36, 0.1], [0.36, -0.25], [0.32, -0.45], [0.0, -0.47]]} c={c} p={[0, 0.25, -0.1]} s={[1, 1, 0.55]} />
       {[-1, 1].map(sd => <Cap key={sd} r={0.085} len={0.42} c={c} p={[sd * 0.3, 0.05, 0.08]} rot={[0.1, 0, sd * -0.05]} />)}</>
@@ -418,7 +418,7 @@ function HandProp({ prop, side }: { prop: Look['prop']; side: 'R' | 'L' }) {
     case 'camera': return <group position={[0, 0.06, 0.09]} name="camera"><RBox a={[0.22, 0.14, 0.09]} r={0.02} c="#2E2E36" /><Cyl r={0.05} h={0.07} c="#4A4A55" p={[0, 0, 0.07]} rot={[Math.PI / 2, 0, 0]} /><Cyl r={0.032} h={0.075} c="#6FA9C9" p={[0, 0, 0.072]} rot={[Math.PI / 2, 0, 0]} /><RBox a={[0.05, 0.025, 0.04]} r={0.006} c="#4A4A55" p={[-0.06, 0.08, 0]} />
       <mesh name="flash" position={[0.07, 0.04, 0.05]}><sphereGeometry args={[0.03, 12, 10]} /><meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0} transparent opacity={0.9} /></mesh></group>
     case 'palette': return <group position={[0, 0.06, 0.05]} rotation={[0.3, 0, 0.3]}><Cyl r={0.012} h={0.22} c="#8A6440" /><Ball r={0.022} c="#D9534F" p={[0, 0.12, 0]} seg={10} /></group>
-    case 'mic': return <group position={[0, 0.06, 0.02]} rotation={[-0.55, 0, 0]}><Cyl r={0.022} r2={0.03} h={0.16} c="#3A3A42" /><Ball r={0.052} c="#B6BCC6" p={[0, 0.11, 0]} seg={18} /></group>
+    case 'mic': return <group position={[0.02, 0.06, 0.0]} rotation={[-0.85, 0, -0.35]}><Cyl r={0.022} r2={0.03} h={0.16} c="#3A3A42" /><Ball r={0.052} c="#B6BCC6" p={[0, 0.11, 0]} seg={18} /></group>
     default: return null
   }
 }
@@ -453,7 +453,7 @@ let keyboardReach: { rx: number; rz: number; ex: number } | null = null
 const onKeyboard = () => (keyboardReach ??= solveReach(-0.1, 0.2, 0.36))
 // the Entertainer's mic hand, just in front of and below the mouth
 let micReach: { rx: number; rz: number; ex: number } | null = null
-const atMouth = () => (micReach ??= solveReach(-0.035, 0.53, 0.25, -2.4))
+const atMouth = () => (micReach ??= solveReach(-0.1, 0.5, 0.34, -2.4))
 
 /** Resting arm positions when the prop needs holding. */
 function holdPose(prop: Look['prop'], q: Pose) {
