@@ -4,7 +4,7 @@
 
 import { DIMENSIONS, HOLLAND, LIKES_ITEMS, LIKES_SCALE, QUESTIONS, hollandCode, type Answers, type Dim, type Effect, type ExampleAnswer, type Interest, type StyleAxis } from './questions'
 import { CAREERS, type Career } from './careers'
-import { B5_NORMS, bigFive } from './personality'
+import { B5_NORMS, bigFive, personality } from './personality'
 
 const DIM_KEYS = Object.keys(DIMENSIONS) as Dim[]
 const INTEREST_KEYS: Interest[] = ['help', 'build', 'analyse', 'create', 'organise', 'lead']
@@ -71,6 +71,14 @@ export function selfProfile(answers: Answers): SelfProfile {
     push(st.team, rel('E'), 2, 'Personality: extraversion')
     push(st.flexible, -rel('C'), 2, 'Personality: conscientiousness')
     push(st.abstract, rel('O'), 2, 'Personality: openness to ideas')
+  }
+
+  // The four-letter pairs test shapes the same axes (E → collaborative, P → flexible, N → conceptual)
+  const type = personality(answers)?.type
+  if (type) {
+    push(st.team, (type.percents.EI.E - 50) / 50, 2, 'Personality: four-letter type')
+    push(st.flexible, (type.percents.JP.P - 50) / 50, 2, 'Personality: four-letter type')
+    push(st.abstract, (type.percents.NS.N - 50) / 50, 2, 'Personality: four-letter type')
   }
 
   // Interests that were never chosen sit low but not at zero

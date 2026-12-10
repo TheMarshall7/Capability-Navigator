@@ -33,7 +33,8 @@ export function personalityText(p: ReturnType<typeof measurePersonality>): strin
   if (!p) return ''
   const parts: string[] = []
   if (p.bigFive) parts.push(`Big Five ${p.bigFive.map(t => `${t.name} ${t.score} (${t.compared} than most)`.replace('average than most', 'about average')).join(', ')}`)
-  if (p.style) parts.push(`four-letter style ${p.style.code} (${p.style.letters.map(l => `${l.letter} ${l.strength}`).join(', ')}; derived from the Big Five, not an MBTI result)`)
+  if (p.type) parts.push(`four-letter type ${p.type.code} (${Object.values(p.type.percents).map(pc => Object.entries(pc).map(([l, v]) => `${l} ${v}%`).join('/')).join(', ')}; from ${p.type.answered} forced-choice pairs, MBTI-style self-assessment, not the official MBTI)`)
+  else if (p.style) parts.push(`four-letter style ${p.style.code} (${p.style.letters.map(l => `${l.letter} ${l.strength}`).join(', ')}; estimated from the Big Five, not an MBTI result)`)
   if (p.enneagram) parts.push(`Enneagram ${enneagramLabel(p.enneagram)} ${ENNEAGRAM_TYPES[p.enneagram.type].name}${p.enneagram.close ? `, close to Type ${p.enneagram.close}` : ''}`)
   return parts.join('; ')
 }
@@ -46,7 +47,7 @@ export function answersText(a: Answers): string {
       if (v == null || v === '' || q.type === 'cv' || SELF_TYPE_IDS.includes(q.id)) return null
       let text = ''
       if (q.type === 'example') text = exampleText(v)
-      else if (q.type === 'grid') return null // personality grids are summarised as MEASURED PERSONALITY
+      else if (q.type === 'grid' || q.type === 'pairs') return null // personality grids are summarised as MEASURED PERSONALITY
       else if (q.type === 'likes') text = LIKES_ITEMS.map(i => { const r = LIKES_SCALE.find(x => x.id === (v as Record<string, string>)[i.id]); return r ? `${i.label}: ${r.label}` : '' }).filter(Boolean).join('; ')
       else if (q.type === 'frequency') text = v === 'na' ? 'Not experienced' : FREQUENCY[Number(v)] ?? ''
       else if (q.type === 'scale') text = `${v}/5 (${q.ends?.[0]} → ${q.ends?.[1]})`

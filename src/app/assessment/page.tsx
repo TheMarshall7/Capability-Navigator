@@ -99,7 +99,7 @@ export default function AssessmentPage() {
             <h1 className="mt-2 font-display text-[30px] font-extrabold leading-tight sm:text-[38px]">We don’t tell you what you are.<br /><span className="text-cyan">We show you what you could become.</span></h1>
             <p className="mt-4 max-w-[620px] text-[16px] leading-relaxed text-white/85">A guided conversation about what you’ve done, how you like to work and what you want next. You’ll get an evidence-based capability profile and 3 to 5 realistic careers, each with the reasoning, the gaps and a 90-day plan.</p>
             <div className="mt-5 flex flex-wrap gap-3 text-[13px] text-white/80">
-              <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" /> 25-35 minutes</span>
+              <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" /> 30-40 minutes</span>
               <span className="inline-flex items-center gap-1.5"><Save className="h-4 w-4" /> Saves as you go, come back any time</span>
               <span className="inline-flex items-center gap-1.5"><Lock className="h-4 w-4" /> Private to you</span>
             </div>

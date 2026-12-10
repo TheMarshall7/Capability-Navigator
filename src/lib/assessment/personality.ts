@@ -11,6 +11,7 @@
 //    research base, so it is for reflection and coaching only, never career matching.
 
 import type { Answers, ExampleAnswer } from './questions'
+import { scoreType, type TypeResult } from './type-items'
 
 // ── Big Five ────────────────────────────────────────────────────────────────
 
@@ -174,6 +175,8 @@ export function enneagramLabel(r: EnneagramResult): string {
 // ── All together ────────────────────────────────────────────────────────────
 
 export interface PersonalityResults {
+  /** four-letter type from the 60/93 forced-choice pairs (mbti-lab scoring) */
+  type?: TypeResult | null
   bigFive: TraitScore[] | null
   style: { code: string; letters: LetterResult[] } | null
   enneagram: EnneagramResult | null
@@ -182,8 +185,23 @@ export interface PersonalityResults {
 export function personality(a: Answers): PersonalityResults | null {
   const b5 = bigFive(a)
   const enn = enneagram(a)
-  if (!b5 && !enn) return null
-  return { bigFive: b5, style: fourLetter(b5), enneagram: enn }
+  const pairs: Record<string, string> = {}
+  for (let i = 1; i <= 9; i++) Object.assign(pairs, asGrid(a[`p_type${i}`]))
+  const type = scoreType(pairs)
+  if (!b5 && !enn && !type) return null
+  return { type, bigFive: b5, style: fourLetter(b5), enneagram: enn }
+}
+
+/** The four-letter code to show: the pairs test when taken, otherwise the Big Five estimate. */
+export function fourLetterCode(p: PersonalityResults | null | undefined): string | undefined {
+  return p?.type?.code ?? p?.style?.code ?? undefined
+}
+
+export const LETTER_MEANING: Record<string, string> = {
+  E: 'energised by people and action', I: 'energised by quiet time and reflection',
+  N: 'drawn to ideas, patterns and possibilities', S: 'focused on facts, detail and what’s real now',
+  F: 'weighs people and values in decisions', T: 'weighs logic and fairness in decisions',
+  J: 'likes plans, order and closure', P: 'likes flexibility and keeping options open',
 }
 
 function asGrid(v: unknown): ExampleAnswer {

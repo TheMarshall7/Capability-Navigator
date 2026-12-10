@@ -8,7 +8,7 @@
 import { DIMENSIONS, STYLE_AXES, type Answers, type StyleAxis } from './questions'
 import { hollandProfile, selfProfile } from './scoring'
 import type { AssessmentRecord } from './report-types'
-import { ENNEAGRAM_TYPES, TRAITS, enneagramLabel, personality } from './personality'
+import { ENNEAGRAM_TYPES, LETTER_MEANING, TRAITS, enneagramLabel, fourLetterCode, personality } from './personality'
 
 const MBTI_NOTES: Record<string, string> = {
   E: 'says they recharge around people', I: 'says they recharge with time alone',
@@ -61,9 +61,14 @@ export function assessmentDigest(rec: AssessmentRecord | null | undefined): stri
     lines.push([values.length && `Values in order: ${values.join(' > ')}`, more.length && `wants more: ${more.join(', ')}`, less.length && `wants less: ${less.join(', ')}`].filter(Boolean).join('; ') + '.')
 
   const pers = personality(a)
+  if (pers?.type) {
+    const t = pers.type
+    const axes = Object.values(t.percents).map(pc => { const [[l1, v1], [l2, v2]] = Object.entries(pc); const w = v1 >= 50 ? l1 : l2; return `${w} ${Math.max(v1, v2)}% (${LETTER_MEANING[w]})${Math.abs(v1 - 50) <= 6 ? ', close to balanced' : ''}` })
+    lines.push(`Four-letter type: ${t.code} from ${t.answered} forced-choice pairs (an MBTI-style self-assessment, not the official MBTI): ${axes.join('; ')}. Use it to inform working-style fit and how you advise (e.g. how they recharge, take in information, decide and plan). It should not on its own rule a career in or out.`)
+  }
   if (pers?.bigFive) {
     const traits = pers.bigFive.map(t => `${t.name} ${t.compared === 'average' ? 'about average' : `${t.compared} than most`} (${t.compared === 'lower' ? TRAITS[t.trait].low : t.compared === 'higher' ? TRAITS[t.trait].high : 'balanced'})`)
-    lines.push(`Personality, measured (Big Five): ${traits.join('; ')}. Four-letter style ${pers.style?.code} (derived from the Big Five, not an MBTI result). This is real evidence about how they work: let it inform working-style fit, which roles and environments suit them, and how you advise. Never present a trait as a weakness or a reason they can't do something. Use emotional sensitivity only to pace and frame advice (e.g. prepare them for rejection), never mention it to them unprompted.`)
+    lines.push(`Personality, measured (Big Five): ${traits.join('; ')}. ${pers.type ? '' : `Four-letter style ${pers.style?.code} (estimated from the Big Five, not an MBTI result). `}This is real evidence about how they work: let it inform working-style fit, which roles and environments suit them, and how you advise. Never present a trait as a weakness or a reason they can't do something. Use emotional sensitivity only to pace and frame advice (e.g. prepare them for rejection), never mention it to them unprompted.`)
   }
   if (pers?.enneagram) {
     const e = pers.enneagram, t = ENNEAGRAM_TYPES[e.type]
@@ -89,7 +94,7 @@ export function assessmentSummary(rec: AssessmentRecord | null | undefined): { c
   const out: { code?: string; mbti?: string; enneagram?: string } = {}
   if (a.c_likes || a.c_activity) out.code = hollandProfile(selfProfile(a).interests).code
   const pers = personality(a)
-  const mbti = pers?.style?.code ?? one(a, 'a_mbti'), enn = pers?.enneagram ? enneagramLabel(pers.enneagram) : one(a, 'a_enneagram')
+  const mbti = fourLetterCode(pers) ?? one(a, 'a_mbti'), enn = pers?.enneagram ? enneagramLabel(pers.enneagram) : one(a, 'a_enneagram')
   if (mbti) out.mbti = mbti
   if (enn) out.enneagram = enn
   return Object.keys(out).length ? out : null

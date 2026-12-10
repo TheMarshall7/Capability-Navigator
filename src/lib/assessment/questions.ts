@@ -4,6 +4,7 @@
 // not experienced", which is recorded as unknown, never as a weakness.
 
 import { BIG5_ITEMS, BIG5_SCALE, ENNEAGRAM_SCALE, ENNEAGRAM_SCREENS } from './personality'
+import { TYPE_SCREENS_CORE, TYPE_SCREENS_EXTRA } from './type-items'
 
 export type Dim = 'an' | 'cr' | 'so' | 'ex' | 'le' | 'ad'
 export type Interest = 'help' | 'build' | 'analyse' | 'create' | 'organise' | 'lead'
@@ -82,7 +83,7 @@ export interface Effect {
 }
 export interface Option { id: string; label: string; effect?: Effect }
 
-export type QType = 'single' | 'multi' | 'rank' | 'scale' | 'frequency' | 'text' | 'example' | 'list' | 'cv' | 'chips' | 'likes' | 'grid'
+export type QType = 'single' | 'multi' | 'rank' | 'scale' | 'frequency' | 'text' | 'example' | 'list' | 'cv' | 'chips' | 'likes' | 'grid' | 'pairs'
 
 export interface Question {
   id: string
@@ -99,7 +100,8 @@ export interface Question {
   ends?: [string, string]
   placeholder?: string
   /** grid: statements rated on `scale` (answers stored as '1'..'5' per item id) */
-  items?: { id: string; label: string }[]
+  /** grid: label is the statement. pairs: label is option A, b is option B */
+  items?: { id: string; label: string; b?: string }[]
   scale?: string[]
   /** example: extra fields to collect */
   detail?: { name: string; label: string }[]
@@ -110,7 +112,7 @@ export type SectionId = 'background' | 'style' | 'personality' | 'strengths' | '
 export const SECTIONS: { id: SectionId; title: string; blurb: string; minutes: string; output: string }[] = [
   { id: 'background', title: 'Your background', blurb: 'What you have done so far: jobs, responsibilities, learning and life experience.', minutes: '4-6 min', output: 'Experience analysis and transferable skills map' },
   { id: 'style', title: 'How you like to work', blurb: 'How you prefer to think, decide, collaborate and handle change.', minutes: '3-4 min', output: 'Working-style profile' },
-  { id: 'personality', title: 'Your personality', blurb: 'Short statements about how you generally are. There are no right answers, and no type is better than another.', minutes: '5-7 min', output: 'Big Five profile, four-letter style and Enneagram type' },
+  { id: 'personality', title: 'Your personality', blurb: 'Short statements about how you generally are. There are no right answers, and no type is better than another.', minutes: '10-14 min', output: 'Four-letter type, Big Five profile and Enneagram type' },
   { id: 'strengths', title: 'What you can do', blurb: 'Real examples and how often you have done things. This is the heart of your profile.', minutes: '8-10 min', output: 'Evidence-based capability profile' },
   { id: 'interests', title: 'What drives you', blurb: 'The work that energises you, what you value and what you want more or less of.', minutes: '4-5 min', output: 'Motivation profile and Holland interest code' },
   { id: 'preferences', title: 'Your practical needs', blurb: 'Pay, location, time and retraining, so every suggestion is realistic.', minutes: '2-3 min', output: 'Career boundaries' },
@@ -173,13 +175,23 @@ export const QUESTIONS: Question[] = [
   { id: 'a_own', section: 'style', type: 'scale', prompt: 'How much do you like owning a piece of work from start to finish?', ends: ['Prefer clear instructions', 'Love full ownership'], feeds: { dims: { le: 1, ex: 0.6 }, style: { team: -0.5 } } },
   // Self-reported types: recorded in the person's own words only. Never scored, never used to match careers.
   { id: 'a_mbti', section: 'style', type: 'chips', max: 1, optional: true, prompt: 'Optional: do you already know your Myers-Briggs (MBTI®) type?',
-    help: 'Only if you have taken it before. We don’t run this test and never use it to choose careers. We just use it to describe things in words that make sense to you. Skip if you don’t know.',
+    help: 'Only if you got a type from an official MBTI® test or elsewhere. You’ll take our own four-letter test in the next part, so skip this if you don’t know.',
     options: MBTI_TYPES.map(t => ({ id: t, label: t })) },
   { id: 'a_enneagram', section: 'style', type: 'chips', max: 1, optional: true, prompt: 'Optional: do you already know your Enneagram type?',
     help: 'Same as above: only if you already know it. It is never scored or used to choose careers.',
     options: Array.from({ length: 9 }, (_, i) => ({ id: String(i + 1), label: `Type ${i + 1}` })) },
 
   // ── Personality: Big Five (Mini-IPIP, public domain) + original Enneagram statements ──
+  ...TYPE_SCREENS_CORE.map((items, i): Question => ({
+    id: `p_type${i + 1}`, section: 'personality', type: 'pairs', items: items.map(t => ({ id: t.id, label: t.a, b: t.b })),
+    prompt: i === 0 ? 'Which sounds more like you? Pick one from each pair.' : `Which sounds more like you? (${i + 1} of ${TYPE_SCREENS_CORE.length})`,
+    help: i === 0 ? 'Go with your first instinct about how you usually are, not how you’d like to be. Neither answer is better. This gives your four-letter type.' : 'If both fit, pick the one that’s true more often.',
+  })),
+  ...TYPE_SCREENS_EXTRA.map((items, i): Question => ({
+    id: `p_type${TYPE_SCREENS_CORE.length + i + 1}`, section: 'personality', type: 'pairs', optional: true, items: items.map(t => ({ id: t.id, label: t.a, b: t.b })),
+    prompt: i === 0 ? 'Optional: 33 more pairs for a more precise four-letter type' : `More pairs (${i + 1} of ${TYPE_SCREENS_EXTRA.length}), optional`,
+    help: i === 0 ? 'Worth doing if any of your letters might be close to 50/50. Skip if you’re short on time.' : 'Same as before: pick the one that’s true more often.',
+  })),
   { id: 'p_b5a', section: 'personality', type: 'grid', prompt: 'How accurately does each statement describe you?', help: 'Describe yourself as you generally are now, not as you wish to be. Go with your first reaction.', items: BIG5_ITEMS.slice(0, 10), scale: BIG5_SCALE },
   { id: 'p_b5b', section: 'personality', type: 'grid', prompt: 'And these ones?', help: 'Describe yourself as you generally are now, compared with other people you know of your age.', items: BIG5_ITEMS.slice(10), scale: BIG5_SCALE },
   ...ENNEAGRAM_SCREENS.map((items, i): Question => ({
@@ -246,7 +258,7 @@ export const QUESTIONS: Question[] = [
   { id: 'e_never', section: 'preferences', type: 'chips', prompt: 'Any industries you would never consider?', optional: true, options: ['Sales', 'Finance', 'Healthcare', 'Hospitality', 'Retail', 'Construction', 'Technology', 'Education', 'Public sector', 'Manufacturing', 'Charity sector', 'Gambling', 'Defence'].map(l => ({ id: l, label: l })) },
 ]
 
-export const ASSESSMENT_VERSION = 'ycda-1.2'
+export const ASSESSMENT_VERSION = 'ycda-1.3'
 export const questionsFor = (s: SectionId) => QUESTIONS.filter(q => q.section === s)
 
 export type ExampleAnswer = Record<string, string>
@@ -260,7 +272,7 @@ export function isAnswered(q: Question, a: Answer | undefined): boolean {
   if (a == null) return false
   if (q.type === 'example') return Object.values(a as ExampleAnswer).some(v => String(v || '').trim().length > 10)
   if (q.type === 'cv') return true
-  if (q.type === 'grid') return Object.values(a as ExampleAnswer).filter(Boolean).length >= Math.ceil((q.items?.length ?? 0) * 0.8)
+  if (q.type === 'grid' || q.type === 'pairs') return Object.values(a as ExampleAnswer).filter(Boolean).length >= Math.ceil((q.items?.length ?? 0) * 0.8)
   if (q.type === 'likes') return Object.values(a as ExampleAnswer).filter(Boolean).length >= Math.ceil(LIKES_ITEMS.length / 2)
   if (Array.isArray(a)) return a.filter(Boolean).length > 0
   return String(a).trim().length > 0

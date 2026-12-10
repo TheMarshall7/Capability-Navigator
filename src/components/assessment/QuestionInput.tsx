@@ -155,6 +155,35 @@ export function QuestionInput({ q, value, onChange }: { q: Question; value: Answ
         </div>
       )
     }
+    case 'pairs': {
+      const val = value && typeof value === 'object' && !Array.isArray(value) ? (value as ExampleAnswer) : {}
+      const items = q.items ?? []
+      const done = items.filter(i => val[i.id]).length
+      const need = q.optional ? 0 : Math.ceil(items.length * 0.8)
+      const opt = (id: string, side: 'a' | 'b', text: string) => {
+        const on = val[id] === side
+        return (
+          <button type="button" role="radio" aria-checked={on} onClick={() => onChange({ ...val, [id]: on ? '' : side })}
+            className={clsx('w-full rounded-xl border px-3 py-2.5 text-left text-[14px] leading-snug cursor-pointer transition', on ? 'border-brand-600 bg-brand-50 font-semibold text-brand-800 shadow-[0_0_0_3px_rgba(0,97,249,.12)]' : 'border-line bg-white text-ink hover:border-brand-300')}>{text}</button>
+        )
+      }
+      return (
+        <div>
+          <div className="grid gap-3">
+            {items.map((item, n) => (
+              <div key={item.id} className="rounded-2xl border border-line bg-canvas/60 p-2.5" role="radiogroup" aria-label={`Pair ${n + 1}`}>
+                <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+                  {opt(item.id, 'a', item.label)}
+                  <span className="text-center text-[11px] font-bold uppercase text-slate">or</span>
+                  {opt(item.id, 'b', item.b ?? '')}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[12.5px] text-slate">{done} of {items.length} answered{need && done < need ? ` (answer at least ${need} to continue)` : ''}</p>
+        </div>
+      )
+    }
     case 'text':
       return <Textarea value={typeof value === 'string' ? value : ''} onChange={e => onChange(e.target.value)} placeholder={q.placeholder} maxLength={1500} className="min-h-[120px]" />
     case 'example': {

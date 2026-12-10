@@ -18,7 +18,7 @@ import { resultToHtml } from '@/lib/export/result-html'
 import { MATCH_METHOD, MATCH_WEIGHTS, type MatchFactor } from '@/lib/assessment/scoring'
 import { CAREER_MAP } from '@/lib/assessment/careers'
 import { HOLLAND, hollandCode } from '@/lib/assessment/questions'
-import { ENNEAGRAM_TYPES, TRAITS, enneagramLabel, type PersonalityResults } from '@/lib/assessment/personality'
+import { ENNEAGRAM_TYPES, LETTER_MEANING, TRAITS, enneagramLabel, fourLetterCode, type PersonalityResults } from '@/lib/assessment/personality'
 import { HYBRID_TITLES } from '@/lib/assessment/careers-hybrid'
 import { trainingRoutes } from '@/lib/assessment/training-routes'
 import type { AssessmentRecord, CareerRec, ProfileResults } from '@/lib/assessment/report-types'
@@ -236,12 +236,29 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
   const enn = r.enneagram
   return (
     <div className="mt-5 grid gap-3 lg:grid-cols-2">
-      {r.style && r.bigFive && (
+      {(r.type || r.bigFive) && (
         <div className="rounded-2xl border border-line p-4">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[12px] font-bold uppercase tracking-wider text-brand-700">Your four-letter style</span>
-            <span className="font-display text-[26px] font-extrabold tracking-[0.14em] text-brand-700">{r.style.code}</span>
+            <span className="text-[12px] font-bold uppercase tracking-wider text-brand-700">Your four-letter type</span>
+            <span className="font-display text-[26px] font-extrabold tracking-[0.14em] text-brand-700">{fourLetterCode(r)}</span>
           </div>
+          {r.type ? (
+            <div className="mt-2 space-y-2.5">
+              {(Object.entries(r.type.percents) as [string, Record<string, number>][]).map(([axis, pc]) => {
+                const [l, rgt] = axis.split('')
+                const win = pc[l] >= 50 ? l : rgt
+                const b5Letter = r.style?.letters.find(x => x.letter === l || x.other === l)?.letter
+                return (
+                  <div key={axis}>
+                    <div className="mb-0.5 flex justify-between text-[12.5px] font-semibold"><span className={win === l ? 'text-brand-700' : 'text-slate'}>{l} {pc[l]}%</span><span className={win === rgt ? 'text-brand-700' : 'text-slate'}>{pc[rgt]}% {rgt}</span></div>
+                    <div className="relative h-2.5 overflow-hidden rounded-full bg-line"><div className="absolute inset-y-0 left-0 rounded-full bg-brand-600" style={{ width: `${pc[l]}%` }} /></div>
+                    <div className="mt-0.5 text-[11.5px] text-slate">{Math.abs(pc[l] - 50) <= 6 ? `Balanced: you use both. ` : ''}{win}: {LETTER_MEANING[win]}.{b5Letter && b5Letter !== win ? ' Your Big Five answers lean the other way here, so you may be close to the middle.' : ''}</div>
+                  </div>
+                )
+              })}
+              <p className="text-[11.5px] text-slate">From {r.type.answered} “this or that” pairs{r.type.full ? ' (full version)' : ' (short version)'}. A Myers-Briggs-style self-assessment, not the official MBTI®.</p>
+            </div>
+          ) : r.style && (
           <div className="mt-2 grid grid-cols-2 gap-2">
             {r.style.letters.map(l => (
               <div key={l.trait} className="rounded-xl bg-canvas p-2.5 text-[12px]">
@@ -250,7 +267,9 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
               </div>
             ))}
           </div>
-          <div className="mt-4 space-y-2.5">
+          )}
+          {r.bigFive && <div className="mt-4 space-y-2.5">
+            <div className="text-[12px] font-bold uppercase tracking-wider text-slate">Big Five traits</div>
             {r.bigFive.map((t, i) => (
               <div key={t.trait}>
                 <div className="mb-0.5 flex justify-between text-[12.5px]"><span className="font-semibold text-ink">{t.name}</span><span className="text-slate">{COMPARED_WORD[t.compared]}</span></div>
@@ -258,8 +277,8 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
                 <div className="mt-0.5 text-[11.5px] text-slate">{t.compared === 'lower' ? TRAITS[t.trait].low : t.compared === 'higher' ? TRAITS[t.trait].high : `A balance of ${TRAITS[t.trait].high.split(',')[0]} and ${TRAITS[t.trait].low.split(',')[0]}`}</div>
               </div>
             ))}
-          </div>
-          <p className="mt-3 text-[11.5px] text-slate">From the Big Five, the most researched model of personality (20-item Mini-IPIP). The four letters come from four of the five traits. This is not an official Myers-Briggs (MBTI®) result. No trait is better or worse than another.</p>
+          </div>}
+          {r.bigFive && <p className="mt-3 text-[11.5px] text-slate">Big Five: the most researched model of personality (20-item Mini-IPIP).{r.type ? '' : ' Your four letters are estimated from four of the five traits.'} This is not an official Myers-Briggs (MBTI®) result. No type or trait is better than another.</p>}
         </div>
       )}
       {enn && (
@@ -385,7 +404,7 @@ function CareerCard({ c, rank }: { c: CareerRec; rank: number }) {
 function toToolResult(p: ProfileResults, careers: CareerRec[]): ToolResult {
   const sections: Section[] = [
     { type: 'text', title: 'How you like to work', body: p.workStyle.summary },
-    ...(p.personality?.bigFive ? [{ type: 'meter' as const, title: `Personality (Big Five)${p.personality.style ? `, four-letter style ${p.personality.style.code}` : ''}`, bars: p.personality.bigFive.map(t => ({ label: t.name, value: t.score, note: COMPARED_WORD[t.compared] })) }] : []),
+    ...(p.personality?.bigFive ? [{ type: 'meter' as const, title: `Personality (Big Five)${fourLetterCode(p.personality) ? `, four-letter type ${fourLetterCode(p.personality)}` : ''}`, bars: p.personality.bigFive.map(t => ({ label: t.name, value: t.score, note: COMPARED_WORD[t.compared] })) }] : []),
     ...(p.personality?.enneagram ? [{ type: 'text' as const, title: `Enneagram: ${enneagramLabel(p.personality.enneagram)} ${ENNEAGRAM_TYPES[p.personality.enneagram.type].name}`, body: `Driven by ${ENNEAGRAM_TYPES[p.personality.enneagram.type].core}. At work: ${ENNEAGRAM_TYPES[p.personality.enneagram.type].atWork}. Watch for: ${ENNEAGRAM_TYPES[p.personality.enneagram.type].watch}.` }] : []),
     { type: 'meter', title: 'Capability map', bars: p.dims.map(d => ({ label: `${d.label} (${d.status})`, value: d.score ?? 0, note: d.why })) },
     { type: 'text', title: 'What your experience shows', body: p.experience.summary },
