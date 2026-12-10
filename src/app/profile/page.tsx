@@ -10,6 +10,7 @@ import SimilarTransitions from '@/components/transitions/SimilarTransitions'
 import ProfileExportButton from '@/components/export/ProfileExportButton'
 import { AnimatedBar, CountUp, Reveal, Stagger, StaggerItem } from '@/components/motion'
 import { PageGuide } from '@/components/motion/PageGuide'
+import { ProfileCharacter } from '@/components/personality/ProfileCharacter'
 import { CapabilityProof, EvidenceProvider, EvidenceSummary } from '@/components/evidence/Evidence'
 import { ArrowRight, Brain, Compass, Eye, Quote, RefreshCw, Share2, Sparkles, Workflow } from 'lucide-react'
 
@@ -68,7 +69,8 @@ export default async function ProfilePage() {
       <Reveal>
         <div className="relative mb-6 overflow-clip rounded-3xl bg-ink-gradient p-6 text-white shadow-[0_24px_60px_-30px_rgba(10,34,87,.6)] sm:p-8">
           <div className="absolute inset-0 opacity-[0.06] [background-image:radial-gradient(rgba(255,255,255,.8)_1px,transparent_1px)] [background-size:16px_16px]" />
-          <div className="relative">
+          <div className="relative flex flex-col-reverse gap-4 sm:flex-row sm:items-start">
+          <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-brand-200">Capability profile</div>
@@ -93,6 +95,8 @@ export default async function ProfilePage() {
                 </div>
               ))}
             </div>
+          </div>
+          <div className="mx-auto flex-shrink-0 sm:mx-0"><ProfileCharacter /></div>
           </div>
         </div>
       </Reveal>
