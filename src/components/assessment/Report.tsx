@@ -90,7 +90,7 @@ export function Report({ p, careers, at, onRegenerate }: { p: ProfileResults; ca
           ))}
         </div>
         {p.personality && <PersonalityCard r={p.personality} />}
-        {(p.selfTypes?.mbti || p.selfTypes?.enneagram) && (
+        {!p.personality && (p.selfTypes?.mbti || p.selfTypes?.enneagram) && (
           <div className="mt-5 rounded-2xl bg-canvas p-4 text-[13px] text-slate">
             <div className="flex flex-wrap gap-2">
               {p.selfTypes.mbti && <span className="rounded-full bg-white px-3 py-1 font-semibold text-ink ring-1 ring-line">Myers-Briggs: {p.selfTypes.mbti}</span>}
@@ -242,7 +242,12 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
             <span className="text-[12px] font-bold uppercase tracking-wider text-brand-700">Your four-letter type</span>
             <span className="font-display text-[26px] font-extrabold tracking-[0.14em] text-brand-700">{fourLetterCode(r)}</span>
           </div>
-          {r.type ? (
+          {r.type?.source === 'self' ? (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {r.type.code.split('').map(l => <div key={l} className="rounded-xl bg-canvas p-2.5 text-[12px]"><div className="font-bold text-ink">{l}</div><div className="mt-0.5 text-slate">{LETTER_MEANING[l]}</div></div>)}
+              <p className="col-span-2 text-[11.5px] text-slate">The type you told us you already know. It’s used across Youbility the same way as a tested result. Take our test any time for percentages on each letter.</p>
+            </div>
+          ) : r.type ? (
             <div className="mt-2 space-y-2.5">
               {(Object.entries(r.type.percents) as [string, Record<string, number>][]).map(([axis, pc]) => {
                 const [l, rgt] = axis.split('')
@@ -291,9 +296,10 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
           <p className="mt-1 text-[13px] text-ink">Driven by {ENNEAGRAM_TYPES[enn.type].core}.{enn.wing ? ` With a ${enn.wing} wing: ${ENNEAGRAM_TYPES[enn.wing].core} matters to you too.` : ''}</p>
           <p className="mt-2 text-[12.5px] text-slate"><b className="text-ink">At work:</b> {ENNEAGRAM_TYPES[enn.type].atWork}.</p>
           <p className="mt-1 text-[12.5px] text-slate"><b className="text-ink">Watch for:</b> {ENNEAGRAM_TYPES[enn.type].watch}.</p>
+          {enn.source === 'self' && <p className="mt-2 text-[12.5px] text-slate">The type you told us you already know.</p>}
           {enn.close && <p className="mt-2 text-[12.5px] text-slate">Type {enn.close} ({ENNEAGRAM_TYPES[enn.close].name}) scored almost as high. Read both and see which feels truer.</p>}
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {enn.scores.map(s => <span key={s.type} className={clsx('rounded-full px-2 py-0.5 text-[11.5px] font-semibold ring-1', s.type === enn.type ? 'bg-violet-600 text-white ring-violet-600' : 'bg-white text-slate ring-line')}>{s.type}: {s.score}</span>)}
+            {enn.scores.length > 0 && enn.scores.map(s => <span key={s.type} className={clsx('rounded-full px-2 py-0.5 text-[11.5px] font-semibold ring-1', s.type === enn.type ? 'bg-violet-600 text-white ring-violet-600' : 'bg-white text-slate ring-line')}>{s.type}: {s.score}</span>)}
           </div>
           <p className="mt-3 text-[11.5px] text-slate">A short Youbility check for reflection and coaching. The Enneagram has little research behind it, so it never changes which careers we suggest.</p>
         </div>
@@ -347,9 +353,9 @@ function CareerCard({ c, rank }: { c: CareerRec; rank: number }) {
                   <div className="space-y-2.5">
                     {(Object.keys(MATCH_WEIGHTS) as MatchFactor[]).map((f, i) => (
                       <div key={f}>
-                        <div className="mb-1 flex justify-between text-[12.5px]"><span className="font-semibold text-ink">{MATCH_WEIGHTS[f].label} <span className="font-normal text-slate">× {Math.round(MATCH_WEIGHTS[f].weight * 100)}%</span></span><span className="font-bold text-brand-600">{c.factors[f]}</span></div>
-                        <AnimatedBar value={c.factors[f]} delay={i * 0.05} />
-                        <div className="mt-0.5 text-[11.5px] text-slate">{c.notes[f]}</div>
+                        <div className="mb-1 flex justify-between text-[12.5px]"><span className="font-semibold text-ink">{MATCH_WEIGHTS[f].label} <span className="font-normal text-slate">× {Math.round(MATCH_WEIGHTS[f].weight * 100)}%</span></span><span className="font-bold text-brand-600">{c.factors[f] ?? '–'}</span></div>
+                        <AnimatedBar value={c.factors[f] ?? 0} delay={i * 0.05} />
+                        <div className="mt-0.5 text-[11.5px] text-slate">{c.notes[f] ?? 'Not part of this report yet. Rebuild the report to include it.'}</div>
                       </div>
                     ))}
                   </div>

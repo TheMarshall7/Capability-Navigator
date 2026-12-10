@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
+import { loadBrainDigest } from '@/lib/brain'
 import { rateLimit } from '@/lib/rate-limit'
 import { getGeminiClient, getGeminiModel } from '@/lib/gemini-client'
 import { callGeminiJson, geminiJsonFailureMessage } from '@/lib/gemini-json'
@@ -416,6 +417,10 @@ export async function POST(req: NextRequest) {
     } else {
       userPrompt = buildBasicUserPrompt(cvText)
     }
+
+    // What Youbility knows (assessment, memory): helps pick which strengths the CV should bring forward
+    const brain = await loadBrainDigest(supabase, user.id).catch(() => null)
+    if (brain?.block) userPrompt += `\n\n${brain.block.slice(0, 2500)}\nUse this only to decide which real strengths in the CV to bring forward and how to phrase advice. Never add experience that is not in the CV, and never mention personality types in CV wording.`
 
     // Clip job description if accidentally sent (not used in review, kept for compat)
     if (typeof body.jobDescription === 'string' && body.jobDescription.length > MAX_JD_CHARS) {

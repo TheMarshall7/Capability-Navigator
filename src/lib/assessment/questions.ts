@@ -65,6 +65,10 @@ export const LIKES_SCALE: { id: string; label: string; value: number }[] = [
   { id: 'like', label: 'Like', value: 100 },
 ]
 
+const firstChip = (v: unknown) => (Array.isArray(v) && typeof v[0] === 'string' ? v[0] : '')
+const knowsType = (a: Answers) => !!firstChip(a.a_mbti)
+const knowsEnneagram = (a: Answers) => !!firstChip(a.a_enneagram)
+
 const MBTI_TYPES = ['INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP']
 
 /** Style axes run from -1 to +1. Labels are [negative end, positive end]. */
@@ -103,6 +107,8 @@ export interface Question {
   /** grid: label is the statement. pairs: label is option A, b is option B */
   items?: { id: string; label: string; b?: string }[]
   scale?: string[]
+  /** hide this screen when it returns true (e.g. they already entered their type) */
+  skipIf?: (a: Answers) => boolean
   /** example: extra fields to collect */
   detail?: { name: string; label: string }[]
 }
@@ -173,29 +179,28 @@ export const QUESTIONS: Question[] = [
     { id: 'show', label: 'Showing or demonstrating it', effect: { dims: { cr: 60 }, style: { abstract: -0.5 } } },
     { id: 'visual', label: 'Drawing or sketching it', effect: { dims: { cr: 75 }, interests: { create: 60 } } }] },
   { id: 'a_own', section: 'style', type: 'scale', prompt: 'How much do you like owning a piece of work from start to finish?', ends: ['Prefer clear instructions', 'Love full ownership'], feeds: { dims: { le: 1, ex: 0.6 }, style: { team: -0.5 } } },
-  // Self-reported types: recorded in the person's own words only. Never scored, never used to match careers.
-  { id: 'a_mbti', section: 'style', type: 'chips', max: 1, optional: true, prompt: 'Optional: do you already know your Myers-Briggs (MBTI®) type?',
-    help: 'Only if you got a type from an official MBTI® test or elsewhere. You’ll take our own four-letter test in the next part, so skip this if you don’t know.',
-    options: MBTI_TYPES.map(t => ({ id: t, label: t })) },
-  { id: 'a_enneagram', section: 'style', type: 'chips', max: 1, optional: true, prompt: 'Optional: do you already know your Enneagram type?',
-    help: 'Same as above: only if you already know it. It is never scored or used to choose careers.',
-    options: Array.from({ length: 9 }, (_, i) => ({ id: String(i + 1), label: `Type ${i + 1}` })) },
-
   // ── Personality: Big Five (Mini-IPIP, public domain) + original Enneagram statements ──
+  { id: 'a_mbti', section: 'personality', type: 'chips', max: 1, optional: true, prompt: 'Do you already know your four-letter type?',
+    help: 'If you know it from the official MBTI® or another test, pick it and we’ll skip our test. If not, skip this and take our short test next: it tells you yours.',
+    options: MBTI_TYPES.map(t => ({ id: t, label: t })) },
   ...TYPE_SCREENS_CORE.map((items, i): Question => ({
-    id: `p_type${i + 1}`, section: 'personality', type: 'pairs', items: items.map(t => ({ id: t.id, label: t.a, b: t.b })),
+    id: `p_type${i + 1}`, section: 'personality', type: 'pairs', skipIf: knowsType, items: items.map(t => ({ id: t.id, label: t.a, b: t.b })),
     prompt: i === 0 ? 'Which sounds more like you? Pick one from each pair.' : `Which sounds more like you? (${i + 1} of ${TYPE_SCREENS_CORE.length})`,
     help: i === 0 ? 'Go with your first instinct about how you usually are, not how you’d like to be. Neither answer is better. This gives your four-letter type.' : 'If both fit, pick the one that’s true more often.',
   })),
   ...TYPE_SCREENS_EXTRA.map((items, i): Question => ({
-    id: `p_type${TYPE_SCREENS_CORE.length + i + 1}`, section: 'personality', type: 'pairs', optional: true, items: items.map(t => ({ id: t.id, label: t.a, b: t.b })),
+    id: `p_type${TYPE_SCREENS_CORE.length + i + 1}`, section: 'personality', type: 'pairs', optional: true, skipIf: knowsType, items: items.map(t => ({ id: t.id, label: t.a, b: t.b })),
     prompt: i === 0 ? 'Optional: 33 more pairs for a more precise four-letter type' : `More pairs (${i + 1} of ${TYPE_SCREENS_EXTRA.length}), optional`,
     help: i === 0 ? 'Worth doing if any of your letters might be close to 50/50. Skip if you’re short on time.' : 'Same as before: pick the one that’s true more often.',
   })),
   { id: 'p_b5a', section: 'personality', type: 'grid', prompt: 'How accurately does each statement describe you?', help: 'Describe yourself as you generally are now, not as you wish to be. Go with your first reaction.', items: BIG5_ITEMS.slice(0, 10), scale: BIG5_SCALE },
   { id: 'p_b5b', section: 'personality', type: 'grid', prompt: 'And these ones?', help: 'Describe yourself as you generally are now, compared with other people you know of your age.', items: BIG5_ITEMS.slice(10), scale: BIG5_SCALE },
+  { id: 'a_enneagram', section: 'personality', type: 'chips', max: 1, optional: true, prompt: 'Do you already know your Enneagram type?',
+    help: 'Pick it and we’ll skip our Enneagram check. If not, skip this and take the check next.',
+    options: Array.from({ length: 9 }, (_, i) => ({ id: String(i + 1), label: `Type ${i + 1}` })) },
+
   ...ENNEAGRAM_SCREENS.map((items, i): Question => ({
-    id: `p_enn${i + 1}`, section: 'personality', type: 'grid', optional: true, items, scale: ENNEAGRAM_SCALE,
+    id: `p_enn${i + 1}`, section: 'personality', type: 'grid', optional: true, skipIf: knowsEnneagram, items, scale: ENNEAGRAM_SCALE,
     prompt: i === 0 ? 'Optional: a short Enneagram check. How much is each statement like you?' : `Enneagram check, part ${i + 1} of 3`,
     help: i === 0 ? 'This gives your Enneagram type and wing. It is for reflection and coaching, and never changes which careers we suggest. Skip it if you prefer.' : 'Think about what you are like most of the time, especially under a bit of pressure.',
   })),
@@ -258,7 +263,10 @@ export const QUESTIONS: Question[] = [
   { id: 'e_never', section: 'preferences', type: 'chips', prompt: 'Any industries you would never consider?', optional: true, options: ['Sales', 'Finance', 'Healthcare', 'Hospitality', 'Retail', 'Construction', 'Technology', 'Education', 'Public sector', 'Manufacturing', 'Charity sector', 'Gambling', 'Defence'].map(l => ({ id: l, label: l })) },
 ]
 
-export const ASSESSMENT_VERSION = 'ycda-1.3'
+export const ASSESSMENT_VERSION = 'ycda-1.4'
+
+/** True when this screen is shown for these answers. */
+export const isShown = (q: Question, a: Answers) => !q.skipIf?.(a)
 export const questionsFor = (s: SectionId) => QUESTIONS.filter(q => q.section === s)
 
 export type ExampleAnswer = Record<string, string>

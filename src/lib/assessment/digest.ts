@@ -64,7 +64,7 @@ export function assessmentDigest(rec: AssessmentRecord | null | undefined): stri
   if (pers?.type) {
     const t = pers.type
     const axes = Object.values(t.percents).map(pc => { const [[l1, v1], [l2, v2]] = Object.entries(pc); const w = v1 >= 50 ? l1 : l2; return `${w} ${Math.max(v1, v2)}% (${LETTER_MEANING[w]})${Math.abs(v1 - 50) <= 6 ? ', close to balanced' : ''}` })
-    lines.push(`Four-letter type: ${t.code} from ${t.answered} forced-choice pairs (an MBTI-style self-assessment, not the official MBTI): ${axes.join('; ')}. Use it to inform working-style fit and how you advise (e.g. how they recharge, take in information, decide and plan). It should not on its own rule a career in or out.`)
+    lines.push(`Four-letter type: ${t.code} ${t.source === 'self' ? '(they entered it themselves; letter strengths unknown)' : `from ${t.answered} forced-choice pairs (an MBTI-style self-assessment, not the official MBTI): ${axes.join('; ')}`}. Use it to inform working-style fit and how you advise (e.g. how they recharge, take in information, decide and plan). It should not on its own rule a career in or out.`)
   }
   if (pers?.bigFive) {
     const traits = pers.bigFive.map(t => `${t.name} ${t.compared === 'average' ? 'about average' : `${t.compared} than most`} (${t.compared === 'lower' ? TRAITS[t.trait].low : t.compared === 'higher' ? TRAITS[t.trait].high : 'balanced'})`)
@@ -72,16 +72,15 @@ export function assessmentDigest(rec: AssessmentRecord | null | undefined): stri
   }
   if (pers?.enneagram) {
     const e = pers.enneagram, t = ENNEAGRAM_TYPES[e.type]
-    lines.push(`Enneagram (short Youbility check, for reflection): ${enneagramLabel(e)} ${t.name}, driven by ${t.core}; at work: ${t.atWork}; watch for: ${t.watch}${e.close ? `; close to Type ${e.close}` : ''}. Use it for motivation, encouragement and how you frame setbacks, never to add, remove or rank careers.`)
+    lines.push(`Enneagram (${e.source === 'self' ? 'they entered it themselves' : 'short Youbility check'}): ${enneagramLabel(e)} ${t.name}, driven by ${t.core}; at work: ${t.atWork}; watch for: ${t.watch}${e.close ? `; close to Type ${e.close}` : ''}. Use it for motivation, encouragement and how you frame setbacks. It only nudges career matching slightly (through what motivates them), so don't rule careers in or out on it.`)
   }
 
+  // Only when they entered a type AND took the test and the two disagree
   const mbti = one(a, 'a_mbti'), enn = one(a, 'a_enneagram')
-  if (mbti || enn) {
-    const parts: string[] = []
-    if (mbti) parts.push(`Myers-Briggs ${mbti} (${mbti.split('').map(l => MBTI_NOTES[l]).filter(Boolean).join('; ')})`)
-    if (enn) parts.push(`Enneagram Type ${enn} (${ENNEAGRAM_NOTES[enn] ?? ''})`)
-    lines.push(`Types they identify with (self-reported, not measured): ${parts.join('; ')}. Use these to shape HOW you advise: tone, how you frame networking, interviews, pace and motivation; and you may use their type's language when it helps. Do NOT use them to add, remove or rank careers, and if they conflict with the measured results above, follow the measured results.`)
-  }
+  const parts: string[] = []
+  if (mbti && pers?.type?.source === 'test' && pers.type.code !== mbti) parts.push(`they identify as ${mbti} (${mbti.split('').map(l => MBTI_NOTES[l]).filter(Boolean).join('; ')}), but our test gave ${pers.type.code}`)
+  if (enn && pers?.enneagram?.source === 'test' && String(pers.enneagram.type) !== enn) parts.push(`they identify as Enneagram Type ${enn} (${ENNEAGRAM_NOTES[enn] ?? ''}), but our check gave Type ${pers.enneagram.type}`)
+  if (parts.length) lines.push(`Type they already knew: ${parts.join('; ')}. Use the test result for matching; you may use their own label when talking to them, and if it comes up, say they may sit between the two.`)
 
   if (!lines.length) return ''
   return `FROM THEIR CAREER DISCOVERY ASSESSMENT${rec?.completedAt ? ` (${rec.completedAt.slice(0, 10)})` : ' (in progress)'}:\n${lines.map(l => `- ${l}`).join('\n')}`

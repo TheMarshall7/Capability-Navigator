@@ -38,6 +38,12 @@ function resolveTitle(input: string): string | null {
   return null
 }
 
+/** The library career for a free-text job title ("Senior Data Analyst" → Data Analyst), or null. */
+export function careerForTitle(input: string) {
+  const title = resolveTitle(input)
+  return title ? CAREERS.find(c => c.title === title) ?? null : null
+}
+
 /** Reference pay for a career or free-text job title, or null when there is no sourced match. */
 export function referencePayFor(titleOrCareer: string): CareerRefPay | null {
   const title = resolveTitle(titleOrCareer)

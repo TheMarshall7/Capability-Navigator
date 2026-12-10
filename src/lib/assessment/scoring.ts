@@ -4,7 +4,8 @@
 
 import { DIMENSIONS, HOLLAND, LIKES_ITEMS, LIKES_SCALE, QUESTIONS, hollandCode, type Answers, type Dim, type Effect, type ExampleAnswer, type Interest, type StyleAxis } from './questions'
 import { CAREERS, type Career } from './careers'
-import { B5_NORMS, bigFive, personality } from './personality'
+import { B5_NORMS, bigFive, personality, type PersonalityResults } from './personality'
+import { hollandCongruence, motivationFit, personProfile, personalityFit, type MotivationInput } from './fit'
 
 const DIM_KEYS = Object.keys(DIMENSIONS) as Dim[]
 const INTEREST_KEYS: Interest[] = ['help', 'build', 'analyse', 'create', 'organise', 'lead']
@@ -19,6 +20,11 @@ export interface SelfProfile {
   interests: Record<Interest, number>
   style: Record<StyleAxis, number>
   tags: string[]
+  /** measured or entered personality (Big Five, four-letter type, Enneagram) */
+  personality: PersonalityResults | null
+  /** whether they answered any interest questions (otherwise the Holland code means little) */
+  hasInterests: boolean
+  motivation: MotivationInput
 }
 
 /** Self-reported profile from multiple-choice, scale and frequency answers. */
@@ -74,7 +80,8 @@ export function selfProfile(answers: Answers): SelfProfile {
   }
 
   // The four-letter pairs test shapes the same axes (E → collaborative, P → flexible, N → conceptual)
-  const type = personality(answers)?.type
+  const pers = personality(answers)
+  const type = pers?.type
   if (type) {
     push(st.team, (type.percents.EI.E - 50) / 50, 2, 'Personality: four-letter type')
     push(st.flexible, (type.percents.JP.P - 50) / 50, 2, 'Personality: four-letter type')
@@ -88,6 +95,14 @@ export function selfProfile(answers: Answers): SelfProfile {
     interests,
     style: Object.fromEntries(AXES.map(k => [k, st[k].w ? Math.max(-1, Math.min(1, st[k].sum / st[k].w)) : 0])) as Record<StyleAxis, number>,
     tags,
+    personality: pers,
+    hasInterests: Object.values(it).some(x => x.w > 0),
+    motivation: {
+      values: Array.isArray(answers.c_values) ? (answers.c_values as string[]) : [],
+      more: Array.isArray(answers.c_more) ? (answers.c_more as string[]) : [],
+      less: Array.isArray(answers.c_less) ? (answers.c_less as string[]) : [],
+      enneagram: pers?.enneagram?.type ?? null,
+    },
   }
 }
 
@@ -160,14 +175,15 @@ export function constraintsFrom(a: Answers): Constraints {
 // ── Matching ─────────────────────────────────────────────────────────────────
 
 export const MATCH_WEIGHTS = {
-  capabilities: { weight: 0.35, label: 'Transferable capabilities' },
-  experience: { weight: 0.25, label: 'Demonstrated experience' },
-  interests: { weight: 0.2, label: 'Interests and motivations' },
-  style: { weight: 0.1, label: 'Working-style fit' },
+  capabilities: { weight: 0.3, label: 'Transferable capabilities' },
+  experience: { weight: 0.2, label: 'Demonstrated experience' },
+  interests: { weight: 0.15, label: 'Interests (Holland code)' },
+  style: { weight: 0.15, label: 'Working style and personality' },
+  values: { weight: 0.1, label: 'Values and motivation' },
   constraints: { weight: 0.1, label: 'Practical constraints' },
 } as const
 export type MatchFactor = keyof typeof MATCH_WEIGHTS
-export const MATCH_METHOD = 'Match = 35% transferable capabilities + 25% demonstrated experience + 20% interests + 10% working style + 10% practical constraints. Starting weights, refined with real outcomes.'
+export const MATCH_METHOD = 'Match = 30% transferable capabilities + 20% demonstrated experience + 15% interests (Holland code) + 15% working style and personality + 10% values and motivation + 10% practical constraints. Starting weights, refined with real outcomes.'
 
 const INDUSTRY_ALIASES: Record<string, string[]> = {
   Sales: ['Sales'], Finance: ['Finance'], Healthcare: ['Health and care'], Hospitality: ['Hospitality', 'Travel'], Retail: ['Retail and services'],
@@ -178,7 +194,7 @@ const INDUSTRY_ALIASES: Record<string, string[]> = {
 export interface PreMatch {
   career: Career
   factors: Record<Exclude<MatchFactor, 'experience'>, number>
-  notes: { capabilities: string; interests: string; style: string; constraints: string }
+  notes: { capabilities: string; interests: string; style: string; values: string; constraints: string }
   pre: number
 }
 
@@ -186,6 +202,8 @@ const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)))
 
 export function preMatch(dims: DimResult[], self: SelfProfile, k: Constraints): PreMatch[] {
   const banned = new Set(k.never.flatMap(n => INDUSTRY_ALIASES[n] ?? [n]))
+  const yourCode = hollandProfile(self.interests).code
+  const person = personProfile(self.personality)
   return CAREERS.filter(c => !banned.has(c.industry)).map(c => {
     // Capabilities = coverage (do you meet what the role needs?) + shape (does the
     // role lean on the same strengths you lean on?) + utilisation (does it use them?)
@@ -211,10 +229,19 @@ export function preMatch(dims: DimResult[], self: SelfProfile, k: Constraints): 
     // Interests: the role's main kind of work counts most
     const [primary, ...rest] = c.interests
     const rawInterest = self.interests[primary] * 0.65 + (rest.length ? rest.reduce((x, i) => x + self.interests[i], 0) / rest.length : self.interests[primary]) * 0.35
-    const interests = clamp(((rawInterest - 25) / 75) * 100)
+    const rated = clamp(((rawInterest - 25) / 75) * 100)
+    // Holland congruence on the hexagon: neighbouring interest types count partly
+    const congruence = self.hasInterests ? hollandCongruence(yourCode, c.interests) : rated
+    const interests = clamp(rated * 0.5 + congruence * 0.5)
 
     const axisFit = AXES.map(a => 1 - Math.abs(self.style[a] - c.style[a]) / 2)
-    const style = clamp(((axisFit.reduce((x, y) => x + y, 0) / AXES.length) - 0.4) / 0.6 * 100)
+    const axisScore = clamp(((axisFit.reduce((x, y) => x + y, 0) / AXES.length) - 0.4) / 0.6 * 100)
+    // Personality: the role's expected trait profile vs theirs (Big Five + four-letter type)
+    const pFit = personalityFit(person, c)
+    const style = pFit ? clamp(axisScore * 0.5 + pFit.score * 0.5) : axisScore
+
+    const mFit = motivationFit(self.motivation, c)
+    const values = mFit ? mFit.score : 50
 
     let constraints = 100
     const cNotes: string[] = []
@@ -226,18 +253,18 @@ export function preMatch(dims: DimResult[], self: SelfProfile, k: Constraints): 
     if (k.payCut === 'no' && c.months[0] >= 9) { constraints -= 15; cNotes.push('may need time on lower pay while you retrain') }
     constraints = clamp(constraints)
 
-    const pre = clamp((capabilities * 0.35 + interests * 0.2 + style * 0.1 + constraints * 0.1) / 0.75)
+    const pre = clamp((capabilities * 0.3 + interests * 0.15 + style * 0.15 + values * 0.1 + constraints * 0.1) / 0.8)
     const topInterest = c.interests.map(i => `${HOLLAND[i].name} (${self.interests[i]})`).join(', ')
-    const yourCode = hollandProfile(self.interests).code
     const roleCode = hollandCode(c.interests)
     const shared = roleCode.split('').filter(l => yourCode.includes(l))
     return {
       career: c,
-      factors: { capabilities, interests, style, constraints },
+      factors: { capabilities, interests, style, values, constraints },
       notes: {
         capabilities: shortfalls.length ? `Stretch areas: ${shortfalls.join(', ')}.` : used / total > 0.85 ? 'Uses most of what you can do, and you cover what it needs.' : 'You cover what it needs, though it may not use all your strengths.',
         interests: `Role interest code ${roleCode}, yours ${yourCode}${shared.length ? ` (shared: ${shared.join(', ')})` : ''}. Uses the kinds of work you rated: ${topInterest}.`,
-        style: style >= 75 ? 'Suits how you like to work.' : style >= 55 ? 'Partly suits how you like to work.' : 'Works quite differently from how you prefer.',
+        style: `${style >= 75 ? 'Suits how you like to work.' : style >= 55 ? 'Partly suits how you like to work.' : 'Works quite differently from how you prefer.'}${pFit?.good.length ? ` Your personality fits: you’re ${pFit.good.join(' and ')}.` : ''}${pFit?.stretch.length ? ` Stretch: it needs you to be more ${pFit.stretch.join(' and ')} than you naturally are.` : ''}`,
+        values: mFit ? `${mFit.good.length ? `Offers ${mFit.good.join(' and ')}.` : 'Offers some of what you value.'}${mFit.poor.length ? ` Doesn’t offer: ${mFit.poor.join(', ')}.` : ''}` : 'No values given yet.',
         constraints: cNotes.length ? `This role ${cNotes.join('; ')}.` : 'Fits your time, retraining and location needs.',
       },
       pre,

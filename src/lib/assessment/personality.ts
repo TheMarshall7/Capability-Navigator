@@ -11,7 +11,7 @@
 //    research base, so it is for reflection and coaching only, never career matching.
 
 import type { Answers, ExampleAnswer } from './questions'
-import { scoreType, type TypeResult } from './type-items'
+import { scoreType, selfType, type TypeResult } from './type-items'
 
 // ── Big Five ────────────────────────────────────────────────────────────────
 
@@ -148,6 +148,8 @@ export interface EnneagramResult {
   /** second-highest type, when it is close */
   close: number | null
   scores: { type: number; score: number }[]
+  /** 'test' = from the statements; 'self' = they entered a type they already knew */
+  source?: 'test' | 'self'
 }
 
 const neighbours = (t: number) => [t === 1 ? 9 : t - 1, t === 9 ? 1 : t + 1]
@@ -165,7 +167,7 @@ export function enneagram(a: Answers): EnneagramResult | null {
   const [w1, w2] = neighbours(top.type).map(t => scores.find(s => s.type === t)!)
   const wing = w1.score === w2.score ? null : (w1.score > w2.score ? w1 : w2).type
   const close = scores[1].score >= top.score - 5 ? scores[1].type : null
-  return { type: top.type, name: ENNEAGRAM_TYPES[top.type].name, wing, close, scores }
+  return { type: top.type, name: ENNEAGRAM_TYPES[top.type].name, wing, close, scores, source: 'test' }
 }
 
 export function enneagramLabel(r: EnneagramResult): string {
@@ -187,9 +189,13 @@ export function personality(a: Answers): PersonalityResults | null {
   const enn = enneagram(a)
   const pairs: Record<string, string> = {}
   for (let i = 1; i <= 9; i++) Object.assign(pairs, asGrid(a[`p_type${i}`]))
-  const type = scoreType(pairs)
-  if (!b5 && !enn && !type) return null
-  return { type, bigFive: b5, style: fourLetter(b5), enneagram: enn }
+  const chip = (v: unknown) => (Array.isArray(v) && typeof v[0] === 'string' ? v[0] : '')
+  // A type they already knew counts the same way as a tested one; the test wins if they did both
+  const type = scoreType(pairs) ?? selfType(chip(a.a_mbti))
+  const knownEnn = Number(chip(a.a_enneagram))
+  const ennResult = enn ?? (knownEnn >= 1 && knownEnn <= 9 ? { type: knownEnn, name: ENNEAGRAM_TYPES[knownEnn].name, wing: null, close: null, scores: [], source: 'self' as const } : null)
+  if (!b5 && !ennResult && !type) return null
+  return { type, bigFive: b5, style: fourLetter(b5), enneagram: ennResult }
 }
 
 /** The four-letter code to show: the pairs test when taken, otherwise the Big Five estimate. */

@@ -5,6 +5,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { aiJson, contextBlock, getUserContext, baseSystem, type UserContext } from '@/lib/tools/server'
 import { escoSkillsForRole } from '@/lib/grounding'
 import { QUALITY_RUBRIC } from '@/lib/ai/quality'
+import { careerForTitle } from '@/lib/assessment/career-pay'
+import { combineDims, constraintsFrom, preMatch, selfProfile } from '@/lib/assessment/scoring'
+import type { AssessmentRecord } from '@/lib/assessment/report-types'
 import { distanceScore, fitScore, type ComponentKey, type CostBand, type MatchReport, type PathwayMatch } from './types'
 
 export interface PathwayRow {
@@ -90,12 +93,38 @@ For each pathway return:
 - summary: one plain-English sentence: the honest verdict.
 Be calibrated: most career changers score 35-75. Do not inflate.`
 
+/**
+ * Deterministic person fit for each pathway that maps to a library career: interests
+ * (Holland congruence), working style and personality, values and motivation. Same
+ * rules as the assessment's career matching. Empty when they haven't taken the assessment.
+ */
+async function assessmentFit(supabase: SupabaseClient, userId: string, titles: string[]) {
+  const { data } = await supabase.from('user_items').select('data').eq('user_id', userId).eq('kind', 'assessment')
+    .order('created_at', { ascending: false }).limit(1).maybeSingle()
+  const answers = (data?.data as AssessmentRecord | undefined)?.answers
+  const out = new Map<string, { score: number; reason: string }>()
+  if (!answers || !Object.keys(answers).length) return out
+  const self = selfProfile(answers)
+  const all = preMatch(combineDims(self, {}), self, { ...constraintsFrom(answers), never: [] })
+  for (const t of titles) {
+    const career = careerForTitle(t)
+    const m = career && all.find(x => x.career.id === career.id)
+    if (!m) continue
+    const score = Math.round(m.factors.interests * 0.35 + m.factors.style * 0.35 + m.factors.values * 0.3)
+    out.set(t, { score, reason: `Assessment fit ${score}: ${m.notes.interests.split('. Uses')[0]}. ${m.notes.style} ${m.notes.values}` })
+  }
+  return out
+}
+
 export async function generateReport(supabase: SupabaseClient, userId: string): Promise<{ ok: true; report: MatchReport } | { ok: false; error: string }> {
   const [ctx, pathways] = await Promise.all([getUserContext(supabase, userId), loadPathways(supabase, userId)])
   if (!pathways.length) return { ok: false, error: 'No pathways yet. Complete your capability profile first.' }
   const list = pathways.slice(0, 8)
 
-  const escos = await Promise.all(list.map(p => escoSkillsForRole(p.title).catch(() => null)))
+  const [escos, personFit] = await Promise.all([
+    Promise.all(list.map(p => escoSkillsForRole(p.title).catch(() => null))),
+    assessmentFit(supabase, userId, list.map(p => p.title)).catch(() => new Map<string, { score: number; reason: string }>()),
+  ])
   // One small call per pathway, all in parallel: much faster than one big call
   const system = `${baseSystem(ctx.country)}
 
@@ -140,7 +169,12 @@ ${person}`,
     if (!p || matches.some(m => m.pathwayId === p.id)) continue
     const components = (['skills', 'experience', 'qualifications', 'fit'] as ComponentKey[]).map(key => {
       const c = (raw[key] || {}) as Record<string, unknown>
-      return { key, score: Math.max(0, Math.min(100, Math.round(num(c.score, 50)))), reason: str(c.reason) }
+      const ai = Math.max(0, Math.min(100, Math.round(num(c.score, 50))))
+      const algo = key === 'fit' ? personFit.get(p.title) : undefined
+      // Fit = half the AI's read of goals and constraints, half the fixed-rule assessment fit
+      return algo
+        ? { key, score: Math.round(ai * 0.5 + algo.score * 0.5), reason: `${str(c.reason)} ${algo.reason}`.trim() }
+        : { key, score: ai, reason: str(c.reason) }
     })
     const ev = Array.isArray(raw.evidence) ? (raw.evidence as Record<string, unknown>[]) : []
     const base = {
@@ -169,6 +203,7 @@ ${person}`,
 
   const sources = ['Your profile, CV and Youbility memory']
   if (escos.some(Boolean)) sources.push('Official skills lists (ESCO)')
+  if (personFit.size) sources.push('Your Career Discovery Assessment (interests, personality, values)')
   const report: MatchReport = { generatedAt: new Date().toISOString(), inputHash: inputHash(ctx, pathways), matches, sources }
 
   // Save the report, then re-rank: the explained score becomes the pathway's overlap everywhere in the app

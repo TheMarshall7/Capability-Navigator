@@ -8,7 +8,7 @@ import { clsx } from 'clsx'
 import { Btn } from '@/components/ui/Btn'
 import { QuestionInput } from '@/components/assessment/QuestionInput'
 import { useItems } from '@/lib/use-items'
-import { ASSESSMENT_VERSION, QUESTIONS, SECTIONS, isAnswered, type Answer, type Answers, type SectionId } from '@/lib/assessment/questions'
+import { ASSESSMENT_VERSION, QUESTIONS, SECTIONS, isAnswered, isShown, type Answer, type Answers, type SectionId } from '@/lib/assessment/questions'
 import type { AssessmentRecord } from '@/lib/assessment/report-types'
 
 const SECTION_ICON: Record<SectionId, React.ReactNode> = {
@@ -33,7 +33,8 @@ export default function AssessmentPage() {
     hydrated.current = true
     if (rec && !rec.data.completedAt) {
       setAnswers(rec.data.answers || {})
-      const at = QUESTIONS.findIndex(q => !isAnswered(q, rec.data.answers?.[q.id]) && !q.optional)
+      const a = rec.data.answers || {}
+      const at = QUESTIONS.findIndex(q => isShown(q, a) && !isAnswered(q, a[q.id]) && !q.optional)
       setIndex(at === -1 ? QUESTIONS.length : Math.max(0, at))
     }
   }, [store.mode, rec])
@@ -53,7 +54,7 @@ export default function AssessmentPage() {
 
   const q = index >= 0 && index < QUESTIONS.length ? QUESTIONS[index] : null
   const sectionIdx = q ? SECTIONS.findIndex(s => s.id === q.section) : -1
-  const sectionQs = q ? QUESTIONS.filter(x => x.section === q.section) : []
+  const sectionQs = q ? QUESTIONS.filter(x => x.section === q.section && (x === q || isShown(x, answers))) : []
   const posInSection = q ? sectionQs.indexOf(q) : 0
   const answeredCount = useMemo(() => QUESTIONS.filter(x => isAnswered(x, answers[x.id])).length, [answers])
   const progress = Math.round((Math.max(0, index) / QUESTIONS.length) * 100)
@@ -64,7 +65,16 @@ export default function AssessmentPage() {
     setAnswers(next)
     persist(next, q.section)
   }
-  const go = (delta: number) => { setDir(delta); setIndex(i => Math.max(0, Math.min(QUESTIONS.length, i + delta))); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+  /** Move to the next screen that applies (screens are hidden when, say, they already entered their type). */
+  const go = (delta: number) => {
+    setDir(delta)
+    setIndex(i => {
+      let n = i + delta
+      while (n >= 0 && n < QUESTIONS.length && !isShown(QUESTIONS[n], answers)) n += delta
+      return Math.max(0, Math.min(QUESTIONS.length, n))
+    })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
   const canNext = !q || q.optional || q.type === 'cv' || isAnswered(q, answers[q.id])
 
   // Auto-advance on single choice and scales, like a conversation
@@ -149,7 +159,7 @@ export default function AssessmentPage() {
 
   // ── Review ──
   if (index >= QUESTIONS.length) {
-    const missing = QUESTIONS.filter(x => !x.optional && x.type !== 'cv' && !isAnswered(x, answers[x.id]))
+    const missing = QUESTIONS.filter(x => isShown(x, answers) && !x.optional && x.type !== 'cv' && !isAnswered(x, answers[x.id]))
     return (
       <div className="page-shell-medium">
         <div className="card p-6 sm:p-8 text-center">

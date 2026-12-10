@@ -146,6 +146,8 @@ export interface TypeResult {
   answered: number
   /** true when all 93 were answered, false for the short version */
   full: boolean
+  /** 'test' = from the pairs; 'self' = they entered a type they already knew (percentages are estimates) */
+  source?: 'test' | 'self'
 }
 
 /** Same scoring as mbti-lab: count per letter, percentage per axis, 50% or more wins (ties go to E, N, F, J). */
@@ -167,5 +169,19 @@ export function scoreType(answers: Record<string, string>): TypeResult | null {
     JP: { J: pct(s.J, s.P), P: pct(s.P, s.J) },
   }
   const code = (percents.EI.E >= 50 ? 'E' : 'I') + (percents.NS.N >= 50 ? 'N' : 'S') + (percents.FT.F >= 50 ? 'F' : 'T') + (percents.JP.J >= 50 ? 'J' : 'P')
-  return { code, percents, answered, full: answered === TYPE_ITEMS.length }
+  return { code, percents, answered, full: answered === TYPE_ITEMS.length, source: 'test' }
+}
+
+/** A type they entered themselves. Strength is unknown, so each letter counts as a moderate 65%. */
+export function selfType(code: string): TypeResult | null {
+  if (!/^[EI][NS][FT][JP]$/.test(code)) return null
+  const side = (on: boolean) => (on ? 65 : 35)
+  return {
+    code,
+    percents: {
+      EI: { E: side(code[0] === 'E'), I: side(code[0] === 'I') }, NS: { N: side(code[1] === 'N'), S: side(code[1] === 'S') },
+      FT: { F: side(code[2] === 'F'), T: side(code[2] === 'T') }, JP: { J: side(code[3] === 'J'), P: side(code[3] === 'P') },
+    },
+    answered: 0, full: false, source: 'self',
+  }
 }
