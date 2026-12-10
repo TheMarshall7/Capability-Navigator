@@ -9,6 +9,7 @@ import { DIMENSIONS, STYLE_AXES, type Answers, type StyleAxis } from './question
 import { hollandProfile, selfProfile } from './scoring'
 import type { AssessmentRecord } from './report-types'
 import { ENNEAGRAM_TYPES, LETTER_MEANING, TRAITS, enneagramLabel, fourLetterCode, personality } from './personality'
+import { DISC_STYLES } from './disc'
 
 const MBTI_NOTES: Record<string, string> = {
   E: 'says they recharge around people', I: 'says they recharge with time alone',
@@ -70,16 +71,22 @@ export function assessmentDigest(rec: AssessmentRecord | null | undefined): stri
     const traits = pers.bigFive.map(t => `${t.name} ${t.compared === 'average' ? 'about average' : `${t.compared} than most`} (${t.compared === 'lower' ? TRAITS[t.trait].low : t.compared === 'higher' ? TRAITS[t.trait].high : 'balanced'})`)
     lines.push(`Personality, measured (Big Five): ${traits.join('; ')}. ${pers.type ? '' : `Four-letter style ${pers.style?.code} (estimated from the Big Five, not an MBTI result). `}This is real evidence about how they work: let it inform working-style fit, which roles and environments suit them, and how you advise. Never present a trait as a weakness or a reason they can't do something. Use emotional sensitivity only to pace and frame advice (e.g. prepare them for rejection), never mention it to them unprompted.`)
   }
+  if (pers?.disc) {
+    const d = pers.disc, s = DISC_STYLES[d.primary]
+    const how = d.source === 'self' ? 'they entered it themselves' : d.source === 'bigfive' ? 'estimated from the Big Five' : `from 28 most/least word groups: D ${d.scores.D}, I ${d.scores.I}, S ${d.scores.S}, C ${d.scores.C}`
+    lines.push(`DISC-style (${how}; not Everything DiSC): ${d.code} ${d.name}, mostly ${s.word}${d.secondary ? `, then ${DISC_STYLES[d.secondary].word}` : ''}. At their best: ${s.bestAt}; communicates ${s.communicates}; under pressure ${s.underPressure}; managed best with ${s.managedBy}. How to advise them: ${s.advise}${d.secondary ? ` Also: ${DISC_STYLES[d.secondary].advise.split('. ')[0]}.` : ''} Use it for interviews, outreach, networking, negotiation, manager and team-culture fit, and your own tone. It never adds, removes or ranks a career.`)
+  }
   if (pers?.enneagram) {
     const e = pers.enneagram, t = ENNEAGRAM_TYPES[e.type]
     lines.push(`Enneagram (${e.source === 'self' ? 'they entered it themselves' : 'short Youbility check'}): ${enneagramLabel(e)} ${t.name}, driven by ${t.core}; at work: ${t.atWork}; watch for: ${t.watch}${e.close ? `; close to Type ${e.close}` : ''}. Use it for motivation, encouragement and how you frame setbacks. It only nudges career matching slightly (through what motivates them), so don't rule careers in or out on it.`)
   }
 
   // Only when they entered a type AND took the test and the two disagree
-  const mbti = one(a, 'a_mbti'), enn = one(a, 'a_enneagram')
+  const mbti = one(a, 'a_mbti'), enn = one(a, 'a_enneagram'), dsc = one(a, 'a_disc')
   const parts: string[] = []
   if (mbti && pers?.type?.source === 'test' && pers.type.code !== mbti) parts.push(`they identify as ${mbti} (${mbti.split('').map(l => MBTI_NOTES[l]).filter(Boolean).join('; ')}), but our test gave ${pers.type.code}`)
   if (enn && pers?.enneagram?.source === 'test' && String(pers.enneagram.type) !== enn) parts.push(`they identify as Enneagram Type ${enn} (${ENNEAGRAM_NOTES[enn] ?? ''}), but our check gave Type ${pers.enneagram.type}`)
+  if (dsc && pers?.disc?.source === 'test' && pers.disc.code !== dsc) parts.push(`they identify as DISC ${dsc}, but our word groups gave ${pers.disc.code}`)
   if (parts.length) lines.push(`Type they already knew: ${parts.join('; ')}. Use the test result for matching; you may use their own label when talking to them, and if it comes up, say they may sit between the two.`)
 
   if (!lines.length) return ''
@@ -87,15 +94,17 @@ export function assessmentDigest(rec: AssessmentRecord | null | undefined): stri
 }
 
 /** Short tag for the Brain page so people can see what the AI is using. */
-export function assessmentSummary(rec: AssessmentRecord | null | undefined): { code?: string; mbti?: string; enneagram?: string } | null {
+export function assessmentSummary(rec: AssessmentRecord | null | undefined): { code?: string; mbti?: string; enneagram?: string; disc?: string } | null {
   const a = rec?.answers
   if (!a) return null
-  const out: { code?: string; mbti?: string; enneagram?: string } = {}
+  const out: { code?: string; mbti?: string; enneagram?: string; disc?: string } = {}
   if (a.c_likes || a.c_activity) out.code = hollandProfile(selfProfile(a).interests).code
   const pers = personality(a)
   const mbti = fourLetterCode(pers) ?? one(a, 'a_mbti'), enn = pers?.enneagram ? enneagramLabel(pers.enneagram) : one(a, 'a_enneagram')
   if (mbti) out.mbti = mbti
   if (enn) out.enneagram = enn
+  const dc = pers?.disc?.code ?? one(a, 'a_disc')
+  if (dc) out.disc = dc
   return Object.keys(out).length ? out : null
 }
 

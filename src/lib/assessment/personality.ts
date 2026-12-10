@@ -9,9 +9,12 @@
 //    It is NOT a Myers-Briggs (MBTI®) result and is never presented as one.
 // 3. Enneagram: original Youbility statements (5 per type), written for this app. Weak
 //    research base, so it is for reflection and coaching only, never career matching.
+// 4. DISC-style: original 28 most/least word groups (see disc.ts). How someone behaves
+//    with others at work; shapes how advice is given, never which careers are suggested.
 
 import type { Answers, ExampleAnswer } from './questions'
 import { scoreType, selfType, type TypeResult } from './type-items'
+import { disc as measureDisc, type DiscResult } from './disc'
 
 // ── Big Five ────────────────────────────────────────────────────────────────
 
@@ -182,6 +185,8 @@ export interface PersonalityResults {
   bigFive: TraitScore[] | null
   style: { code: string; letters: LetterResult[] } | null
   enneagram: EnneagramResult | null
+  /** DISC-style: test, entered, or estimated from the Big Five */
+  disc?: DiscResult | null
 }
 
 export function personality(a: Answers): PersonalityResults | null {
@@ -194,8 +199,9 @@ export function personality(a: Answers): PersonalityResults | null {
   const type = scoreType(pairs) ?? selfType(chip(a.a_mbti))
   const knownEnn = Number(chip(a.a_enneagram))
   const ennResult = enn ?? (knownEnn >= 1 && knownEnn <= 9 ? { type: knownEnn, name: ENNEAGRAM_TYPES[knownEnn].name, wing: null, close: null, scores: [], source: 'self' as const } : null)
-  if (!b5 && !ennResult && !type) return null
-  return { type, bigFive: b5, style: fourLetter(b5), enneagram: ennResult }
+  const discResult = measureDisc(a, b5)
+  if (!b5 && !ennResult && !type && !discResult) return null
+  return { type, bigFive: b5, style: fourLetter(b5), enneagram: ennResult, disc: discResult }
 }
 
 /** The four-letter code to show: the pairs test when taken, otherwise the Big Five estimate. */

@@ -5,6 +5,7 @@
 
 import { BIG5_ITEMS, BIG5_SCALE, ENNEAGRAM_SCALE, ENNEAGRAM_SCREENS } from './personality'
 import { TYPE_SCREENS_CORE, TYPE_SCREENS_EXTRA } from './type-items'
+import { DISC_CHOICES, DISC_SCREENS, type DiscGroup } from './disc'
 
 export type Dim = 'an' | 'cr' | 'so' | 'ex' | 'le' | 'ad'
 export type Interest = 'help' | 'build' | 'analyse' | 'create' | 'organise' | 'lead'
@@ -68,6 +69,7 @@ export const LIKES_SCALE: { id: string; label: string; value: number }[] = [
 const firstChip = (v: unknown) => (Array.isArray(v) && typeof v[0] === 'string' ? v[0] : '')
 const knowsType = (a: Answers) => !!firstChip(a.a_mbti)
 const knowsEnneagram = (a: Answers) => !!firstChip(a.a_enneagram)
+const knowsDisc = (a: Answers) => !!firstChip(a.a_disc)
 
 const MBTI_TYPES = ['INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP', 'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP']
 
@@ -87,7 +89,7 @@ export interface Effect {
 }
 export interface Option { id: string; label: string; effect?: Effect }
 
-export type QType = 'single' | 'multi' | 'rank' | 'scale' | 'frequency' | 'text' | 'example' | 'list' | 'cv' | 'chips' | 'likes' | 'grid' | 'pairs'
+export type QType = 'single' | 'multi' | 'rank' | 'scale' | 'frequency' | 'text' | 'example' | 'list' | 'cv' | 'chips' | 'likes' | 'grid' | 'pairs' | 'mostleast'
 
 export interface Question {
   id: string
@@ -107,6 +109,8 @@ export interface Question {
   /** grid: label is the statement. pairs: label is option A, b is option B */
   items?: { id: string; label: string; b?: string }[]
   scale?: string[]
+  /** mostleast: word groups; answers stored as { g1m: 'D', g1l: 'S', ... } */
+  groups?: DiscGroup[]
   /** hide this screen when it returns true (e.g. they already entered their type) */
   skipIf?: (a: Answers) => boolean
   /** example: extra fields to collect */
@@ -118,7 +122,7 @@ export type SectionId = 'background' | 'style' | 'personality' | 'strengths' | '
 export const SECTIONS: { id: SectionId; title: string; blurb: string; minutes: string; output: string }[] = [
   { id: 'background', title: 'Your background', blurb: 'What you have done so far: jobs, responsibilities, learning and life experience.', minutes: '4-6 min', output: 'Experience analysis and transferable skills map' },
   { id: 'style', title: 'How you like to work', blurb: 'How you prefer to think, decide, collaborate and handle change.', minutes: '3-4 min', output: 'Working-style profile' },
-  { id: 'personality', title: 'Your personality', blurb: 'Short statements about how you generally are. There are no right answers, and no type is better than another.', minutes: '10-14 min', output: 'Four-letter type, Big Five profile and Enneagram type' },
+  { id: 'personality', title: 'Your personality', blurb: 'Short statements about how you generally are. There are no right answers, and no type is better than another.', minutes: '14-19 min', output: 'Four-letter type, Big Five profile, DISC style and Enneagram type' },
   { id: 'strengths', title: 'What you can do', blurb: 'Real examples and how often you have done things. This is the heart of your profile.', minutes: '8-10 min', output: 'Evidence-based capability profile' },
   { id: 'interests', title: 'What drives you', blurb: 'The work that energises you, what you value and what you want more or less of.', minutes: '4-5 min', output: 'Motivation profile and Holland interest code' },
   { id: 'preferences', title: 'Your practical needs', blurb: 'Pay, location, time and retraining, so every suggestion is realistic.', minutes: '2-3 min', output: 'Career boundaries' },
@@ -195,6 +199,14 @@ export const QUESTIONS: Question[] = [
   })),
   { id: 'p_b5a', section: 'personality', type: 'grid', prompt: 'How accurately does each statement describe you?', help: 'Describe yourself as you generally are now, not as you wish to be. Go with your first reaction.', items: BIG5_ITEMS.slice(0, 10), scale: BIG5_SCALE },
   { id: 'p_b5b', section: 'personality', type: 'grid', prompt: 'And these ones?', help: 'Describe yourself as you generally are now, compared with other people you know of your age.', items: BIG5_ITEMS.slice(10), scale: BIG5_SCALE },
+  { id: 'a_disc', section: 'personality', type: 'chips', max: 1, optional: true, prompt: 'Do you already know your DISC style?',
+    help: 'If you’ve done a DISC profile at work, pick your main style (and second, if you had one) and we’ll skip our check. If not, skip this and take it next: it tells you yours.',
+    options: DISC_CHOICES },
+  ...DISC_SCREENS.map((groups, i): Question => ({
+    id: `p_disc${i + 1}`, section: 'personality', type: 'mostleast', skipIf: knowsDisc, groups,
+    prompt: i === 0 ? 'In each group, pick the word MOST like you and the word LEAST like you at work.' : `Most and least like you (${i + 1} of ${DISC_SCREENS.length})`,
+    help: i === 0 ? 'Think about how you usually behave with other people at work. All the words are positive, so go with your first reaction. This gives your DISC style.' : 'If two words both fit, pick the one that’s true more often.',
+  })),
   { id: 'a_enneagram', section: 'personality', type: 'chips', max: 1, optional: true, prompt: 'Do you already know your Enneagram type?',
     help: 'Pick it and we’ll skip our Enneagram check. If not, skip this and take the check next.',
     options: Array.from({ length: 9 }, (_, i) => ({ id: String(i + 1), label: `Type ${i + 1}` })) },
@@ -263,7 +275,7 @@ export const QUESTIONS: Question[] = [
   { id: 'e_never', section: 'preferences', type: 'chips', prompt: 'Any industries you would never consider?', optional: true, options: ['Sales', 'Finance', 'Healthcare', 'Hospitality', 'Retail', 'Construction', 'Technology', 'Education', 'Public sector', 'Manufacturing', 'Charity sector', 'Gambling', 'Defence'].map(l => ({ id: l, label: l })) },
 ]
 
-export const ASSESSMENT_VERSION = 'ycda-1.4'
+export const ASSESSMENT_VERSION = 'ycda-1.5'
 
 /**
  * Background questions a CV can answer. When we fill them from the person's CV, their ids
@@ -287,6 +299,7 @@ export function isAnswered(q: Question, a: Answer | undefined): boolean {
   if (a == null) return false
   if (q.type === 'example') return Object.values(a as ExampleAnswer).some(v => String(v || '').trim().length > 10)
   if (q.type === 'cv') return true
+  if (q.type === 'mostleast') { const v = a as ExampleAnswer; return (q.groups ?? []).filter(g => v[`${g.id}m`] && v[`${g.id}l`]).length >= Math.ceil((q.groups?.length ?? 0) * 0.8) }
   if (q.type === 'grid' || q.type === 'pairs') return Object.values(a as ExampleAnswer).filter(Boolean).length >= Math.ceil((q.items?.length ?? 0) * 0.8)
   if (q.type === 'likes') return Object.values(a as ExampleAnswer).filter(Boolean).length >= Math.ceil(LIKES_ITEMS.length / 2)
   if (Array.isArray(a)) return a.filter(Boolean).length > 0

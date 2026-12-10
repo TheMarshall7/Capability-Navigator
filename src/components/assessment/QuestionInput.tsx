@@ -184,6 +184,50 @@ export function QuestionInput({ q, value, onChange }: { q: Question; value: Answ
         </div>
       )
     }
+    case 'mostleast': {
+      const val = value && typeof value === 'object' && !Array.isArray(value) ? (value as ExampleAnswer) : {}
+      const groups = q.groups ?? []
+      const done = groups.filter(g => val[`${g.id}m`] && val[`${g.id}l`]).length
+      const need = Math.ceil(groups.length * 0.8)
+      const pick = (gid: string, side: 'm' | 'l', letter: string) => {
+        const other = side === 'm' ? 'l' : 'm'
+        const next = { ...val, [`${gid}${side}`]: val[`${gid}${side}`] === letter ? '' : letter }
+        // the same word can't be both most and least like you
+        if (next[`${gid}${other}`] === letter) next[`${gid}${other}`] = ''
+        onChange(next)
+      }
+      return (
+        <div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {groups.map((g, n) => {
+              const m = val[`${g.id}m`], l = val[`${g.id}l`]
+              const complete = !!(m && l)
+              return (
+                <motion.div key={g.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: n * 0.04 }}
+                  className={clsx('rounded-2xl border p-2.5 transition', complete ? 'border-brand-200 bg-brand-50/30' : 'border-line bg-canvas/60')}>
+                  <div className="mb-1.5 flex items-center justify-between px-1 text-[11px] font-bold uppercase tracking-wider text-slate">
+                    <span>Group {n + 1}{complete && <Check className="ml-1 inline h-3.5 w-3.5 text-brand-600" />}</span>
+                    <span className="flex gap-3"><span className="w-12 text-center">Most</span><span className="w-12 text-center">Least</span></span>
+                  </div>
+                  <div className="space-y-1">
+                    {g.words.map(w => (
+                      <div key={w.letter} className={clsx('flex items-center gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 transition', m === w.letter ? 'ring-brand-500' : l === w.letter ? 'ring-slate-300 opacity-70' : 'ring-line')}>
+                        <span className={clsx('flex-1 text-[14px] leading-snug', m === w.letter ? 'font-semibold text-brand-800' : 'text-ink')}>{w.label}</span>
+                        <button type="button" aria-pressed={m === w.letter} aria-label={`${w.label}: most like me`} onClick={() => pick(g.id, 'm', w.letter)}
+                          className={clsx('h-8 w-12 rounded-lg border text-[12px] font-bold cursor-pointer transition', m === w.letter ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-slate hover:border-brand-300')}>+</button>
+                        <button type="button" aria-pressed={l === w.letter} aria-label={`${w.label}: least like me`} onClick={() => pick(g.id, 'l', w.letter)}
+                          className={clsx('h-8 w-12 rounded-lg border text-[12px] font-bold cursor-pointer transition', l === w.letter ? 'border-slate-600 bg-slate-600 text-white' : 'border-line bg-white text-slate hover:border-slate-400')}>−</button>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              )
+            })}
+          </div>
+          <p className="mt-2 text-[12.5px] text-slate">{done} of {groups.length} groups done{done < need ? ` (finish at least ${need} to continue)` : ''}</p>
+        </div>
+      )
+    }
     case 'text':
       return <Textarea value={typeof value === 'string' ? value : ''} onChange={e => onChange(e.target.value)} placeholder={q.placeholder} maxLength={1500} className="min-h-[120px]" />
     case 'example': {

@@ -21,6 +21,7 @@ export function useMyCharacter() {
   const type: TypeCode | undefined = fromTest ?? (isTypeCode(rec?.data.type) ? rec!.data.type : undefined)
   const custom = rec?.data.custom ?? {}
   const enneagram = pers?.enneagram?.type ?? null
+  const disc = pers?.disc?.code ?? null
   const detailInfo = enneagram ? ENNEAGRAM_DETAILS[enneagram] : null
   const showDetail = custom.showDetail !== false
   const def = type ? CHARACTERS[type] : undefined
@@ -38,6 +39,7 @@ export function useMyCharacter() {
     def,
     look: def ? applyCustom(def.look, custom) : undefined,
     custom,
+    disc,
     expression: expressionFrom(pers?.bigFive),
     hasBigFive: !!pers?.bigFive,
     enneagram,

@@ -81,6 +81,7 @@ export default function HomeHero({ name, goal, completionPct, nextStep, mileston
                   <Wand2 className="h-3.5 w-3.5" /> Discover your personality type
                 </Link>
               )}
+              {me.disc && <span className="rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-semibold ring-1 ring-white/20">DISC {me.disc}</span>}
               {me.enneagram && <span className="rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-semibold ring-1 ring-white/20">Enneagram {me.enneagram}</span>}
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-semibold ring-1 ring-white/20">
                 <Flame className="h-3.5 w-3.5 text-amber-300" /> {daily.streak}-day streak

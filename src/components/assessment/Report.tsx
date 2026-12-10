@@ -18,7 +18,8 @@ import { resultToHtml } from '@/lib/export/result-html'
 import { MATCH_METHOD, MATCH_WEIGHTS, type MatchFactor } from '@/lib/assessment/scoring'
 import { CAREER_MAP } from '@/lib/assessment/careers'
 import { HOLLAND, hollandCode } from '@/lib/assessment/questions'
-import { AxisTug, BigFiveRadar, EnneagramWheel, HollandHex, TypeReveal } from '@/components/assessment/PersonalityVisuals'
+import { AxisTug, BigFiveRadar, DiscBars, DiscCircle, EnneagramWheel, HollandHex, TypeReveal } from '@/components/assessment/PersonalityVisuals'
+import { DISC_STYLES, type DiscResult } from '@/lib/assessment/disc'
 import { ENNEAGRAM_TYPES, TRAITS, enneagramLabel, fourLetterCode, type PersonalityResults } from '@/lib/assessment/personality'
 import { HYBRID_TITLES } from '@/lib/assessment/careers-hybrid'
 import { trainingRoutes } from '@/lib/assessment/training-routes'
@@ -277,6 +278,7 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
           {r.bigFive && <p className="mt-3 text-[11.5px] text-slate">Big Five: the most researched model of personality (20-item Mini-IPIP).{r.type ? '' : ' Your four letters are estimated from four of the five traits.'} This is not an official Myers-Briggs (MBTI®) result. No type or trait is better than another.</p>}
         </div>
       )}
+      {r.disc && <DiscCard d={r.disc} />}
       {enn && (
         <div className="rounded-2xl border border-line p-4">
           <div className="flex items-baseline justify-between gap-2">
@@ -296,6 +298,31 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
           <p className="mt-3 text-[11.5px] text-slate">A short Youbility check for reflection and coaching. The Enneagram has little research behind it, so it never changes which careers we suggest.</p>
         </div>
       )}
+    </div>
+  )
+}
+
+function DiscCard({ d }: { d: DiscResult }) {
+  const s = DISC_STYLES[d.primary]
+  return (
+    <div className="rounded-2xl border border-line p-4">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: s.colour }}>Your DISC style</span>
+        <span className="font-display text-[26px] font-extrabold" style={{ color: s.colour }}>{d.code}</span>
+      </div>
+      <div className="mt-2"><DiscCircle scores={d.scores} primary={d.primary} /></div>
+      <div className="mt-1 font-display text-[17px] font-bold text-ink">{d.name}</div>
+      <p className="mt-1 text-[13px] text-ink">Mostly {s.word}, driven by {s.core}.{d.secondary ? ` With ${DISC_STYLES[d.secondary].name} second: ${DISC_STYLES[d.secondary].word} too.` : ''}</p>
+      <div className="mt-3 grid gap-1.5 text-[12.5px] text-slate">
+        <p><b className="text-ink">At your best:</b> {s.bestAt}.</p>
+        <p><b className="text-ink">How you communicate:</b> {s.communicates}.</p>
+        <p><b className="text-ink">Under pressure:</b> you {s.underPressure}.</p>
+        <p><b className="text-ink">Managed best with:</b> {s.managedBy}.</p>
+        <p><b className="text-ink">Worth working on:</b> {s.watch}.</p>
+      </div>
+      {d.source !== 'self' && <div className="mt-3"><DiscBars scores={d.scores} primary={d.primary} /></div>}
+      {d.bigFiveCode && <p className="mt-2 text-[11.5px] text-slate">Your Big Five answers lean towards {d.bigFiveCode[0]} ({DISC_STYLES[d.bigFiveCode[0] as keyof typeof DISC_STYLES].name}), so you may flex between the two.</p>}
+      <p className="mt-3 text-[11.5px] text-slate">{d.source === 'self' ? 'The style you told us you already know.' : d.source === 'bigfive' ? 'Estimated from your Big Five answers. Take the 28 word groups for a measured result.' : `From ${d.answered} most/least word groups, scored on the classic four-factor model.`} A DISC-style self-assessment, not Everything DiSC®. It shapes interview, outreach and coaching advice, never which careers we suggest.</p>
     </div>
   )
 }
@@ -403,6 +430,7 @@ function toToolResult(p: ProfileResults, careers: CareerRec[]): ToolResult {
   const sections: Section[] = [
     { type: 'text', title: 'How you like to work', body: p.workStyle.summary },
     ...(p.personality?.bigFive ? [{ type: 'meter' as const, title: `Personality (Big Five)${fourLetterCode(p.personality) ? `, four-letter type ${fourLetterCode(p.personality)}` : ''}`, bars: p.personality.bigFive.map(t => ({ label: t.name, value: t.score, note: COMPARED_WORD[t.compared] })) }] : []),
+    ...(p.personality?.disc ? [{ type: 'meter' as const, title: `DISC style: ${p.personality.disc.code} ${p.personality.disc.name}`, bars: (['D', 'I', 'S', 'C'] as const).map(l => ({ label: `${l} ${DISC_STYLES[l].name}`, value: p.personality!.disc!.scores[l], note: l === p.personality!.disc!.primary ? DISC_STYLES[l].bestAt : undefined })) }] : []),
     ...(p.personality?.enneagram ? [{ type: 'text' as const, title: `Enneagram: ${enneagramLabel(p.personality.enneagram)} ${ENNEAGRAM_TYPES[p.personality.enneagram.type].name}`, body: `Driven by ${ENNEAGRAM_TYPES[p.personality.enneagram.type].core}. At work: ${ENNEAGRAM_TYPES[p.personality.enneagram.type].atWork}. Watch for: ${ENNEAGRAM_TYPES[p.personality.enneagram.type].watch}.` }] : []),
     { type: 'meter', title: 'Capability map', bars: p.dims.map(d => ({ label: `${d.label} (${d.status})`, value: d.score ?? 0, note: d.why })) },
     { type: 'text', title: 'What your experience shows', body: p.experience.summary },

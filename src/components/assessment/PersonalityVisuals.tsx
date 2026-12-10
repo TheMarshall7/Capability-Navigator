@@ -10,6 +10,7 @@ import { ScanLine, Sparkles } from 'lucide-react'
 import { HOLLAND, HOLLAND_ORDER, type Answers, type ExampleAnswer, type Interest } from '@/lib/assessment/questions'
 import { B5_NORMS, BIG5_ITEMS, ENNEAGRAM_ITEMS, ENNEAGRAM_TYPES, LETTER_MEANING, TRAITS, TRAIT_ORDER, type Trait } from '@/lib/assessment/personality'
 import { OPPOSITE, TYPE_ITEMS, type Axis, type Letter } from '@/lib/assessment/type-items'
+import { DISC_GROUPS, DISC_ORDER, DISC_STYLES, discAnswered, discNet, discPicks, selfDisc, type DiscLetter } from '@/lib/assessment/disc'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const AXES: Axis[] = ['EI', 'NS', 'FT', 'JP']
@@ -214,6 +215,107 @@ export function EnneagramWheel({ type, wing, scores, live = false, size = 240 }:
   )
 }
 
+// ── DISC circle ──────────────────────────────────────────────────────────────
+
+// Quadrant centres in SVG degrees (y points down): D top-left, I top-right, S bottom-right, C bottom-left
+const DISC_ANGLE: Record<DiscLetter, number> = { D: 225, I: 315, S: 45, C: 135 }
+const rad = (d: number) => (d * Math.PI) / 180
+
+/** Four quadrants grow like petals to each score, a scanner sweeps, then a dot lands on the person's style. */
+export function DiscCircle({ scores, primary, live = false, size = 240 }: { scores: Partial<Record<DiscLetter, number>>; primary?: DiscLetter | null; live?: boolean; size?: number }) {
+  const reduce = useReducedMotion()
+  const cx = size / 2, cy = size / 2, R = size / 2 - 30
+  const petal = (l: DiscLetter) => {
+    const a0 = rad(DISC_ANGLE[l] - 45), a1 = rad(DISC_ANGLE[l] + 45)
+    return `M${cx},${cy} L${cx + R * Math.cos(a0)},${cy + R * Math.sin(a0)} A${R},${R} 0 0,1 ${cx + R * Math.cos(a1)},${cy + R * Math.sin(a1)} Z`
+  }
+  let vx = 0, vy = 0
+  for (const l of DISC_ORDER) {
+    const k = ((scores[l] ?? 50) - 50) / 50
+    vx += k * Math.cos(rad(DISC_ANGLE[l])); vy += k * Math.sin(rad(DISC_ANGLE[l]))
+  }
+  // opposite styles both add to the pull, so scale down and keep the dot inside the circle
+  vx *= 0.6; vy *= 0.6
+  const mag = Math.hypot(vx, vy), cap = 0.74
+  if (mag > cap) { vx = (vx / mag) * cap; vy = (vy / mag) * cap }
+  const dot = { x: cx + vx * R, y: cy + vy * R }
+  const has = DISC_ORDER.some(l => scores[l] != null)
+  const delay = (d: number) => (reduce || live ? 0 : d)
+  return (
+    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[280px]" role="img"
+      aria-label={`DISC style: ${DISC_ORDER.map(l => `${DISC_STYLES[l].name} ${scores[l] ?? 'not answered'}`).join(', ')}`}>
+      <defs>
+        <radialGradient id="discdot"><stop offset="0%" stopColor="#fff" stopOpacity="0.9" /><stop offset="100%" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        <linearGradient id="discsweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#0F172A" stopOpacity="0" /><stop offset="100%" stopColor="#0F172A" stopOpacity="0.18" /></linearGradient>
+      </defs>
+      {DISC_ORDER.map(l => <path key={`bg${l}`} d={petal(l)} fill={DISC_STYLES[l].colour} fillOpacity={0.07} />)}
+      {[0.5, 1].map(k => <circle key={k} cx={cx} cy={cy} r={R * k} fill="none" stroke="rgb(var(--yb-line))" />)}
+      <line x1={cx - R} y1={cy} x2={cx + R} y2={cy} stroke="rgb(var(--yb-line))" />
+      <line x1={cx} y1={cy - R} x2={cx} y2={cy + R} stroke="rgb(var(--yb-line))" />
+      {DISC_ORDER.map((l, i) => {
+        const v = scores[l]
+        const main = l === primary
+        return (
+          <motion.path key={l} d={petal(l)} fill={DISC_STYLES[l].colour} fillOpacity={main ? 0.55 : 0.32} stroke={DISC_STYLES[l].colour} strokeOpacity={main ? 0.9 : 0.4} strokeWidth={main ? 2 : 1}
+            style={{ originX: `${cx}px`, originY: `${cy}px` }}
+            initial={reduce ? false : { scale: 0 }} animate={{ scale: v == null ? 0 : Math.max(0.08, v / 100) }}
+            transition={{ duration: live ? 0.45 : 0.9, ease: EASE, delay: delay(0.35 + i * 0.12) }} />
+        )
+      })}
+      {!reduce && (
+        <motion.g style={{ originX: `${cx}px`, originY: `${cy}px` }} initial={{ rotate: 0, opacity: 1 }}
+          animate={live ? { rotate: 360 } : { rotate: 360, opacity: [1, 1, 0] }}
+          transition={live ? { duration: 3.6, repeat: Infinity, ease: 'linear' } : { duration: 1.5, ease: 'linear' }}>
+          <path d={`M${cx},${cy} L${cx},${cy - R} A${R},${R} 0 0,1 ${cx + R * Math.cos(rad(-45))},${cy + R * Math.sin(rad(-45))} Z`} fill="url(#discsweep)" />
+        </motion.g>
+      )}
+      {DISC_ORDER.map(l => {
+        const a = rad(DISC_ANGLE[l]), x = cx + (R + 16) * Math.cos(a), y = cy + (R + 16) * Math.sin(a)
+        const main = l === primary
+        return (
+          <g key={`t${l}`}>
+            {main && <motion.circle cx={x} cy={y} r={14} fill={DISC_STYLES[l].colour} initial={reduce ? false : { scale: 0 }} animate={{ scale: 1 }}
+              transition={{ type: 'spring', delay: delay(1.4) }} style={{ originX: `${x}px`, originY: `${y}px` }} />}
+            <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className="text-[14px] font-extrabold" fill={main ? '#fff' : DISC_STYLES[l].colour}>{l}</text>
+          </g>
+        )
+      })}
+      {has && (
+        <>
+          {!reduce && <motion.circle cx={dot.x} cy={dot.y} r={16} fill="none" stroke="#0F172A" strokeOpacity={0.35}
+            initial={{ cx, cy, scale: 0.6, opacity: 0 }} animate={{ cx: dot.x, cy: dot.y, scale: [0.6, 1.5], opacity: [0.6, 0] }}
+            transition={{ cx: { duration: 0.9, delay: delay(1.1), ease: EASE }, cy: { duration: 0.9, delay: delay(1.1), ease: EASE }, scale: { duration: 1.6, repeat: Infinity, delay: delay(2) }, opacity: { duration: 1.6, repeat: Infinity, delay: delay(2) } }}
+            style={{ originX: `${dot.x}px`, originY: `${dot.y}px` }} />}
+          <motion.circle r={7.5} fill="#0F172A" stroke="#fff" strokeWidth={3}
+            initial={reduce ? false : { cx, cy, scale: 0 }} animate={{ cx: dot.x, cy: dot.y, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 120, damping: 14, delay: delay(1.1) }} />
+        </>
+      )}
+    </svg>
+  )
+}
+
+/** Four bars, one per DISC letter. */
+export function DiscBars({ scores, primary }: { scores: Record<DiscLetter, number>; primary?: DiscLetter | null }) {
+  const reduce = useReducedMotion()
+  return (
+    <div className="space-y-2">
+      {DISC_ORDER.map((l, i) => (
+        <div key={l}>
+          <div className="mb-0.5 flex justify-between text-[12.5px]">
+            <span className={clsx('font-semibold', l === primary ? 'text-ink' : 'text-slate')}><span style={{ color: DISC_STYLES[l].colour }} className="font-extrabold">{l}</span> {DISC_STYLES[l].name}</span>
+            <span className="text-slate">{scores[l]}</span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+            <motion.div className="h-full rounded-full" style={{ background: DISC_STYLES[l].colour }}
+              initial={reduce ? false : { width: 0 }} animate={{ width: `${scores[l]}%` }} transition={{ duration: 0.9, ease: EASE, delay: reduce ? 0 : 0.4 + i * 0.08 }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 // ── Holland hexagon ──────────────────────────────────────────────────────────
 
 /** RIASEC hexagon: the person's interest shape grows out from the centre, top three letters glow. */
@@ -280,6 +382,16 @@ function liveBigFive(a: Answers) {
   return out
 }
 
+function liveDisc(a: Answers) {
+  const picks = discPicks(a)
+  const answered = discAnswered(picks)
+  const net = discNet(picks)
+  const scores: Partial<Record<DiscLetter, number>> = {}
+  if (answered) for (const l of DISC_ORDER) scores[l] = Math.round(((net[l] + answered) / (2 * answered)) * 100)
+  const leader = answered >= 4 ? [...DISC_ORDER].sort((x, y) => (scores[y] ?? 0) - (scores[x] ?? 0))[0] : null
+  return { scores, leader, answered }
+}
+
 function liveEnneagram(a: Answers) {
   const v = { ...grid(a.p_enn1), ...grid(a.p_enn2), ...grid(a.p_enn3) }
   const answered = ENNEAGRAM_ITEMS.filter(i => Number(v[i.id]) >= 1)
@@ -319,6 +431,7 @@ export function LivePersonality({ qid, answers }: { qid: string; answers: Answer
   const t = useMemo(() => liveType(answers), [answers])
   const b5 = useMemo(() => liveBigFive(answers), [answers])
   const enn = useMemo(() => liveEnneagram(answers), [answers])
+  const dsc = useMemo(() => liveDisc(answers), [answers])
 
   if (qid === 'a_mbti') {
     const code = chip(answers.a_mbti)
@@ -348,6 +461,31 @@ export function LivePersonality({ qid, answers }: { qid: string; answers: Answer
           </motion.div>
         )}
       </AnimatePresence>
+    )
+  }
+  if (qid === 'a_disc') {
+    const r = selfDisc(chip(answers.a_disc))
+    return (
+      <AnimatePresence mode="wait">
+        {r && (
+          <motion.div key={r.code} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-6 grid items-center gap-3 rounded-2xl border border-line bg-white p-4 sm:grid-cols-[200px_1fr]">
+            <DiscCircle scores={r.scores} primary={r.primary} size={200} />
+            <div>
+              <div className="font-display text-[18px] font-bold text-ink">{r.code}: {r.name}</div>
+              <p className="mt-1 text-[13px] text-ink">Mostly {DISC_STYLES[r.primary].word}{r.secondary ? `, and ${DISC_STYLES[r.secondary].word}` : ''}.</p>
+              <p className="mt-2 text-[12px] text-slate">Locked in. We’ll skip the DISC word groups and use this for interview, outreach and coaching advice.</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    )
+  }
+  if (qid.startsWith('p_disc')) {
+    return (
+      <Scanner label={dsc.leader ? `Leaning ${dsc.leader}: ${DISC_STYLES[dsc.leader].name}` : 'Reading your DISC style'} progress={dsc.answered / DISC_GROUPS.length}>
+        <DiscCircle scores={dsc.scores} primary={dsc.leader} live size={210} />
+        <p className="mt-1 text-center text-[11.5px] text-slate">{dsc.answered < 22 ? `${dsc.answered} of 28 groups. The dot moves towards the words you pick.` : 'Enough for a result. Finish the rest to sharpen it.'}</p>
+      </Scanner>
     )
   }
   if (qid.startsWith('p_type')) {
