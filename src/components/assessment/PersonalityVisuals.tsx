@@ -3,7 +3,7 @@
 // people take the tests (live "detecting your type" meters) and when they enter a type
 // they already know. Everything falls back to a still picture when the person has
 // asked their device for reduced motion.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { clsx } from 'clsx'
 import { ScanLine, Sparkles } from 'lucide-react'
@@ -125,13 +125,17 @@ const poly = (vals: number[], cx: number, cy: number, R: number) => vals.map((v,
 /** A radar chart that sweeps like a scanner, then draws the person's shape against the average. */
 export function BigFiveRadar({ scores, live = false, size = 260 }: { scores: Partial<Record<Trait, number>>; live?: boolean; size?: number }) {
   const reduce = useReducedMotion()
+  const [active, setActive] = useState<Trait | null>(null)
   const cx = size / 2, cy = size / 2, R = size / 2 - 42
   const vals = TRAIT_ORDER.map(t => scores[t] ?? 0)
   const avg = TRAIT_ORDER.map(t => ((B5_NORMS[t] - 1) / 4) * 100)
   const zero = TRAIT_ORDER.map(() => 4)
   const short: Record<Trait, string> = { O: 'Openness', C: 'Organised', E: 'Outgoing', A: 'Warmth', N: 'Sensitivity' }
+  const at = active ? scores[active] : undefined
+  const avgOf = (t: Trait) => Math.round(((B5_NORMS[t] - 1) / 4) * 100)
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[300px]" role="img"
+    <div onMouseLeave={() => setActive(null)}>
+    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[300px] select-none overflow-visible" role="group"
       aria-label={`Big Five: ${TRAIT_ORDER.map(t => `${TRAITS[t].name} ${scores[t] ?? 'not answered'}`).join(', ')}`}>
       <defs>
         <radialGradient id="b5fill" cx="50%" cy="50%" r="60%"><stop offset="0%" stopColor={BRAND} stopOpacity="0.45" /><stop offset="100%" stopColor={VIOLET} stopOpacity="0.25" /></radialGradient>
@@ -155,18 +159,29 @@ export function BigFiveRadar({ scores, live = false, size = 260 }: { scores: Par
         const has = scores[t] != null
         const [x, y] = pt(cx, cy, (Math.max(4, vals[i]) / 100) * R, i, 5)
         const [lx, ly] = pt(cx, cy, R + 22, i, 5)
+        const on = active === t
         return (
-          <g key={t}>
-            {has && <motion.circle r={4.5} fill="#fff" stroke={BRAND} strokeWidth={2.5}
+          <motion.g key={t} {...(live ? {} : pick(() => setActive(t)))} aria-label={`${TRAITS[t].name}${has ? ` ${scores[t]}` : ''}`}>
+            {!live && <line x1={cx} y1={cy} x2={pt(cx, cy, R, i, 5)[0]} y2={pt(cx, cy, R, i, 5)[1]} stroke={BRAND} strokeOpacity={on ? 0.5 : 0} strokeWidth={2} strokeDasharray="3 4" style={{ transition: 'stroke-opacity .25s' }} />}
+            {has && on && !reduce && <motion.circle cx={x} cy={y} fill={BRAND} initial={{ r: 4, opacity: 0.5 }} animate={{ r: [6, 16], opacity: [0.45, 0] }} transition={{ duration: 1.2, repeat: Infinity }} />}
+            {has && <motion.circle r={on ? 6.5 : 4.5} fill={on ? BRAND : '#fff'} stroke={BRAND} strokeWidth={2.5}
               initial={reduce ? false : { cx, cy, scale: 0 }} animate={{ cx: x, cy: y, scale: 1 }}
               transition={{ duration: live ? 0.45 : 1.1, ease: EASE, delay: live || reduce ? 0 : 0.9 + i * 0.05 }} />}
-            <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" className="fill-slate-500 text-[10.5px] font-semibold">{short[t]}</text>
+            <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" className={clsx('text-[10.5px] transition-colors', on ? 'fill-brand-700 font-extrabold' : 'fill-slate-500 font-semibold')}>{short[t]}</text>
             {has && !live && <motion.text x={lx} y={ly + 12} textAnchor="middle" dominantBaseline="middle" className="fill-brand-700 text-[10.5px] font-bold"
               initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 + i * 0.08 }}>{scores[t]}</motion.text>}
-          </g>
+            {/* generous hit area round each point and label */}
+            {!live && <circle cx={(x + lx) / 2} cy={(y + ly) / 2} r={22} fill="transparent" />}
+          </motion.g>
         )
       })}
     </svg>
+    {!live && (
+      <ChartCaption k={active} hint="Tap a point to see what each trait means" colour={BRAND}
+        title={active && <>{TRAITS[active].name}{at != null && <span className="ml-1.5 font-semibold text-slate">{at}/100 · typical {avgOf(active)}</span>}</>}
+        body={active && (at == null ? 'Not answered yet.' : at >= avgOf(active) + 8 ? `Higher than most: ${TRAITS[active].high}.` : at <= avgOf(active) - 8 ? `Lower than most: ${TRAITS[active].low}.` : `About average: a balance of ${TRAITS[active].high.split(',')[0]} and ${TRAITS[active].low.split(',')[0]}.`)} />
+    )}
+    </div>
   )
 }
 
@@ -178,13 +193,17 @@ const TRIANGLE = [3, 6, 9, 3]
 /** The nine-point Enneagram figure draws itself, then the person's type lights up and pulses. */
 export function EnneagramWheel({ type, wing, scores, live = false, size = 240 }: { type: number | null; wing?: number | null; scores?: { type: number; score: number }[]; live?: boolean; size?: number }) {
   const reduce = useReducedMotion()
+  const [active, setActive] = useState<number | null>(null)
   const cx = size / 2, cy = size / 2, R = size / 2 - 26
   const at = (n: number) => pt(cx, cy, R, n % 9, 9) // 9 sits at the top
   const path = (seq: number[]) => seq.map((n, i) => `${i ? 'L' : 'M'}${at(n).join(',')}`).join(' ')
   const scoreOf = (n: number) => scores?.find(s => s.type === n)?.score
   const delay = (d: number) => (reduce || live ? 0 : d)
+  const focus = active ?? (live ? null : type)
+  const lines = focus ? [HEXAD, TRIANGLE].flatMap(seq => seq.flatMap((n, i) => (n === focus ? [seq[i - 1], seq[i + 1]] : [])).filter((x): x is number => x != null)) : []
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[260px]" role="img"
+    <div onMouseLeave={() => setActive(null)}>
+    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[260px] select-none overflow-visible" role="group"
       aria-label={type ? `Enneagram type ${type}${wing ? ` with a ${wing} wing` : ''}` : 'Enneagram wheel'}>
       <defs><radialGradient id="ennglow"><stop offset="0%" stopColor={VIOLET} stopOpacity="0.5" /><stop offset="100%" stopColor={VIOLET} stopOpacity="0" /></radialGradient></defs>
       <motion.circle cx={cx} cy={cy} r={R} fill="none" stroke="#E9E3F7" strokeWidth={2}
@@ -193,6 +212,11 @@ export function EnneagramWheel({ type, wing, scores, live = false, size = 240 }:
         initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: live ? 0 : 1.3, delay: delay(0.5), ease: 'easeInOut' }} />
       <motion.path d={path(TRIANGLE)} fill="none" stroke="#C4B5FD" strokeWidth={1.4}
         initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: live ? 0 : 0.8, delay: delay(1.1), ease: 'easeInOut' }} />
+      {/* the lines that connect the focused type light up */}
+      {focus && !live && lines.filter((n, i) => lines.indexOf(n) === i).map(n => (
+        <motion.line key={`${focus}-${n}`} x1={at(focus)[0]} y1={at(focus)[1]} x2={at(n)[0]} y2={at(n)[1]} stroke={VIOLET} strokeWidth={2.5} strokeLinecap="round"
+          initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.8 }} transition={{ duration: 0.4, delay: active ? 0 : delay(1.9) }} />
+      ))}
       {type && <motion.circle cx={at(type)[0]} cy={at(type)[1]} r={34} fill="url(#ennglow)"
         initial={{ opacity: 0 }} animate={reduce ? { opacity: 1 } : { opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9] }}
         transition={reduce ? {} : { duration: 2.4, repeat: Infinity, delay: delay(1.8) }} style={{ originX: `${at(type)[0]}px`, originY: `${at(type)[1]}px` }} />}
@@ -202,18 +226,55 @@ export function EnneagramWheel({ type, wing, scores, live = false, size = 240 }:
         const isWing = n === wing
         const sc = scoreOf(n)
         const r = main ? 17 : sc != null ? 9 + (sc / 100) * 6 : 11
+        const hov = active === n
         return (
-          <motion.g key={n} initial={reduce ? false : { opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.35, delay: delay(0.2 + n * 0.06) }} style={{ originX: `${x}px`, originY: `${y}px` }}>
+          <motion.g key={n} {...(live ? {} : pick(() => setActive(n)))} aria-label={`Type ${n}: ${ENNEAGRAM_TYPES[n].name}`}
+            initial={reduce ? false : { opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: hov ? 1.2 : 1 }}
+            transition={hov || active ? { type: 'spring', stiffness: 400, damping: 18 } : { duration: 0.35, delay: delay(0.2 + n * 0.06) }} style={{ originX: `${x}px`, originY: `${y}px`, cursor: live ? undefined : 'pointer', outline: 'none' }}>
             <motion.circle cx={x} cy={y} fill={main ? VIOLET : isWing ? '#DDD6FE' : '#fff'} stroke={main || isWing ? VIOLET : '#C4B5FD'} strokeWidth={2}
               initial={{ r }} animate={{ r }} transition={{ duration: 0.4 }} />
-            <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className={clsx('text-[12px] font-bold', main ? 'fill-white' : 'fill-violet-700')}>{n}</text>
+            <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className={clsx('pointer-events-none text-[12px] font-bold', main ? 'fill-white' : 'fill-violet-700')}>{n}</text>
+            {!live && <circle cx={x} cy={y} r={18} fill="transparent" />}
           </motion.g>
         )
       })}
     </svg>
+    {!live && (
+      <ChartCaption k={active ? String(active) : null} colour={VIOLET} hint="Tap a number to explore each type"
+        title={active && <>Type {active}: {ENNEAGRAM_TYPES[active].name}{scoreOf(active) != null && <span className="ml-1.5 font-semibold text-slate">{scoreOf(active)}/100</span>}{active === type ? ' · yours' : active === wing ? ' · your wing' : ''}</>}
+        body={active && <>Driven by {ENNEAGRAM_TYPES[active].core}. At work: {ENNEAGRAM_TYPES[active].atWork}.</>} />
+    )}
+    </div>
   )
 }
+
+// ── Shared: the caption under an interactive chart ───────────────────────────
+
+/** Details for whatever is hovered or tapped on a chart; a hint when nothing is. */
+function ChartCaption({ k, title, body, colour, hint }: { k: string | null; title?: React.ReactNode; body?: React.ReactNode; colour?: string; hint: string }) {
+  return (
+    <div className="relative mt-2 min-h-[64px]" aria-live="polite">
+      <AnimatePresence mode="wait" initial={false}>
+        {k ? (
+          <motion.div key={k} initial={{ opacity: 0, y: 6, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.22 }} className="rounded-xl border bg-white/80 px-3 py-2 text-[12.5px] shadow-sm backdrop-blur" style={{ borderColor: colour ? `${colour}55` : undefined }}>
+            <div className="font-bold" style={{ color: colour }}>{title}</div>
+            <div className="mt-0.5 text-slate">{body}</div>
+          </motion.div>
+        ) : (
+          <motion.p key="hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pt-2 text-center text-[11.5px] text-slate">{hint}</motion.p>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/** Hover on desktop, tap on touch, Enter/Space on keyboard. */
+const pick = (set: () => void) => ({
+  onMouseEnter: set, onFocus: set, onClick: set, tabIndex: 0, role: 'button',
+  onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set() } },
+  style: { cursor: 'pointer', outline: 'none' } as React.CSSProperties,
+})
 
 // ── DISC circle ──────────────────────────────────────────────────────────────
 
@@ -221,99 +282,188 @@ export function EnneagramWheel({ type, wing, scores, live = false, size = 240 }:
 const DISC_ANGLE: Record<DiscLetter, number> = { D: 225, I: 315, S: 45, C: 135 }
 const rad = (d: number) => (d * Math.PI) / 180
 
-/** Four quadrants grow like petals to each score, a scanner sweeps, then a dot lands on the person's style. */
-export function DiscCircle({ scores, primary, live = false, size = 240 }: { scores: Partial<Record<DiscLetter, number>>; primary?: DiscLetter | null; live?: boolean; size?: number }) {
+/**
+ * Four quadrants bloom out to each score, a scanner sweeps, then a glowing marker springs
+ * to the person's style along a drawn line. Hover or tap a quadrant to read about it.
+ */
+export function DiscCircle({ scores, primary, live = false, size = 260 }: { scores: Partial<Record<DiscLetter, number>>; primary?: DiscLetter | null; live?: boolean; size?: number }) {
   const reduce = useReducedMotion()
-  const cx = size / 2, cy = size / 2, R = size / 2 - 30
-  const petal = (l: DiscLetter) => {
-    const a0 = rad(DISC_ANGLE[l] - 45), a1 = rad(DISC_ANGLE[l] + 45)
-    return `M${cx},${cy} L${cx + R * Math.cos(a0)},${cy + R * Math.sin(a0)} A${R},${R} 0 0,1 ${cx + R * Math.cos(a1)},${cy + R * Math.sin(a1)} Z`
+  const [active, setActive] = useState<DiscLetter | null>(null)
+  const focus = active ?? (live ? null : primary ?? null)
+  const cx = size / 2, cy = size / 2, R = size / 2 - 34
+  const wedge = (l: DiscLetter, r = R) => {
+    const a0 = rad(DISC_ANGLE[l] - 45 + 1.5), a1 = rad(DISC_ANGLE[l] + 45 - 1.5)
+    return `M${cx},${cy} L${cx + r * Math.cos(a0)},${cy + r * Math.sin(a0)} A${r},${r} 0 0,1 ${cx + r * Math.cos(a1)},${cy + r * Math.sin(a1)} Z`
   }
   let vx = 0, vy = 0
   for (const l of DISC_ORDER) {
     const k = ((scores[l] ?? 50) - 50) / 50
     vx += k * Math.cos(rad(DISC_ANGLE[l])); vy += k * Math.sin(rad(DISC_ANGLE[l]))
   }
-  // opposite styles both add to the pull, so scale down and keep the dot inside the circle
+  // opposite styles both add to the pull, so scale down and keep the marker inside
   vx *= 0.6; vy *= 0.6
   const mag = Math.hypot(vx, vy), cap = 0.74
   if (mag > cap) { vx = (vx / mag) * cap; vy = (vy / mag) * cap }
   const dot = { x: cx + vx * R, y: cy + vy * R }
   const has = DISC_ORDER.some(l => scores[l] != null)
   const delay = (d: number) => (reduce || live ? 0 : d)
+  const id = `disc${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+  const st = focus ? DISC_STYLES[focus] : null
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[280px]" role="img"
-      aria-label={`DISC style: ${DISC_ORDER.map(l => `${DISC_STYLES[l].name} ${scores[l] ?? 'not answered'}`).join(', ')}`}>
-      <defs>
-        <radialGradient id="discdot"><stop offset="0%" stopColor="#fff" stopOpacity="0.9" /><stop offset="100%" stopColor="#fff" stopOpacity="0" /></radialGradient>
-        <linearGradient id="discsweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#0F172A" stopOpacity="0" /><stop offset="100%" stopColor="#0F172A" stopOpacity="0.18" /></linearGradient>
-      </defs>
-      {DISC_ORDER.map(l => <path key={`bg${l}`} d={petal(l)} fill={DISC_STYLES[l].colour} fillOpacity={0.07} />)}
-      {[0.5, 1].map(k => <circle key={k} cx={cx} cy={cy} r={R * k} fill="none" stroke="rgb(var(--yb-line))" />)}
-      <line x1={cx - R} y1={cy} x2={cx + R} y2={cy} stroke="rgb(var(--yb-line))" />
-      <line x1={cx} y1={cy - R} x2={cx} y2={cy + R} stroke="rgb(var(--yb-line))" />
-      {DISC_ORDER.map((l, i) => {
-        const v = scores[l]
-        const main = l === primary
-        return (
-          <motion.path key={l} d={petal(l)} fill={DISC_STYLES[l].colour} fillOpacity={main ? 0.55 : 0.32} stroke={DISC_STYLES[l].colour} strokeOpacity={main ? 0.9 : 0.4} strokeWidth={main ? 2 : 1}
-            style={{ originX: `${cx}px`, originY: `${cy}px` }}
-            initial={reduce ? false : { scale: 0 }} animate={{ scale: v == null ? 0 : Math.max(0.08, v / 100) }}
-            transition={{ duration: live ? 0.45 : 0.9, ease: EASE, delay: delay(0.35 + i * 0.12) }} />
-        )
-      })}
-      {!reduce && (
-        <motion.g style={{ originX: `${cx}px`, originY: `${cy}px` }} initial={{ rotate: 0, opacity: 1 }}
-          animate={live ? { rotate: 360 } : { rotate: 360, opacity: [1, 1, 0] }}
-          transition={live ? { duration: 3.6, repeat: Infinity, ease: 'linear' } : { duration: 1.5, ease: 'linear' }}>
-          <path d={`M${cx},${cy} L${cx},${cy - R} A${R},${R} 0 0,1 ${cx + R * Math.cos(rad(-45))},${cy + R * Math.sin(rad(-45))} Z`} fill="url(#discsweep)" />
-        </motion.g>
-      )}
-      {DISC_ORDER.map(l => {
-        const a = rad(DISC_ANGLE[l]), x = cx + (R + 16) * Math.cos(a), y = cy + (R + 16) * Math.sin(a)
-        const main = l === primary
-        return (
-          <g key={`t${l}`}>
-            {main && <motion.circle cx={x} cy={y} r={14} fill={DISC_STYLES[l].colour} initial={reduce ? false : { scale: 0 }} animate={{ scale: 1 }}
-              transition={{ type: 'spring', delay: delay(1.4) }} style={{ originX: `${x}px`, originY: `${y}px` }} />}
-            <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className="text-[14px] font-extrabold" fill={main ? '#fff' : DISC_STYLES[l].colour}>{l}</text>
+    <div onMouseLeave={() => setActive(null)}>
+      <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[300px] select-none overflow-visible" role="group"
+        aria-label={`DISC style: ${DISC_ORDER.map(l => `${DISC_STYLES[l].name} ${scores[l] ?? 'not answered'}`).join(', ')}`}>
+        <defs>
+          {DISC_ORDER.map(l => (
+            <radialGradient key={l} id={`${id}${l}`} cx={cx} cy={cy} r={R} gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor={DISC_STYLES[l].colour} stopOpacity="0.25" />
+              <stop offset="100%" stopColor={DISC_STYLES[l].colour} stopOpacity="0.85" />
+            </radialGradient>
+          ))}
+          <radialGradient id={`${id}glow`}><stop offset="0%" stopColor="#0F172A" stopOpacity="0.35" /><stop offset="100%" stopColor="#0F172A" stopOpacity="0" /></radialGradient>
+          <linearGradient id={`${id}sweep`} x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="#fff" stopOpacity="0" /><stop offset="100%" stopColor="#fff" stopOpacity="0.55" /></linearGradient>
+          <filter id={`${id}soft`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" /></filter>
+        </defs>
+
+        {/* a slowly turning dashed halo keeps the chart feeling alive */}
+        <motion.circle cx={cx} cy={cy} r={R + 8} fill="none" stroke="rgb(var(--yb-line))" strokeWidth={1.5} strokeDasharray="2 7" strokeLinecap="round"
+          style={{ originX: `${cx}px`, originY: `${cy}px` }} animate={reduce ? {} : { rotate: 360 }} transition={{ duration: 40, repeat: Infinity, ease: 'linear' }} />
+        {DISC_ORDER.map(l => <path key={`bg${l}`} d={wedge(l)} fill={DISC_STYLES[l].colour} fillOpacity={focus === l ? 0.12 : 0.05} style={{ transition: 'fill-opacity .3s' }} />)}
+        {[0.25, 0.5, 0.75].map(k => <circle key={k} cx={cx} cy={cy} r={R * k} fill="none" stroke="#fff" strokeOpacity={0.8} strokeWidth={1} />)}
+
+        {/* petals */}
+        {DISC_ORDER.map((l, i) => {
+          const v = scores[l]
+          const on = focus === l
+          const dim = focus && !on
+          const k = v == null ? 0 : Math.max(0.1, v / 100)
+          return (
+            <motion.g key={l} {...pick(() => setActive(l))} aria-label={`${DISC_STYLES[l].name}${v != null ? ` ${v}` : ''}`}>
+              {on && !reduce && <motion.path d={wedge(l)} fill={DISC_STYLES[l].colour} filter={`url(#${id}soft)`} style={{ originX: `${cx}px`, originY: `${cy}px` }}
+                initial={{ opacity: 0, scale: k }} animate={{ opacity: 0.35, scale: k }} transition={{ duration: 0.3 }} />}
+              <motion.path d={wedge(l)} fill={`url(#${id}${l})`} stroke="#fff" strokeWidth={2}
+                style={{ originX: `${cx}px`, originY: `${cy}px` }}
+                initial={reduce ? false : { scale: 0, opacity: 0 }}
+                animate={{ scale: on ? k * 1.05 : k, opacity: dim ? 0.38 : 1 }}
+                transition={{ scale: { type: 'spring', stiffness: live ? 260 : 90, damping: live ? 24 : 13, delay: delay(0.3 + i * 0.13) }, opacity: { duration: 0.25 } }} />
+              {/* an invisible full-size wedge so small quadrants are easy to hover */}
+              <path d={wedge(l)} fill="transparent" />
+            </motion.g>
+          )
+        })}
+
+        {/* scanner sweep */}
+        {!reduce && (
+          <motion.g style={{ originX: `${cx}px`, originY: `${cy}px` }} initial={{ rotate: -90, opacity: 1 }}
+            animate={live ? { rotate: 270 } : { rotate: 270, opacity: [1, 1, 0] }}
+            transition={live ? { duration: 3.6, repeat: Infinity, ease: 'linear' } : { duration: 1.6, ease: 'easeInOut' }} className="pointer-events-none">
+            <path d={`M${cx},${cy} L${cx},${cy - R} A${R},${R} 0 0,1 ${cx + R * Math.cos(rad(-45))},${cy + R * Math.sin(rad(-45))} Z`} fill={`url(#${id}sweep)`} />
+          </motion.g>
+        )}
+
+        {/* scores inside each petal */}
+        {!live && DISC_ORDER.map((l, i) => {
+          const v = scores[l]
+          if (v == null) return null
+          const r = Math.max(0.42, (v / 100) * 0.62) * R
+          const x = cx + r * Math.cos(rad(DISC_ANGLE[l])), y = cy + r * Math.sin(rad(DISC_ANGLE[l]))
+          return (
+            <motion.text key={`v${l}`} x={x} y={y} textAnchor="middle" dominantBaseline="central" className="pointer-events-none text-[12px] font-extrabold" fill="#fff"
+              style={{ paintOrder: 'stroke', stroke: DISC_STYLES[l].colour, strokeWidth: 3 }}
+              initial={reduce ? false : { opacity: 0, scale: 0.6 }} animate={{ opacity: focus && focus !== l ? 0.5 : 1, scale: 1 }} transition={{ delay: delay(1.2 + i * 0.08) }}>{v}</motion.text>
+          )
+        })}
+
+        {/* marker: a line drawn from the centre, then a glowing dot springs to the end */}
+        {has && (
+          <g className="pointer-events-none">
+            <motion.line x1={cx} y1={cy} stroke="#0F172A" strokeOpacity={0.55} strokeWidth={2} strokeLinecap="round" strokeDasharray="1 5"
+              initial={reduce ? false : { x2: cx, y2: cy }} animate={{ x2: dot.x, y2: dot.y }}
+              transition={{ type: 'spring', stiffness: live ? 200 : 70, damping: 15, delay: delay(1.1) }} />
+            <motion.circle r={22} fill={`url(#${id}glow)`} initial={reduce ? false : { cx, cy, opacity: 0 }} animate={{ cx: dot.x, cy: dot.y, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: live ? 200 : 70, damping: 15, delay: delay(1.1) }} />
+            {!reduce && <motion.circle r={9} fill="none" stroke="#0F172A" strokeWidth={2}
+              initial={{ cx, cy, opacity: 0, r: 9 }} animate={{ cx: dot.x, cy: dot.y, opacity: [0.7, 0], r: [9, 22] }}
+              transition={{ cx: { type: 'spring', stiffness: live ? 200 : 70, damping: 15, delay: delay(1.1) }, cy: { type: 'spring', stiffness: live ? 200 : 70, damping: 15, delay: delay(1.1) }, opacity: { duration: 1.8, repeat: Infinity, delay: delay(2) }, r: { duration: 1.8, repeat: Infinity, delay: delay(2) } }} />}
+            <motion.circle r={8} fill="#0F172A" stroke="#fff" strokeWidth={3}
+              initial={reduce ? false : { cx, cy, scale: 0 }} animate={{ cx: dot.x, cy: dot.y, scale: 1 }}
+              transition={{ type: 'spring', stiffness: live ? 200 : 70, damping: 15, delay: delay(1.1) }} />
+            <motion.circle r={2.5} fill="#fff" initial={reduce ? false : { cx, cy }} animate={{ cx: dot.x, cy: dot.y }}
+              transition={{ type: 'spring', stiffness: live ? 200 : 70, damping: 15, delay: delay(1.1) }} />
           </g>
-        )
-      })}
-      {has && (
-        <>
-          {!reduce && <motion.circle cx={dot.x} cy={dot.y} r={16} fill="none" stroke="#0F172A" strokeOpacity={0.35}
-            initial={{ cx, cy, scale: 0.6, opacity: 0 }} animate={{ cx: dot.x, cy: dot.y, scale: [0.6, 1.5], opacity: [0.6, 0] }}
-            transition={{ cx: { duration: 0.9, delay: delay(1.1), ease: EASE }, cy: { duration: 0.9, delay: delay(1.1), ease: EASE }, scale: { duration: 1.6, repeat: Infinity, delay: delay(2) }, opacity: { duration: 1.6, repeat: Infinity, delay: delay(2) } }}
-            style={{ originX: `${dot.x}px`, originY: `${dot.y}px` }} />}
-          <motion.circle r={7.5} fill="#0F172A" stroke="#fff" strokeWidth={3}
-            initial={reduce ? false : { cx, cy, scale: 0 }} animate={{ cx: dot.x, cy: dot.y, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 120, damping: 14, delay: delay(1.1) }} />
-        </>
+        )}
+
+        {/* letter badges */}
+        {DISC_ORDER.map((l, i) => {
+          const a = rad(DISC_ANGLE[l]), x = cx + (R + 20) * Math.cos(a), y = cy + (R + 20) * Math.sin(a)
+          const on = focus === l || l === primary
+          return (
+            <motion.g key={`t${l}`} {...pick(() => setActive(l))} aria-label={DISC_STYLES[l].name}
+              initial={reduce ? false : { opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: focus === l ? 1.18 : 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 16, delay: focus ? 0 : delay(0.15 + i * 0.08) }} style={{ originX: `${x}px`, originY: `${y}px`, cursor: 'pointer', outline: 'none' }}>
+              <circle cx={x} cy={y} r={15} fill={on ? DISC_STYLES[l].colour : '#fff'} stroke={DISC_STYLES[l].colour} strokeWidth={2} />
+              <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className="pointer-events-none text-[14px] font-extrabold" fill={on ? '#fff' : DISC_STYLES[l].colour}>{l}</text>
+            </motion.g>
+          )
+        })}
+      </svg>
+      {!live && (
+        <ChartCaption k={focus} colour={st?.colour} hint="Tap a quarter to see what it means"
+          title={st && focus && <>{focus} · {st.name}{scores[focus] != null && <span className="ml-1.5 font-semibold text-slate">{scores[focus]}/100</span>}</>}
+          body={st && <>{st.word[0].toUpperCase() + st.word.slice(1)}. At their best: {st.bestAt}.</>} />
       )}
-    </svg>
+    </div>
   )
 }
 
-/** Four bars, one per DISC letter. */
+/** One bar per DISC letter, filling from the left with a count-up; hover a row to light it up. */
 export function DiscBars({ scores, primary }: { scores: Record<DiscLetter, number>; primary?: DiscLetter | null }) {
   const reduce = useReducedMotion()
+  const [hover, setHover] = useState<DiscLetter | null>(null)
   return (
-    <div className="space-y-2">
-      {DISC_ORDER.map((l, i) => (
-        <div key={l}>
-          <div className="mb-0.5 flex justify-between text-[12.5px]">
-            <span className={clsx('font-semibold', l === primary ? 'text-ink' : 'text-slate')}><span style={{ color: DISC_STYLES[l].colour }} className="font-extrabold">{l}</span> {DISC_STYLES[l].name}</span>
-            <span className="text-slate">{scores[l]}</span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-            <motion.div className="h-full rounded-full" style={{ background: DISC_STYLES[l].colour }}
-              initial={reduce ? false : { width: 0 }} animate={{ width: `${scores[l]}%` }} transition={{ duration: 0.9, ease: EASE, delay: reduce ? 0 : 0.4 + i * 0.08 }} />
-          </div>
-        </div>
-      ))}
+    <div className="space-y-2.5" onMouseLeave={() => setHover(null)}>
+      {DISC_ORDER.map((l, i) => {
+        const s = DISC_STYLES[l]
+        const on = hover ? hover === l : l === primary
+        return (
+          <motion.div key={l} onMouseEnter={() => setHover(l)} className="group"
+            initial={reduce ? false : { opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: reduce ? 0 : 0.3 + i * 0.08 }}>
+            <div className="mb-1 flex items-center gap-2 text-[12.5px]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-md text-[12px] font-extrabold text-white transition-transform group-hover:scale-110" style={{ background: s.colour }}>{l}</span>
+              <span className={clsx('flex-1 font-semibold transition-colors', on ? 'text-ink' : 'text-slate')}>{s.name}</span>
+              <span className="font-bold tabular-nums" style={{ color: on ? s.colour : undefined }}><CountUpNum value={scores[l]} delay={reduce ? 0 : 0.4 + i * 0.08} /></span>
+            </div>
+            <div className="relative h-2.5 overflow-hidden rounded-full bg-slate-100">
+              <div className="absolute inset-y-0 left-1/2 w-px bg-white" />
+              <motion.div className="relative h-full rounded-full" style={{ background: `linear-gradient(90deg, ${s.colour}66, ${s.colour})` }}
+                initial={reduce ? false : { width: 0 }} animate={{ width: `${scores[l]}%` }} transition={{ type: 'spring', stiffness: 60, damping: 14, delay: reduce ? 0 : 0.4 + i * 0.08 }}>
+                {!reduce && <motion.span className="absolute inset-y-0 w-8 bg-gradient-to-r from-transparent via-white/60 to-transparent"
+                  initial={{ left: '-30%' }} animate={{ left: '120%' }} transition={{ duration: 1.1, delay: 1.2 + i * 0.1, ease: 'easeInOut' }} />}
+              </motion.div>
+            </div>
+          </motion.div>
+        )
+      })}
     </div>
   )
+}
+
+function CountUpNum({ value, delay = 0 }: { value: number; delay?: number }) {
+  const reduce = useReducedMotion()
+  const [n, setN] = useState(reduce ? value : 0)
+  useEffect(() => {
+    if (reduce) { setN(value); return }
+    let raf = 0
+    const start = performance.now() + delay * 1000
+    const tick = (t: number) => {
+      const p = Math.min(1, Math.max(0, (t - start) / 900))
+      setN(Math.round(value * (1 - Math.pow(1 - p, 3))))
+      if (p < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [value, delay, reduce])
+  return <>{n}</>
 }
 
 // ── Holland hexagon ──────────────────────────────────────────────────────────
@@ -321,11 +471,14 @@ export function DiscBars({ scores, primary }: { scores: Record<DiscLetter, numbe
 /** RIASEC hexagon: the person's interest shape grows out from the centre, top three letters glow. */
 export function HollandHex({ interests, size = 230 }: { interests: { key: Interest; score: number }[]; size?: number }) {
   const reduce = useReducedMotion()
+  const [active, setActive] = useState<Interest | null>(null)
   const cx = size / 2, cy = size / 2, R = size / 2 - 30
   const top = interests.slice().sort((a, b) => b.score - a.score).slice(0, 3).map(i => i.key)
   const vals = HOLLAND_ORDER.map(k => interests.find(i => i.key === k)?.score ?? 0)
+  const score = (k: Interest) => interests.find(i => i.key === k)?.score
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[240px]" role="img"
+    <div onMouseLeave={() => setActive(null)}>
+    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[240px] select-none overflow-visible" role="group"
       aria-label={`Holland interests: ${HOLLAND_ORDER.map((k, i) => `${HOLLAND[k].name} ${vals[i]}`).join(', ')}`}>
       <defs><linearGradient id="hexfill" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={BRAND} stopOpacity="0.4" /><stop offset="100%" stopColor="rgb(var(--yb-sky))" stopOpacity="0.2" /></linearGradient></defs>
       {[0.33, 0.66, 1].map(k => <polygon key={k} points={poly(HOLLAND_ORDER.map(() => k * 100), cx, cy, R)} fill="none" stroke="rgb(var(--yb-line))" />)}
@@ -335,15 +488,27 @@ export function HollandHex({ interests, size = 230 }: { interests: { key: Intere
       {HOLLAND_ORDER.map((k, i) => {
         const [x, y] = pt(cx, cy, R + 16, i, 6)
         const rank = top.indexOf(k)
+        const on = active === k
+        const [px, py] = pt(cx, cy, (Math.max(4, vals[i]) / 100) * R, i, 6)
         return (
-          <motion.g key={k} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 + i * 0.07 }}>
+          <motion.g key={k} {...pick(() => setActive(k))} aria-label={`${HOLLAND[k].name} ${vals[i]}`}
+            initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1, scale: on ? 1.2 : 1 }} transition={on || active ? { type: 'spring', stiffness: 400, damping: 18 } : { delay: 0.4 + i * 0.07 }}
+            style={{ originX: `${x}px`, originY: `${y}px`, cursor: 'pointer', outline: 'none' }}>
+            <line x1={cx} y1={cy} x2={px} y2={py} stroke={BRAND} strokeWidth={2} strokeOpacity={on ? 0.7 : 0} strokeLinecap="round" style={{ transition: 'stroke-opacity .25s' }} />
+            {on && <circle cx={px} cy={py} r={5} fill={BRAND} stroke="#fff" strokeWidth={2} />}
+            {rank < 0 && on && <circle cx={x} cy={y} r={13} fill="none" stroke={BRAND} strokeWidth={2} />}
             {rank >= 0 && <motion.circle cx={x} cy={y} r={13} fill={BRAND} initial={reduce ? false : { scale: 0 }} animate={{ scale: 1 }}
               transition={{ type: 'spring', delay: 1.1 + rank * 0.18 }} style={{ originX: `${x}px`, originY: `${y}px` }} />}
-            <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className={clsx('text-[12.5px] font-extrabold', rank >= 0 ? 'fill-white' : 'fill-slate-400')}>{HOLLAND[k].letter}</text>
+            <text x={x} y={y} textAnchor="middle" dominantBaseline="central" className={clsx('pointer-events-none text-[12.5px] font-extrabold', rank >= 0 ? 'fill-white' : on ? 'fill-brand-700' : 'fill-slate-400')}>{HOLLAND[k].letter}</text>
+            <circle cx={x} cy={y} r={18} fill="transparent" />
           </motion.g>
         )
       })}
     </svg>
+    <ChartCaption k={active} colour={BRAND} hint="Tap a letter to see what it means"
+      title={active && <>{HOLLAND[active].letter} · {HOLLAND[active].name}{score(active) != null && <span className="ml-1.5 font-semibold text-slate">{score(active)}/100{top.includes(active) ? ` · your #${top.indexOf(active) + 1}` : ''}</span>}</>}
+      body={active && <>Enjoys {HOLLAND[active].plain}.</>} />
+    </div>
   )
 }
 

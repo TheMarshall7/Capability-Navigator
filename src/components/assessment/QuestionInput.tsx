@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Check, FileText, Plus, Trash2, Upload } from 'lucide-react'
 import { clsx } from 'clsx'
 import { createClient } from '@/lib/supabase-browser'
@@ -196,29 +196,70 @@ export function QuestionInput({ q, value, onChange }: { q: Question; value: Answ
         if (next[`${gid}${other}`] === letter) next[`${gid}${other}`] = ''
         onChange(next)
       }
+      const spring = { type: 'spring' as const, stiffness: 520, damping: 34 }
       return (
         <div>
+          {/* one segment per group, filling as each is finished */}
+          <div className="mb-3 flex gap-1.5" aria-hidden>
+            {groups.map(g => {
+              const n = (val[`${g.id}m`] ? 1 : 0) + (val[`${g.id}l`] ? 1 : 0)
+              return (
+                <div key={g.id} className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
+                  <motion.div className="h-full rounded-full bg-brand-gradient" initial={false} animate={{ width: `${n * 50}%` }} transition={spring} />
+                </div>
+              )
+            })}
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {groups.map((g, n) => {
               const m = val[`${g.id}m`], l = val[`${g.id}l`]
               const complete = !!(m && l)
               return (
-                <motion.div key={g.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: n * 0.04 }}
-                  className={clsx('rounded-2xl border p-2.5 transition', complete ? 'border-brand-200 bg-brand-50/30' : 'border-line bg-canvas/60')}>
-                  <div className="mb-1.5 flex items-center justify-between px-1 text-[11px] font-bold uppercase tracking-wider text-slate">
-                    <span>Group {n + 1}{complete && <Check className="ml-1 inline h-3.5 w-3.5 text-brand-600" />}</span>
-                    <span className="flex gap-3"><span className="w-12 text-center">Most</span><span className="w-12 text-center">Least</span></span>
+                <motion.div key={g.id} initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: n * 0.05, type: 'spring', stiffness: 260, damping: 24 }}
+                  className={clsx('relative overflow-hidden rounded-2xl border p-2.5 transition-colors duration-300', complete ? 'border-brand-300 bg-brand-50/40 shadow-[0_6px_20px_-12px_rgb(var(--yb-600)/.6)]' : 'border-line bg-canvas/60')}>
+                  <AnimatePresence>
+                    {complete && (
+                      <motion.span key="flash" className="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-brand-400"
+                        initial={{ opacity: 0.9 }} animate={{ opacity: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }} />
+                    )}
+                  </AnimatePresence>
+                  <div className="mb-1.5 flex items-center justify-between px-1">
+                    <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate">
+                      Group {n + 1}
+                      <AnimatePresence>
+                        {complete && (
+                          <motion.span key="ok" initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+                            className="flex h-4 w-4 items-center justify-center rounded-full bg-brand-600 text-white"><Check className="h-3 w-3" /></motion.span>
+                        )}
+                      </AnimatePresence>
+                    </span>
+                    <span className="flex gap-1 text-[10.5px] font-bold uppercase tracking-wider text-slate"><span className="w-11 text-center">Most</span><span className="w-11 text-center">Least</span></span>
                   </div>
                   <div className="space-y-1">
-                    {g.words.map(w => (
-                      <div key={w.letter} className={clsx('flex items-center gap-2 rounded-xl bg-white px-2.5 py-1.5 ring-1 transition', m === w.letter ? 'ring-brand-500' : l === w.letter ? 'ring-slate-300 opacity-70' : 'ring-line')}>
-                        <span className={clsx('flex-1 text-[14px] leading-snug', m === w.letter ? 'font-semibold text-brand-800' : 'text-ink')}>{w.label}</span>
-                        <button type="button" aria-pressed={m === w.letter} aria-label={`${w.label}: most like me`} onClick={() => pick(g.id, 'm', w.letter)}
-                          className={clsx('h-8 w-12 rounded-lg border text-[12px] font-bold cursor-pointer transition', m === w.letter ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-slate hover:border-brand-300')}>+</button>
-                        <button type="button" aria-pressed={l === w.letter} aria-label={`${w.label}: least like me`} onClick={() => pick(g.id, 'l', w.letter)}
-                          className={clsx('h-8 w-12 rounded-lg border text-[12px] font-bold cursor-pointer transition', l === w.letter ? 'border-slate-600 bg-slate-600 text-white' : 'border-line bg-white text-slate hover:border-slate-400')}>−</button>
-                      </div>
-                    ))}
+                    {g.words.map(w => {
+                      const isM = m === w.letter, isL = l === w.letter
+                      return (
+                        <motion.div key={w.letter} layout transition={spring}
+                          className={clsx('flex items-center gap-2 rounded-xl px-2.5 py-1.5 ring-1 transition-colors duration-200',
+                            isM ? 'bg-white ring-brand-500 shadow-[0_4px_14px_-8px_rgb(var(--yb-600)/.7)]' : isL ? 'bg-white/60 ring-slate-300' : 'bg-white ring-line')}>
+                          <motion.span animate={{ x: isM ? 2 : 0, opacity: isL ? 0.55 : 1 }} transition={spring}
+                            className={clsx('flex-1 text-[14px] leading-snug', isM ? 'font-semibold text-brand-800' : 'text-ink')}>{w.label}</motion.span>
+                          {(['m', 'l'] as const).map(side => {
+                            const on = side === 'm' ? isM : isL
+                            return (
+                              <motion.button key={side} type="button" aria-pressed={on} aria-label={`${w.label}: ${side === 'm' ? 'most' : 'least'} like me`}
+                                onClick={() => pick(g.id, side, w.letter)} whileTap={{ scale: 0.85 }} whileHover={{ y: -1 }}
+                                className={clsx('relative h-8 w-11 rounded-lg border text-[15px] font-bold cursor-pointer transition-colors',
+                                  on ? 'border-transparent text-white' : side === 'm' ? 'border-line bg-white text-slate hover:border-brand-300 hover:text-brand-600' : 'border-line bg-white text-slate hover:border-slate-400')}>
+                                {on && <motion.span layoutId={`${q.id}-${g.id}-${side}`} transition={spring}
+                                  className={clsx('absolute inset-0 rounded-lg', side === 'm' ? 'bg-brand-gradient shadow-[0_4px_12px_-4px_rgb(var(--yb-600)/.7)]' : 'bg-slate-600')} />}
+                                <span className="relative">{side === 'm' ? '+' : '−'}</span>
+                              </motion.button>
+                            )
+                          })}
+                        </motion.div>
+                      )
+                    })}
                   </div>
                 </motion.div>
               )
