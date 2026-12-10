@@ -12,7 +12,7 @@ import { ASSESSMENT_VERSION, QUESTIONS, SECTIONS, isAnswered, type Answer, type 
 import type { AssessmentRecord } from '@/lib/assessment/report-types'
 
 const SECTION_ICON: Record<SectionId, React.ReactNode> = {
-  background: <FileText />, style: <Workflow />, strengths: <Target />, interests: <Heart />, preferences: <Compass />,
+  background: <FileText />, style: <Workflow />, personality: <Brain />, strengths: <Target />, interests: <Heart />, preferences: <Compass />,
 }
 
 export default function AssessmentPage() {
@@ -99,7 +99,7 @@ export default function AssessmentPage() {
             <h1 className="mt-2 font-display text-[30px] font-extrabold leading-tight sm:text-[38px]">We don’t tell you what you are.<br /><span className="text-cyan">We show you what you could become.</span></h1>
             <p className="mt-4 max-w-[620px] text-[16px] leading-relaxed text-white/85">A guided conversation about what you’ve done, how you like to work and what you want next. You’ll get an evidence-based capability profile and 3 to 5 realistic careers, each with the reasoning, the gaps and a 90-day plan.</p>
             <div className="mt-5 flex flex-wrap gap-3 text-[13px] text-white/80">
-              <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" /> 20-30 minutes</span>
+              <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" /> 25-35 minutes</span>
               <span className="inline-flex items-center gap-1.5"><Save className="h-4 w-4" /> Saves as you go, come back any time</span>
               <span className="inline-flex items-center gap-1.5"><Lock className="h-4 w-4" /> Private to you</span>
             </div>
@@ -179,7 +179,7 @@ export default function AssessmentPage() {
       {/* Section progress */}
       <div className="mb-5" data-tour="assessment-progress">
         <div className="mb-2 flex items-center justify-between text-[12.5px] font-semibold text-slate">
-          <span className="text-brand-700">Part {sectionIdx + 1} of 5 · {SECTIONS[sectionIdx].title}</span>
+          <span className="text-brand-700">Part {sectionIdx + 1} of {SECTIONS.length} · {SECTIONS[sectionIdx].title}</span>
           <span className="inline-flex items-center gap-1.5">{saved === 'saving' ? 'Saving…' : saved === 'saved' ? <><Check className="h-3.5 w-3.5 text-emerald-600" /> Saved</> : ''} · {progress}%</span>
         </div>
         <div className="flex gap-1.5">

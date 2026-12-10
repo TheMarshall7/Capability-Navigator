@@ -3,6 +3,8 @@
 // Questions ask about behaviour and real examples; every scale allows "not sure /
 // not experienced", which is recorded as unknown, never as a weakness.
 
+import { BIG5_ITEMS, BIG5_SCALE, ENNEAGRAM_SCALE, ENNEAGRAM_SCREENS } from './personality'
+
 export type Dim = 'an' | 'cr' | 'so' | 'ex' | 'le' | 'ad'
 export type Interest = 'help' | 'build' | 'analyse' | 'create' | 'organise' | 'lead'
 export type StyleAxis = 'team' | 'flexible' | 'abstract' | 'change'
@@ -80,7 +82,7 @@ export interface Effect {
 }
 export interface Option { id: string; label: string; effect?: Effect }
 
-export type QType = 'single' | 'multi' | 'rank' | 'scale' | 'frequency' | 'text' | 'example' | 'list' | 'cv' | 'chips' | 'likes'
+export type QType = 'single' | 'multi' | 'rank' | 'scale' | 'frequency' | 'text' | 'example' | 'list' | 'cv' | 'chips' | 'likes' | 'grid'
 
 export interface Question {
   id: string
@@ -96,15 +98,19 @@ export interface Question {
   /** scale endpoints */
   ends?: [string, string]
   placeholder?: string
+  /** grid: statements rated on `scale` (answers stored as '1'..'5' per item id) */
+  items?: { id: string; label: string }[]
+  scale?: string[]
   /** example: extra fields to collect */
   detail?: { name: string; label: string }[]
 }
 
-export type SectionId = 'background' | 'style' | 'strengths' | 'interests' | 'preferences'
+export type SectionId = 'background' | 'style' | 'personality' | 'strengths' | 'interests' | 'preferences'
 
 export const SECTIONS: { id: SectionId; title: string; blurb: string; minutes: string; output: string }[] = [
   { id: 'background', title: 'Your background', blurb: 'What you have done so far: jobs, responsibilities, learning and life experience.', minutes: '4-6 min', output: 'Experience analysis and transferable skills map' },
   { id: 'style', title: 'How you like to work', blurb: 'How you prefer to think, decide, collaborate and handle change.', minutes: '3-4 min', output: 'Working-style profile' },
+  { id: 'personality', title: 'Your personality', blurb: 'Short statements about how you generally are. There are no right answers, and no type is better than another.', minutes: '5-7 min', output: 'Big Five profile, four-letter style and Enneagram type' },
   { id: 'strengths', title: 'What you can do', blurb: 'Real examples and how often you have done things. This is the heart of your profile.', minutes: '8-10 min', output: 'Evidence-based capability profile' },
   { id: 'interests', title: 'What drives you', blurb: 'The work that energises you, what you value and what you want more or less of.', minutes: '4-5 min', output: 'Motivation profile and Holland interest code' },
   { id: 'preferences', title: 'Your practical needs', blurb: 'Pay, location, time and retraining, so every suggestion is realistic.', minutes: '2-3 min', output: 'Career boundaries' },
@@ -173,6 +179,15 @@ export const QUESTIONS: Question[] = [
     help: 'Same as above: only if you already know it. It is never scored or used to choose careers.',
     options: Array.from({ length: 9 }, (_, i) => ({ id: String(i + 1), label: `Type ${i + 1}` })) },
 
+  // ── Personality: Big Five (Mini-IPIP, public domain) + original Enneagram statements ──
+  { id: 'p_b5a', section: 'personality', type: 'grid', prompt: 'How accurately does each statement describe you?', help: 'Describe yourself as you generally are now, not as you wish to be. Go with your first reaction.', items: BIG5_ITEMS.slice(0, 10), scale: BIG5_SCALE },
+  { id: 'p_b5b', section: 'personality', type: 'grid', prompt: 'And these ones?', help: 'Describe yourself as you generally are now, compared with other people you know of your age.', items: BIG5_ITEMS.slice(10), scale: BIG5_SCALE },
+  ...ENNEAGRAM_SCREENS.map((items, i): Question => ({
+    id: `p_enn${i + 1}`, section: 'personality', type: 'grid', optional: true, items, scale: ENNEAGRAM_SCALE,
+    prompt: i === 0 ? 'Optional: a short Enneagram check. How much is each statement like you?' : `Enneagram check, part ${i + 1} of 3`,
+    help: i === 0 ? 'This gives your Enneagram type and wing. It is for reflection and coaching, and never changes which careers we suggest. Skip it if you prefer.' : 'Think about what you are like most of the time, especially under a bit of pressure.',
+  })),
+
   // ── Strengths & capabilities (12): examples + behaviour frequency ─────
   { id: 'b_problem', section: 'strengths', type: 'example', prompt: 'Tell us about a time you solved a difficult problem at work (or anywhere).', help: 'A short, honest answer is better than a polished one.', feeds: { dims: { an: 1, ad: 1 } },
     detail: [{ name: 'problem', label: 'What was the problem?' }, { name: 'action', label: 'What did you personally do?' }, { name: 'skills', label: 'What skills did you use?' }, { name: 'result', label: 'What was the result?' }] },
@@ -231,7 +246,7 @@ export const QUESTIONS: Question[] = [
   { id: 'e_never', section: 'preferences', type: 'chips', prompt: 'Any industries you would never consider?', optional: true, options: ['Sales', 'Finance', 'Healthcare', 'Hospitality', 'Retail', 'Construction', 'Technology', 'Education', 'Public sector', 'Manufacturing', 'Charity sector', 'Gambling', 'Defence'].map(l => ({ id: l, label: l })) },
 ]
 
-export const ASSESSMENT_VERSION = 'ycda-1.1'
+export const ASSESSMENT_VERSION = 'ycda-1.2'
 export const questionsFor = (s: SectionId) => QUESTIONS.filter(q => q.section === s)
 
 export type ExampleAnswer = Record<string, string>
@@ -245,6 +260,7 @@ export function isAnswered(q: Question, a: Answer | undefined): boolean {
   if (a == null) return false
   if (q.type === 'example') return Object.values(a as ExampleAnswer).some(v => String(v || '').trim().length > 10)
   if (q.type === 'cv') return true
+  if (q.type === 'grid') return Object.values(a as ExampleAnswer).filter(Boolean).length >= Math.ceil((q.items?.length ?? 0) * 0.8)
   if (q.type === 'likes') return Object.values(a as ExampleAnswer).filter(Boolean).length >= Math.ceil(LIKES_ITEMS.length / 2)
   if (Array.isArray(a)) return a.filter(Boolean).length > 0
   return String(a).trim().length > 0

@@ -125,6 +125,36 @@ export function QuestionInput({ q, value, onChange }: { q: Question; value: Answ
         </div>
       )
     }
+    case 'grid': {
+      const val = value && typeof value === 'object' && !Array.isArray(value) ? (value as ExampleAnswer) : {}
+      const items = q.items ?? []
+      const scale = q.scale ?? []
+      const done = items.filter(i => val[i.id]).length
+      const need = q.optional ? 0 : Math.ceil(items.length * 0.8)
+      return (
+        <div>
+          <div className="mb-2 hidden justify-between px-1 text-[11.5px] font-semibold text-slate sm:flex"><span>{scale[0]}</span><span>{scale[scale.length - 1]}</span></div>
+          <div className="grid gap-2.5">
+            {items.map(item => (
+              <div key={item.id} className="rounded-2xl border border-line bg-white px-4 py-3">
+                <p className="text-[14.5px] font-medium text-ink">{item.label}</p>
+                <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${scale.length}, minmax(0, 1fr))` }} role="radiogroup" aria-label={item.label}>
+                  {scale.map((label, n) => {
+                    const v = String(n + 1)
+                    const on = val[item.id] === v
+                    return (
+                      <button key={v} type="button" role="radio" aria-checked={on} title={label} onClick={() => onChange({ ...val, [item.id]: on ? '' : v })}
+                        className={clsx('rounded-xl border px-1 py-2 text-[11.5px] font-semibold leading-tight cursor-pointer transition', on ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-slate hover:border-brand-300')}>{label}</button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[12.5px] text-slate">{done} of {items.length} answered{need && done < need ? ` (answer at least ${need} to continue)` : ''}</p>
+        </div>
+      )
+    }
     case 'text':
       return <Textarea value={typeof value === 'string' ? value : ''} onChange={e => onChange(e.target.value)} placeholder={q.placeholder} maxLength={1500} className="min-h-[120px]" />
     case 'example': {

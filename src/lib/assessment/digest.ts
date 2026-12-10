@@ -8,6 +8,7 @@
 import { DIMENSIONS, STYLE_AXES, type Answers, type StyleAxis } from './questions'
 import { hollandProfile, selfProfile } from './scoring'
 import type { AssessmentRecord } from './report-types'
+import { ENNEAGRAM_TYPES, TRAITS, enneagramLabel, personality } from './personality'
 
 const MBTI_NOTES: Record<string, string> = {
   E: 'says they recharge around people', I: 'says they recharge with time alone',
@@ -59,6 +60,16 @@ export function assessmentDigest(rec: AssessmentRecord | null | undefined): stri
   if (values.length || more.length || less.length)
     lines.push([values.length && `Values in order: ${values.join(' > ')}`, more.length && `wants more: ${more.join(', ')}`, less.length && `wants less: ${less.join(', ')}`].filter(Boolean).join('; ') + '.')
 
+  const pers = personality(a)
+  if (pers?.bigFive) {
+    const traits = pers.bigFive.map(t => `${t.name} ${t.compared === 'average' ? 'about average' : `${t.compared} than most`} (${t.compared === 'lower' ? TRAITS[t.trait].low : t.compared === 'higher' ? TRAITS[t.trait].high : 'balanced'})`)
+    lines.push(`Personality, measured (Big Five): ${traits.join('; ')}. Four-letter style ${pers.style?.code} (derived from the Big Five, not an MBTI result). This is real evidence about how they work: let it inform working-style fit, which roles and environments suit them, and how you advise. Never present a trait as a weakness or a reason they can't do something. Use emotional sensitivity only to pace and frame advice (e.g. prepare them for rejection), never mention it to them unprompted.`)
+  }
+  if (pers?.enneagram) {
+    const e = pers.enneagram, t = ENNEAGRAM_TYPES[e.type]
+    lines.push(`Enneagram (short Youbility check, for reflection): ${enneagramLabel(e)} ${t.name}, driven by ${t.core}; at work: ${t.atWork}; watch for: ${t.watch}${e.close ? `; close to Type ${e.close}` : ''}. Use it for motivation, encouragement and how you frame setbacks, never to add, remove or rank careers.`)
+  }
+
   const mbti = one(a, 'a_mbti'), enn = one(a, 'a_enneagram')
   if (mbti || enn) {
     const parts: string[] = []
@@ -77,7 +88,8 @@ export function assessmentSummary(rec: AssessmentRecord | null | undefined): { c
   if (!a) return null
   const out: { code?: string; mbti?: string; enneagram?: string } = {}
   if (a.c_likes || a.c_activity) out.code = hollandProfile(selfProfile(a).interests).code
-  const mbti = one(a, 'a_mbti'), enn = one(a, 'a_enneagram')
+  const pers = personality(a)
+  const mbti = pers?.style?.code ?? one(a, 'a_mbti'), enn = pers?.enneagram ? enneagramLabel(pers.enneagram) : one(a, 'a_enneagram')
   if (mbti) out.mbti = mbti
   if (enn) out.enneagram = enn
   return Object.keys(out).length ? out : null

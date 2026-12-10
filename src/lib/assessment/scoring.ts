@@ -4,6 +4,7 @@
 
 import { DIMENSIONS, HOLLAND, LIKES_ITEMS, LIKES_SCALE, QUESTIONS, hollandCode, type Answers, type Dim, type Effect, type ExampleAnswer, type Interest, type StyleAxis } from './questions'
 import { CAREERS, type Career } from './careers'
+import { B5_NORMS, bigFive } from './personality'
 
 const DIM_KEYS = Object.keys(DIMENSIONS) as Dim[]
 const INTEREST_KEYS: Interest[] = ['help', 'build', 'analyse', 'create', 'organise', 'lead']
@@ -60,6 +61,16 @@ export function selfProfile(answers: Answers): SelfProfile {
         if (v != null) push(it[item.interest], v, 1.5, src)
       }
     }
+  }
+
+  // Measured Big Five traits also shape working style (each counts double a single answer):
+  // extraversion → collaborative, conscientiousness → structured, openness → conceptual
+  const b5 = bigFive(answers)
+  if (b5) {
+    const rel = (t: 'E' | 'C' | 'O') => Math.max(-1, Math.min(1, (b5.find(x => x.trait === t)!.mean - B5_NORMS[t]) / 1.5))
+    push(st.team, rel('E'), 2, 'Personality: extraversion')
+    push(st.flexible, -rel('C'), 2, 'Personality: conscientiousness')
+    push(st.abstract, rel('O'), 2, 'Personality: openness to ideas')
   }
 
   // Interests that were never chosen sit low but not at zero

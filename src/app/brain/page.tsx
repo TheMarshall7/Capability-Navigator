@@ -129,7 +129,7 @@ export default function BrainPage() {
               </Link>
             ))}
             <Link href={fromAssessment ? '/assessment/report' : '/assessment'} className="flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] text-ink no-underline hover:bg-canvas"
-              title="Your interest code, working style and values shape career suggestions and pathway scores. Myers-Briggs and Enneagram types only shape how advice is worded.">
+              title="Your interest code, working style, values and Big Five personality shape career suggestions and pathway scores. Your Enneagram type only shapes how advice is given.">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><Compass className="h-4 w-4" /></span>
               <span className="flex-1">Career assessment</span>
               <span className={clsx('rounded-full px-2.5 py-0.5 text-[12.5px] font-bold', fromAssessment ? 'bg-brand-600 text-white' : 'bg-slate-50 text-slate')}>

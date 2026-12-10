@@ -1,6 +1,7 @@
 // Client-safe result types for the Career Discovery Assessment.
 import type { Answers, Interest, SectionId, StyleAxis } from './questions'
 import type { DimResult, EvidenceStatus, MatchFactor } from './scoring'
+import type { PersonalityResults } from './personality'
 
 export interface CapabilityItem {
   name: string
@@ -23,6 +24,8 @@ export interface ProfileResults {
   boundaries: string[]
   /** Types the person already knew and chose to share. Shown back as their own words; never scored or used for matching. */
   selfTypes?: { mbti?: string; enneagram?: string }
+  /** Measured personality: Big Five, four-letter style and Enneagram. Deterministic, never AI-scored. */
+  personality?: PersonalityResults
 }
 
 export interface CareerRec {
