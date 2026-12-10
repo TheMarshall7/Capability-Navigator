@@ -36,7 +36,7 @@ function normalizeRoadmap(raw: unknown): Roadmap {
   }
 }
 
-function RoadmapSection({ title, items, tone, icon }: { title: string; items?: string[]; tone: string; icon: React.ReactNode }) {
+function RoadmapSection({ title, items, tone, icon, action }: { title: string; items?: string[]; tone: string; icon: React.ReactNode; action?: (item: string) => string }) {
   if (!items?.length) return null
   return (
     <div className="card h-full p-5">
@@ -49,7 +49,7 @@ function RoadmapSection({ title, items, tone, icon }: { title: string; items?: s
           <StaggerItem key={i}>
             <div className="flex gap-2.5 rounded-xl bg-canvas p-3 text-sm leading-relaxed">
               <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white" style={{ background: tone }}>{i + 1}</span>
-              <span className="text-slate">{item}</span>
+              <span className="text-slate">{item}{action && <Link href={action(item)} className="mt-1.5 flex w-fit items-center gap-1 text-[12.5px] font-semibold text-brand-700 no-underline hover:underline">Plan and build this <ExternalLink className="h-3 w-3" /></Link>}</span>
             </div>
           </StaggerItem>
         ))}
@@ -164,7 +164,8 @@ export default async function RoadmapPage({ params }: { params: { pathwayId: str
       <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
         <RoadmapSection title="First 3 actions" items={r.firstThreeActions} tone="#0061F9" icon={<Zap />} />
         <RoadmapSection title="Suggested learning" items={r.suggestedLearning} tone="#0A8FE8" icon={<GraduationCap />} />
-        <RoadmapSection title="Portfolio evidence" items={r.portfolioEvidence} tone="#0A84F0" icon={<Briefcase />} />
+        <RoadmapSection title="Portfolio evidence" items={r.portfolioEvidence} tone="#0A84F0" icon={<Briefcase />}
+          action={item => `/tools/portfolio-piece?${new URLSearchParams({ target: r.targetCareer || pathway.title, idea: item }).toString()}`} />
       </div>
 
       {/* Timeline */}

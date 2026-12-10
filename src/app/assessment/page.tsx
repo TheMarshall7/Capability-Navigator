@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Brain, Check, CheckCircle2, Clock, Compass, File
 import { clsx } from 'clsx'
 import { Btn } from '@/components/ui/Btn'
 import { QuestionInput } from '@/components/assessment/QuestionInput'
+import { LivePersonality } from '@/components/assessment/PersonalityVisuals'
 import { useItems } from '@/lib/use-items'
 import { ASSESSMENT_VERSION, QUESTIONS, SECTIONS, isAnswered, isShown, type Answer, type Answers, type SectionId } from '@/lib/assessment/questions'
 import type { AssessmentRecord } from '@/lib/assessment/report-types'
@@ -220,6 +221,7 @@ export default function AssessmentPage() {
           <div className="mt-5">
             <QuestionInput q={q!} value={answers[q!.id]} onChange={pick} />
           </div>
+          {q!.section === 'personality' && <LivePersonality qid={q!.id} answers={answers} />}
         </motion.div>
 
       <div className="mt-5 flex items-center justify-between gap-3">

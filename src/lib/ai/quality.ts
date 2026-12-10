@@ -2,7 +2,7 @@ import 'server-only'
 import type { Section, ToolResult } from '@/lib/tools/types'
 
 /** Bump when prompts change, so feedback and evals can be compared by version. */
-export const PROMPT_VERSION = '2026-12-08.brain-v3'
+export const PROMPT_VERSION = '2026-12-10.usable-v4'
 
 // ── Structured output schema (Gemini responseJsonSchema) ─────────────────────
 // A strict JSON Schema with one variant per section type. Strictness matters:
@@ -47,7 +47,9 @@ export const QUALITY_RUBRIC = `QUALITY BAR (check your answer against every poin
 3. ACTIONABLE: every recommendation or step the user should take (not lists of phrases, facts or skills) says what to do, roughly how long it takes (e.g. "20 minutes", "2-3 weeks"), and why it matters.
 4. EVIDENCED: copy-ready text leads with a strong verb and includes scale or outcome (people, money, time, volume) when the user supplied it.
 5. HUMAN: plain, warm, confident English. No clichés ("passionate", "go-getter", "synergy", "results-driven", "dynamic", "leverage" as a verb, "proven track record").
-6. COMPLETE: every section the task asks for is present, in order, with no empty fields.`
+6. COMPLETE: every section the task asks for is present, in order, with no empty fields.
+7. USABLE, NEVER A BARE NAME: anything you tell them to make or use (a portfolio piece, document, project, template, sample, course) is spelled out so they could start today: what it is, what goes in it, the format their target field expects, how long it takes, and what it proves. "Portfolio package" or "Case study" on its own is a failure.
+8. FIELD-SPECIFIC: match the conventions of their target field (e.g. architects show drawings and design process, analysts show notebooks and findings, trainers show a session plan and feedback). Use their assessment results (interests, working style, personality) to choose and frame options, never to limit them.`
 
 // ── Automatic checks (cheap, deterministic) ──────────────────────────────────
 
@@ -106,8 +108,11 @@ export function lintResult(r: ToolResult, source: string, expectedSections?: num
     issues.push(`Only ${r.sections.length} sections returned but the task asks for about ${expectedSections}. Add the missing ones.`)
   if (all.length < 400) issues.push('The answer is too thin. Add specific, personalised detail.')
 
-  const generic = r.sections.filter(s => s.type === 'list' && s.items.every(i => i.split(' ').length < 4)).length
-  if (generic >= 2) issues.push('Several lists are vague fragments. Turn each item into a specific, actionable sentence.')
+  const words = (t: string) => t.trim().split(/\s+/).filter(Boolean).length
+  const fragmentLists = r.sections.filter(s => s.type === 'list' && (s.style === 'check' || s.style === 'number') && !/skill|keyword|meet|already|missing|gap|question/i.test(s.title || '') && s.items.filter(i => words(i) < 5).length >= Math.max(1, Math.ceil(s.items.length / 2)))
+  if (fragmentLists.length) issues.push(`These lists are bare names, not usable advice: ${fragmentLists.map(s => `"${s.title || 'list'}"`).join(', ')}. Turn each item into a full sentence that says what to do or make, what goes in it, how long it takes and why.`)
+  const thinCards = r.sections.flatMap(s => (s.type === 'cards' ? s.cards.filter(c => words(c.body) < 12).map(c => c.title) : s.type === 'steps' ? s.steps.filter(c => words(c.body) < 10).map(c => c.title) : []))
+  if (thinCards.length) issues.push(`These cards or steps are too thin to act on: ${thinCards.slice(0, 6).map(t => `"${t}"`).join(', ')}. Give each one the concrete contents, format, time and purpose.`)
   return issues
 }
 

@@ -45,7 +45,7 @@ export interface ToolDef {
   /** Live data hook the server can attach (see /api/tools/[slug]) */
   live?: 'postings' | 'salary'
   /** What to do with a result besides save: e.g. send stories to the story bank */
-  saveAs?: 'story'
+  saveAs?: 'story' | 'portfolio'
   /** Short plain-English "how to use" line shown above the form */
   howTo: string
   /** Model tier: "pro" for high-stakes output (set in the registry). */

@@ -28,7 +28,7 @@ Produce sections in this order:
 5. "copy" titled "Cover letter line".
 6. "copy" titled "Interview answer: 'Do you have X?'", confident, honest, 60-90 words.
 7. "steps" titled "Fastest legitimate path (if it's truly required)", micro-credentials, short courses, apprenticeships, recognition of prior learning (RPL/APEL); include rough cost and time in "when".
-8. "list" style "check" titled "Proof you can build instead of paper", portfolio pieces and work samples.`,
+8. "cards" titled "Proof you can build instead of paper" (2-3 cards): title = the specific piece (e.g. "6-page design case study of the [project] extension"), body = what goes in it section by section in the format their target field expects, drawn from their real experience, and which requirement it answers; meta = time to make; tag = "Build it in the Portfolio Piece Builder".`,
   },
 
   // ── Know yourself ──────────────────────────────────────────────────────────
@@ -118,6 +118,34 @@ Sections: "list" style "number" titled "Questions to sharpen this" (3-5 probing 
     saveAs: 'story',
     cta: 'Build my story',
     instructions: `Sections: "story" (STAR, first person, natural spoken English, result quantified only if given); "copy" titled "90-second spoken version"; "list" style "bullet" titled "Questions this story answers" (5 common interview questions); "list" style "check" titled "Make it stronger" (2-3 tips).`,
+  },
+  {
+    slug: 'portfolio-piece',
+    title: 'Portfolio Piece Builder',
+    tagline: 'Turn “build a portfolio” into a finished piece employers in your field expect.',
+    category: 'evidence',
+    icon: 'Briefcase',
+    howTo: 'Enter the role you’re aiming for and, if you like, the gap you want to prove or an idea you have. We’ll plan the exact piece, draft its write-up from your real experience and add it to your portfolio page.',
+    fields: [
+      PATHWAY_FIELD,
+      { name: 'prove', label: 'What should it prove? (optional)', type: 'text', placeholder: 'e.g. design development, stakeholder management, SQL', help: 'Leave blank and we’ll pick your biggest gap for this role.' },
+      { name: 'idea', label: 'An idea or past project to build it from (optional)', type: 'textarea', placeholder: 'e.g. the kitchen extension I designed for my parents, a rota system I built at work' },
+      { name: 'time', label: 'Time you can give it', type: 'select', options: ['One evening', 'A weekend', '2-3 weekends', 'A month of evenings'], required: true },
+    ],
+    context: ['profile', 'pathways', 'cv', 'role'],
+    saveAs: 'portfolio',
+    cta: 'Plan my piece',
+    instructions: `Design ONE portfolio piece this person can finish in the time they gave, in the exact format employers in the target field expect, built from their real experience (their idea if given, otherwise the best project in their CV/profile). Examples of field formats: architecture = design case study (brief, site analysis, plans, sections, process sketches, outcome) as a PDF and web page; UX = case study with research, wireframes, testing, outcome; data = notebook plus a one-page findings summary; learning design = a short module plus a design document; operations = a process map and SOP with before/after.
+Never invent facts. Put [placeholders] where they need to add their own numbers, dates or images.
+Sections in order:
+1. "text" titled "Your piece" (2-4 sentences): what it is, who it's for, which gap it proves and why it suits THIS person (use their interests, working style and strengths from the assessment).
+2. "cards" titled "What goes in it" (4-7 cards, one per part, in order): title = the part (e.g. "Page 2: Site analysis"), body = exactly what to put there, with a first draft of the words from their experience where possible, meta = format and length (e.g. "1 page, 2 diagrams"), tag = what it shows.
+3. "steps" titled "Build it" (4-7 steps fitting their time): body = how to do it, with free tools named (e.g. Canva, Figma, SketchUp Free, Google Colab); when = time for that step.
+4. "copy" titled "Portfolio page write-up": a ready case-study write-up of 90-140 words, first person, structured as problem, what I did, result, with [placeholders] for anything not given.
+5. "copy" titled "CV or LinkedIn line" (one line).
+6. "copy" titled "How to talk about it in an interview (60 seconds)".
+7. "chips" titled "Skills it shows" (4-8).
+8. "list" style "check" titled "Before you share it" (4-6 full-sentence checks specific to this piece).`,
   },
   {
     slug: 'hobby-translator',
@@ -445,12 +473,12 @@ Sections: "cards" titled "Recommended" (title = course/provider, body = why, tag
 
 /** High-stakes tools run on the stronger "pro" model and get a self-review pass. */
 // Pro has a small daily request limit, so it is kept for the tools where writing quality matters most.
-const PRO_TOOLS = new Set(['job-tailor', 'linkedin-makeover', 'pitch-builder', 'negotiation-coach'])
+const PRO_TOOLS = new Set(['job-tailor', 'linkedin-makeover', 'pitch-builder', 'negotiation-coach', 'portfolio-piece'])
 
 /** Tools grounded in the official ESCO skills taxonomy for the target role. */
 const SKILL_GROUNDED = new Set([
   'credential-bridge', 'capability-heatmap', 'what-if', 'linkedin-makeover', 'jd-decoder',
-  'side-step-finder', 'course-finder', 'promotion-readiness', 'internal-move', 'job-tailor',
+  'side-step-finder', 'course-finder', 'promotion-readiness', 'internal-move', 'job-tailor', 'portfolio-piece',
 ])
 
 /** Extra live market data beyond what each tool declares. */

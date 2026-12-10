@@ -18,7 +18,8 @@ import { resultToHtml } from '@/lib/export/result-html'
 import { MATCH_METHOD, MATCH_WEIGHTS, type MatchFactor } from '@/lib/assessment/scoring'
 import { CAREER_MAP } from '@/lib/assessment/careers'
 import { HOLLAND, hollandCode } from '@/lib/assessment/questions'
-import { ENNEAGRAM_TYPES, LETTER_MEANING, TRAITS, enneagramLabel, fourLetterCode, type PersonalityResults } from '@/lib/assessment/personality'
+import { AxisTug, BigFiveRadar, EnneagramWheel, HollandHex, TypeReveal } from '@/components/assessment/PersonalityVisuals'
+import { ENNEAGRAM_TYPES, TRAITS, enneagramLabel, fourLetterCode, type PersonalityResults } from '@/lib/assessment/personality'
 import { HYBRID_TITLES } from '@/lib/assessment/careers-hybrid'
 import { trainingRoutes } from '@/lib/assessment/training-routes'
 import type { AssessmentRecord, CareerRec, ProfileResults } from '@/lib/assessment/report-types'
@@ -177,6 +178,7 @@ export function Report({ p, careers, at, onRegenerate }: { p: ProfileResults; ca
             <div className="flex items-baseline gap-2"><span className="text-[12px] font-bold uppercase tracking-wider text-brand-700">Your Holland code</span><span className="font-display text-[22px] font-extrabold tracking-[0.12em] text-brand-700">{hollandCode(p.motivation.interests.map(i => i.key))}</span></div>
             <p className="mt-1 text-[12.5px] text-slate">{p.motivation.interests.slice(0, 3).map(i => `${HOLLAND[i.key].name}: ${HOLLAND[i.key].plain}`).join(' · ')}</p>
             <p className="mt-1 text-[11.5px] text-slate">Holland (RIASEC) interest types are the most widely used way to link interests to careers. Each career below shows its own code.</p>
+            <div className="mt-2"><HollandHex interests={p.motivation.interests} size={210} /></div>
           </div>
           <div className="mt-3 space-y-2">
             {p.motivation.interests.map((it, i) => (
@@ -238,29 +240,17 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
     <div className="mt-5 grid gap-3 lg:grid-cols-2">
       {(r.type || r.bigFive) && (
         <div className="rounded-2xl border border-line p-4">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[12px] font-bold uppercase tracking-wider text-brand-700">Your four-letter type</span>
-            <span className="font-display text-[26px] font-extrabold tracking-[0.14em] text-brand-700">{fourLetterCode(r)}</span>
-          </div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-brand-700">Your four-letter type</div>
+          {fourLetterCode(r) && <div className="mt-2 flex justify-center"><TypeReveal code={fourLetterCode(r)!} caption={r.type?.source === 'self' ? 'The type you told us' : r.type ? 'Measured by your answers' : 'Estimated from your Big Five'} /></div>}
           {r.type?.source === 'self' ? (
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {r.type.code.split('').map(l => <div key={l} className="rounded-xl bg-canvas p-2.5 text-[12px]"><div className="font-bold text-ink">{l}</div><div className="mt-0.5 text-slate">{LETTER_MEANING[l]}</div></div>)}
-              <p className="col-span-2 text-[11.5px] text-slate">The type you told us you already know. It’s used across Youbility the same way as a tested result. Take our test any time for percentages on each letter.</p>
+            <div className="mt-4 space-y-2.5">
+              <AxisTug percents={r.type.percents} estimated />
+              <p className="text-[11.5px] text-slate">The type you told us you already know. It’s used across Youbility the same way as a tested result. Take our test any time for percentages on each letter.</p>
             </div>
           ) : r.type ? (
-            <div className="mt-2 space-y-2.5">
-              {(Object.entries(r.type.percents) as [string, Record<string, number>][]).map(([axis, pc]) => {
-                const [l, rgt] = axis.split('')
-                const win = pc[l] >= 50 ? l : rgt
-                const b5Letter = r.style?.letters.find(x => x.letter === l || x.other === l)?.letter
-                return (
-                  <div key={axis}>
-                    <div className="mb-0.5 flex justify-between text-[12.5px] font-semibold"><span className={win === l ? 'text-brand-700' : 'text-slate'}>{l} {pc[l]}%</span><span className={win === rgt ? 'text-brand-700' : 'text-slate'}>{pc[rgt]}% {rgt}</span></div>
-                    <div className="relative h-2.5 overflow-hidden rounded-full bg-line"><div className="absolute inset-y-0 left-0 rounded-full bg-brand-600" style={{ width: `${pc[l]}%` }} /></div>
-                    <div className="mt-0.5 text-[11.5px] text-slate">{Math.abs(pc[l] - 50) <= 6 ? `Balanced: you use both. ` : ''}{win}: {LETTER_MEANING[win]}.{b5Letter && b5Letter !== win ? ' Your Big Five answers lean the other way here, so you may be close to the middle.' : ''}</div>
-                  </div>
-                )
-              })}
+            <div className="mt-4 space-y-2.5">
+              <AxisTug percents={r.type.percents} />
+              {r.style && r.style.code !== r.type.code && <p className="text-[11.5px] text-slate">Your Big Five answers point to {r.style.code} on some letters, so you may be close to the middle there.</p>}
               <p className="text-[11.5px] text-slate">From {r.type.answered} “this or that” pairs{r.type.full ? ' (full version)' : ' (short version)'}. A Myers-Briggs-style self-assessment, not the official MBTI®.</p>
             </div>
           ) : r.style && (
@@ -275,6 +265,7 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
           )}
           {r.bigFive && <div className="mt-4 space-y-2.5">
             <div className="text-[12px] font-bold uppercase tracking-wider text-slate">Big Five traits</div>
+            <BigFiveRadar scores={Object.fromEntries(r.bigFive.map(t => [t.trait, t.score]))} />
             {r.bigFive.map((t, i) => (
               <div key={t.trait}>
                 <div className="mb-0.5 flex justify-between text-[12.5px]"><span className="font-semibold text-ink">{t.name}</span><span className="text-slate">{COMPARED_WORD[t.compared]}</span></div>
@@ -292,6 +283,7 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
             <span className="text-[12px] font-bold uppercase tracking-wider text-violet-700">Your Enneagram type</span>
             <span className="font-display text-[26px] font-extrabold text-violet-700">{enneagramLabel(enn)}</span>
           </div>
+          <div className="mt-2"><EnneagramWheel type={enn.type} wing={enn.wing} scores={enn.scores.length ? enn.scores : undefined} /></div>
           <div className="mt-1 font-display text-[17px] font-bold text-ink">{ENNEAGRAM_TYPES[enn.type].name}</div>
           <p className="mt-1 text-[13px] text-ink">Driven by {ENNEAGRAM_TYPES[enn.type].core}.{enn.wing ? ` With a ${enn.wing} wing: ${ENNEAGRAM_TYPES[enn.wing].core} matters to you too.` : ''}</p>
           <p className="mt-2 text-[12.5px] text-slate"><b className="text-ink">At work:</b> {ENNEAGRAM_TYPES[enn.type].atWork}.</p>

@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, BookmarkPlus, Check, Download, Lightbulb, RefreshCw, Sparkles } from 'lucide-react'
+import { ArrowLeft, BookmarkPlus, Briefcase, Check, Download, Lightbulb, RefreshCw, Sparkles } from 'lucide-react'
+import { emptyPortfolio, loadPortfolio, savePortfolio } from '@/lib/portfolio'
 import { TOOL_MAP } from '@/lib/tools/registry'
 import { CATEGORY_META, type Section, type ToolResult } from '@/lib/tools/types'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -36,11 +37,20 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
   const [result, setResult] = useState<ToolResult | null>(null)
   const [saved, setSaved] = useState(false)
   const [storySaved, setStorySaved] = useState(false)
+  const [portfolioSaved, setPortfolioSaved] = useState<'' | 'saving' | 'done' | 'full'>('')
   const [learned, setLearned] = useState<BrainFact[]>([])
   const [runId, setRunId] = useState(0)
   const library = useItems<SavedResult>('tool_result')
   const stories = useItems<Story>('story')
   const resultRef = useRef<HTMLDivElement>(null)
+
+  // Prefill from a link, e.g. /tools/portfolio-piece?target=Architect&idea=…
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const fromLink: Record<string, unknown> = {}
+    for (const f of tool.fields) { const v = q.get(f.name); if (v) fromLink[f.name] = v.slice(0, 1500) }
+    if (Object.keys(fromLink).length) setInputs(prev => ({ ...prev, ...fromLink }))
+  }, [tool.fields])
 
   // Prefill from profile once
   useEffect(() => {
@@ -71,6 +81,7 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
     setResult(null)
     setSaved(false)
     setStorySaved(false)
+    setPortfolioSaved('')
     setLearned([])
     try {
       const res = await fetch(`/api/tools/${tool.slug}`, {
@@ -112,6 +123,28 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
     })
     setStorySaved(true)
     celebrate(null, 20)
+  }
+
+  /** Adds the planned piece to the person's portfolio page as a draft project they can finish. */
+  const addToPortfolio = async () => {
+    if (!result) return
+    setPortfolioSaved('saving')
+    const { p } = await loadPortfolio()
+    const port = p || emptyPortfolio(basics.name || '')
+    if (port.data.projects.length >= 12) { setPortfolioSaved('full'); return }
+    const copyOf = (t: string) => result.sections.find((s): s is Extract<Section, { type: 'copy' }> => s.type === 'copy' && (s.title || '').toLowerCase().includes(t))?.text
+    const chips = result.sections.find((s): s is Extract<Section, { type: 'chips' }> => s.type === 'chips')?.items ?? []
+    const intro = result.sections.find((s): s is Extract<Section, { type: 'text' }> => s.type === 'text')?.body ?? result.summary
+    port.data.projects = [...port.data.projects, {
+      title: result.title.slice(0, 120),
+      summary: (copyOf('write-up') || intro).slice(0, 1200),
+      skills: chips.slice(0, 8),
+      outcome: '',
+      year: String(new Date().getFullYear()),
+    }]
+    const r = await savePortfolio(port)
+    setPortfolioSaved(r.ok ? 'done' : '')
+    if (r.ok) celebrate(null, 24)
   }
 
   return (
@@ -177,6 +210,18 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
                 <Btn size="sm" variant="outline" onClick={saveStory} disabled={storySaved}>
                   {storySaved ? <><Check className="h-4 w-4" /> In your story bank</> : <>Add to story bank</>}
                 </Btn>
+              )}
+              {tool.saveAs === 'portfolio' && !result.demo && (
+                portfolioSaved === 'done'
+                  ? <Link href="/portfolio"><Btn size="sm" variant="outline"><Check className="h-4 w-4" /> Added. Open my portfolio</Btn></Link>
+                  : <Btn size="sm" variant="outline" onClick={addToPortfolio} loading={portfolioSaved === 'saving'} disabled={portfolioSaved === 'full'}>
+                      <Briefcase className="h-4 w-4" /> {portfolioSaved === 'full' ? 'Portfolio is full (12 projects)' : 'Add to my portfolio page'}
+                    </Btn>
+              )}
+              {['credential-bridge', 'what-if', 'course-finder', 'hobby-translator'].includes(tool.slug) && !result.demo && (
+                <Link href={`/tools/portfolio-piece?${new URLSearchParams({ target: String(inputs.target || basics.topPathway || '') }).toString()}`}>
+                  <Btn size="sm" variant="outline"><Briefcase className="h-4 w-4" /> Build a portfolio piece</Btn>
+                </Link>
               )}
               {tool.slug === 'job-tailor' && (
                 <Link href="/cv-builder"><Btn size="sm" variant="outline">Open full CV Builder</Btn></Link>

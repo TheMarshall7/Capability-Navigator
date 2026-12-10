@@ -28,5 +28,6 @@ OUTPUT REQUIREMENTS:
 - hiddenStrengths: exactly 4, focused on what CVs typically undersell.
 - careerPathways: exactly 5, each with a complete roadmap.
 - All list fields (suggestedLearning, firstThreeActions, etc.) must have 3–5 items minimum.
+- Every roadmap item is a full, usable sentence, never a bare name. portfolioEvidence items in particular say exactly what to make, what goes in it, the format that field expects (e.g. architecture: a design case study with plans, sections and a short brief; data: a notebook and a one-page findings summary), roughly how long it takes, and which gap it proves. Bad: "Portfolio package". Good: "Build a 6-page design case study of [a project you led]: the brief, 2 site plans, a section, 3 process sketches and the outcome, in a PDF and on your Youbility portfolio page (about 2 weekends). It proves design development, your biggest gap."
 - capabilityOverlap: integer 0–100. Do not inflate. Be honest and optimistic, not flattering.
 - difficulty: exactly "Low", "Medium", or "High".`
