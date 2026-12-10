@@ -10,7 +10,8 @@ import { QuestionInput } from '@/components/assessment/QuestionInput'
 import { LivePersonality } from '@/components/assessment/PersonalityVisuals'
 import { useItems } from '@/lib/use-items'
 import type { DailyRecord } from '@/lib/daily'
-import { ASSESSMENT_VERSION, CV_PREFILL_IDS, QUESTIONS, SECTIONS, filledFromCv, isAnswered, isShown, type Answer, type Answers, type SectionId } from '@/lib/assessment/questions'
+import { ASSESSMENT_VERSION, CV_PREFILL_IDS, QUESTIONS, SECTIONS, filledFromCv, isAnswered, isShown, knownBefore, type Answer, type Answers, type SectionId } from '@/lib/assessment/questions'
+import { mergeAnswers } from '@/lib/assessment/answer-store'
 import type { AssessmentRecord } from '@/lib/assessment/report-types'
 
 const SECTION_ICON: Record<SectionId, React.ReactNode> = {
@@ -38,8 +39,10 @@ export default function AssessmentPage() {
     const early = daily.items[0]?.data.answers
     if (!rec && early) setAnswers(early)
     if (rec && !rec.data.completedAt) {
-      setAnswers(rec.data.answers || {})
+      setAnswers(mergeAnswers(early, rec.data.answers))
       const a = rec.data.answers || {}
+      // Answers from the quick assessment or daily questions alone: show the intro first
+      if (rec.data.origin === 'snapshot' && !rec.data.fullStartedAt) return
       const at = QUESTIONS.findIndex(q => isShown(q, a) && !isAnswered(q, a[q.id]) && !q.optional)
       setIndex(at === -1 ? QUESTIONS.length : Math.max(0, at))
     }
@@ -124,6 +127,20 @@ export default function AssessmentPage() {
     router.push('/assessment/report')
   }
 
+  /** Start the full assessment, skipping every question already answered elsewhere. */
+  const alreadyKnown = useMemo(() => QUESTIONS.filter(x => x.type !== 'cv' && isAnswered(x, answers[x.id])).map(x => x.id), [answers])
+  const startFull = async () => {
+    const now = new Date().toISOString()
+    const next: Answers = { ...answers, _known: Array.from(new Set([...knownBefore(answers), ...alreadyKnown])) }
+    setAnswers(next)
+    const current = store.items[0]
+    if (current && !current.data.completedAt) await store.update(current.id, { answers: next, fullStartedAt: now, updatedAt: now })
+    else if (!current) await store.add({ version: ASSESSMENT_VERSION, answers: next, section: 'background', startedAt: now, updatedAt: now, fullStartedAt: now })
+    setDir(1)
+    const first = QUESTIONS.findIndex(x => isShown(x, next))
+    setIndex(first === -1 ? QUESTIONS.length : first)
+  }
+
   const restart = () => { setAnswers({}); setPrefill('idle'); setIndex(0); setDir(1) }
 
   if (store.mode === 'loading' || (!hydrated.current && rec)) return <div className="page-shell-medium"><div className="h-72 animate-pulse rounded-3xl bg-canvas" /></div>
@@ -139,6 +156,7 @@ export default function AssessmentPage() {
             <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-brand-200"><Sparkles className="h-4 w-4" /> Youbility Career Discovery Assessment</div>
             <h1 className="mt-2 font-display text-[30px] font-extrabold leading-tight sm:text-[38px]">We don’t tell you what you are.<br /><span className="text-cyan">We show you what you could become.</span></h1>
             <p className="mt-4 max-w-[620px] text-[16px] leading-relaxed text-white/85">A guided conversation about what you’ve done, how you like to work and what you want next. You’ll get an evidence-based capability profile and 3 to 5 realistic careers, each with the reasoning, the gaps and a 90-day plan.</p>
+            {!done && alreadyKnown.length > 0 && <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-semibold ring-1 ring-white/20"><Check className="h-3.5 w-3.5" /> You’ve already answered {alreadyKnown.length} of these questions elsewhere. We’ll skip them.</p>}
             <div className="mt-5 flex flex-wrap gap-3 text-[13px] text-white/80">
               <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" /> 30-40 minutes</span>
               <span className="inline-flex items-center gap-1.5"><Save className="h-4 w-4" /> Saves as you go, come back any time</span>
@@ -152,8 +170,8 @@ export default function AssessmentPage() {
                 </>
               ) : (
                 <>
-                  <Btn onClick={() => { setIndex(0); setDir(1) }} data-tour="assessment-start">Start the assessment <ArrowRight className="h-4 w-4" /></Btn>
-                  {!rec && <Link href="/assessment/quick"><Btn variant="outline" className="!border-white/30 !bg-white/10 !text-white">Try the 3-minute quick start</Btn></Link>}
+                  <Btn onClick={startFull} data-tour="assessment-start">{rec?.data.fullStartedAt ? 'Continue the assessment' : 'Start the assessment'} <ArrowRight className="h-4 w-4" /></Btn>
+                  {!rec?.data.quickAt && <Link href="/assessment/quick"><Btn variant="outline" className="!border-white/30 !bg-white/10 !text-white">Short on time? 10-minute quick version</Btn></Link>}
                 </>
               )}
             </div>

@@ -252,7 +252,7 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
             <div className="mt-4 space-y-2.5">
               <AxisTug percents={r.type.percents} />
               {r.style && r.style.code !== r.type.code && <p className="text-[11.5px] text-slate">Your Big Five answers point to {r.style.code} on some letters, so you may be close to the middle there.</p>}
-              <p className="text-[11.5px] text-slate">From {r.type.answered} “this or that” pairs{r.type.full ? ' (full version)' : ' (short version)'}. A Myers-Briggs-style self-assessment, not the official MBTI®.</p>
+              <p className="text-[11.5px] text-slate">From {r.type.answered} “this or that” pairs{r.type.full ? ' (full version)' : r.type.quick ? ': an early result that sharpens as you answer more (daily questions count too)' : ' (short version)'}. A Myers-Briggs-style self-assessment, not the official MBTI®.</p>
             </div>
           ) : r.style && (
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -291,6 +291,7 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
           <p className="mt-2 text-[12.5px] text-slate"><b className="text-ink">At work:</b> {ENNEAGRAM_TYPES[enn.type].atWork}.</p>
           <p className="mt-1 text-[12.5px] text-slate"><b className="text-ink">Watch for:</b> {ENNEAGRAM_TYPES[enn.type].watch}.</p>
           {enn.source === 'self' && <p className="mt-2 text-[12.5px] text-slate">The type you told us you already know.</p>}
+          {enn.quick && <p className="mt-2 text-[12.5px] text-slate">An early result from {enn.answered} statements. It sharpens as you answer more.</p>}
           {enn.close && <p className="mt-2 text-[12.5px] text-slate">Type {enn.close} ({ENNEAGRAM_TYPES[enn.close].name}) scored almost as high. Read both and see which feels truer.</p>}
           <div className="mt-3 flex flex-wrap gap-1.5">
             {enn.scores.length > 0 && enn.scores.map(s => <span key={s.type} className={clsx('rounded-full px-2 py-0.5 text-[11.5px] font-semibold ring-1', s.type === enn.type ? 'bg-violet-600 text-white ring-violet-600' : 'bg-white text-slate ring-line')}>{s.type}: {s.score}</span>)}
@@ -322,7 +323,7 @@ function DiscCard({ d }: { d: DiscResult }) {
       </div>
       {d.source !== 'self' && <div className="mt-3"><DiscBars scores={d.scores} primary={d.primary} /></div>}
       {d.bigFiveCode && <p className="mt-2 text-[11.5px] text-slate">Your Big Five answers lean towards {d.bigFiveCode[0]} ({DISC_STYLES[d.bigFiveCode[0] as keyof typeof DISC_STYLES].name}), so you may flex between the two.</p>}
-      <p className="mt-3 text-[11.5px] text-slate">{d.source === 'self' ? 'The style you told us you already know.' : d.source === 'bigfive' ? 'Estimated from your Big Five answers. Take the 28 word groups for a measured result.' : `From ${d.answered} most/least word groups, scored on the classic four-factor model.`} A DISC-style self-assessment, not Everything DiSC®. It shapes interview, outreach and coaching advice, never which careers we suggest.</p>
+      <p className="mt-3 text-[11.5px] text-slate">{d.source === 'self' ? 'The style you told us you already know.' : d.source === 'bigfive' ? 'Estimated from your Big Five answers. Take the 28 word groups for a measured result.' : `From ${d.answered} most/least word groups${d.quick ? ': an early result that sharpens as you answer more' : ''}, scored on the classic four-factor model.`} A DISC-style self-assessment, not Everything DiSC®. It shapes interview, outreach and coaching advice, never which careers we suggest.</p>
     </div>
   )
 }

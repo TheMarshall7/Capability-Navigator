@@ -61,6 +61,8 @@ export const DISC_GROUPS: DiscGroup[] = RAW.map((row, g) => {
 })
 export const DISC_SCREENS: DiscGroup[][] = [0, 1, 2, 3].map(s => DISC_GROUPS.slice(s * 7, s * 7 + 7))
 export const DISC_MIN_GROUPS = 22
+/** An early result from the quick assessment or daily questions; sharpens with every group after */
+export const DISC_QUICK_MIN = 7
 
 // ── What each style means ───────────────────────────────────────────────────
 
@@ -147,6 +149,8 @@ export interface DiscResult {
   source: 'test' | 'self' | 'bigfive'
   /** the Big Five points to a different main style */
   bigFiveCode?: string
+  /** fewer than 22 groups: an early result */
+  quick?: boolean
 }
 
 const asGrid = (v: unknown): ExampleAnswer => (v && typeof v === 'object' && !Array.isArray(v) ? (v as ExampleAnswer) : {})
@@ -196,18 +200,20 @@ export function discFromBigFive(b5: TraitScore[] | null | undefined): DiscResult
   return fromScores(scores, 'bigfive')
 }
 
-/** DISC style from the 28 groups (needs 22). A Big Five estimate is blended in lightly when present. */
+/** DISC style from the word groups (7 for an early result, 22+ for the full check). A Big Five estimate is blended in lightly. */
 export function scoreDisc(a: Answers, b5?: TraitScore[] | null): DiscResult | null {
   const picks = discPicks(a)
   const answered = discAnswered(picks)
-  if (answered < DISC_MIN_GROUPS) return null
+  if (answered < DISC_QUICK_MIN) return null
   const net = discNet(picks)
   const est = discFromBigFive(b5)
   const scores = Object.fromEntries(DISC_ORDER.map(l => {
     const test = ((net[l] + answered) / (2 * answered)) * 100
-    return [l, Math.round(est ? test * 0.8 + est.scores[l] * 0.2 : test)]
+    // with few groups answered, lean a little more on the Big Five estimate
+    const w = answered < DISC_MIN_GROUPS ? 0.7 : 0.8
+    return [l, Math.round(est ? test * w + est.scores[l] * (1 - w) : test)]
   })) as Record<DiscLetter, number>
-  const r = fromScores(scores, 'test', { net, answered })
+  const r = fromScores(scores, 'test', { net, answered, quick: answered < DISC_MIN_GROUPS })
   if (est && est.primary !== r.primary) r.bigFiveCode = est.code
   return r
 }

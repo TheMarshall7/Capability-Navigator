@@ -65,7 +65,7 @@ export function assessmentDigest(rec: AssessmentRecord | null | undefined): stri
   if (pers?.type) {
     const t = pers.type
     const axes = Object.values(t.percents).map(pc => { const [[l1, v1], [l2, v2]] = Object.entries(pc); const w = v1 >= 50 ? l1 : l2; return `${w} ${Math.max(v1, v2)}% (${LETTER_MEANING[w]})${Math.abs(v1 - 50) <= 6 ? ', close to balanced' : ''}` })
-    lines.push(`Four-letter type: ${t.code} ${t.source === 'self' ? '(they entered it themselves; letter strengths unknown)' : `from ${t.answered} forced-choice pairs (an MBTI-style self-assessment, not the official MBTI): ${axes.join('; ')}`}. Use it to inform working-style fit and how you advise (e.g. how they recharge, take in information, decide and plan). It should not on its own rule a career in or out.`)
+    lines.push(`Four-letter type: ${t.code} ${t.source === 'self' ? '(they entered it themselves; letter strengths unknown)' : `from ${t.answered} forced-choice pairs${t.quick ? ' (early result, may still shift)' : ''} (an MBTI-style self-assessment, not the official MBTI): ${axes.join('; ')}`}. Use it to inform working-style fit and how you advise (e.g. how they recharge, take in information, decide and plan). It should not on its own rule a career in or out.`)
   }
   if (pers?.bigFive) {
     const traits = pers.bigFive.map(t => `${t.name} ${t.compared === 'average' ? 'about average' : `${t.compared} than most`} (${t.compared === 'lower' ? TRAITS[t.trait].low : t.compared === 'higher' ? TRAITS[t.trait].high : 'balanced'})`)
@@ -73,12 +73,12 @@ export function assessmentDigest(rec: AssessmentRecord | null | undefined): stri
   }
   if (pers?.disc) {
     const d = pers.disc, s = DISC_STYLES[d.primary]
-    const how = d.source === 'self' ? 'they entered it themselves' : d.source === 'bigfive' ? 'estimated from the Big Five' : `from 28 most/least word groups: D ${d.scores.D}, I ${d.scores.I}, S ${d.scores.S}, C ${d.scores.C}`
+    const how = d.source === 'self' ? 'they entered it themselves' : d.source === 'bigfive' ? 'estimated from the Big Five' : `from ${d.answered} most/least word groups${d.quick ? ' (early result, may still shift)' : ''}: D ${d.scores.D}, I ${d.scores.I}, S ${d.scores.S}, C ${d.scores.C}`
     lines.push(`DISC-style (${how}; not Everything DiSC): ${d.code} ${d.name}, mostly ${s.word}${d.secondary ? `, then ${DISC_STYLES[d.secondary].word}` : ''}. At their best: ${s.bestAt}; communicates ${s.communicates}; under pressure ${s.underPressure}; managed best with ${s.managedBy}. How to advise them: ${s.advise}${d.secondary ? ` Also: ${DISC_STYLES[d.secondary].advise.split('. ')[0]}.` : ''} Use it for interviews, outreach, networking, negotiation, manager and team-culture fit, and your own tone. It never adds, removes or ranks a career.`)
   }
   if (pers?.enneagram) {
     const e = pers.enneagram, t = ENNEAGRAM_TYPES[e.type]
-    lines.push(`Enneagram (${e.source === 'self' ? 'they entered it themselves' : 'short Youbility check'}): ${enneagramLabel(e)} ${t.name}, driven by ${t.core}; at work: ${t.atWork}; watch for: ${t.watch}${e.close ? `; close to Type ${e.close}` : ''}. Use it for motivation, encouragement and how you frame setbacks. It only nudges career matching slightly (through what motivates them), so don't rule careers in or out on it.`)
+    lines.push(`Enneagram (${e.source === 'self' ? 'they entered it themselves' : e.quick ? 'early result from a few statements' : 'short Youbility check'}): ${enneagramLabel(e)} ${t.name}, driven by ${t.core}; at work: ${t.atWork}; watch for: ${t.watch}${e.close ? `; close to Type ${e.close}` : ''}. Use it for motivation, encouragement and how you frame setbacks. It only nudges career matching slightly (through what motivates them), so don't rule careers in or out on it.`)
   }
 
   // Only when they entered a type AND took the test and the two disagree

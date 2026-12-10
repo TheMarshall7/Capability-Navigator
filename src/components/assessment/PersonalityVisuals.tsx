@@ -591,7 +591,10 @@ function Scanner({ label, progress, children, tone = 'brand' }: { label: string;
  * Shown under the personality questions. Updates with every answer, so people can watch
  * their result take shape, and confirms a type they entered themselves.
  */
-export function LivePersonality({ qid, answers }: { qid: string; answers: Answers }) {
+export function LivePersonality({ qid, answers, quick = false }: { qid: string; answers: Answers; quick?: boolean }) {
+  // the quick assessment asks fewer questions, so its meters fill sooner
+  const goal = quick ? { type: 16, enn: 18, disc: 7 } : { type: 60, enn: 45, disc: DISC_GROUPS.length }
+  const ready = quick ? { type: 16, disc: 7 } : { type: 48, disc: 22 }
   const chip = (v: unknown) => (Array.isArray(v) && typeof v[0] === 'string' ? v[0] : '')
   const t = useMemo(() => liveType(answers), [answers])
   const b5 = useMemo(() => liveBigFive(answers), [answers])
@@ -647,15 +650,15 @@ export function LivePersonality({ qid, answers }: { qid: string; answers: Answer
   }
   if (qid.startsWith('p_disc')) {
     return (
-      <Scanner label={dsc.leader ? `Leaning ${dsc.leader}: ${DISC_STYLES[dsc.leader].name}` : 'Reading your DISC style'} progress={dsc.answered / DISC_GROUPS.length}>
+      <Scanner label={dsc.leader ? `Leaning ${dsc.leader}: ${DISC_STYLES[dsc.leader].name}` : 'Reading your DISC style'} progress={dsc.answered / goal.disc}>
         <DiscCircle scores={dsc.scores} primary={dsc.leader} live size={210} />
-        <p className="mt-1 text-center text-[11.5px] text-slate">{dsc.answered < 22 ? `${dsc.answered} of 28 groups. The dot moves towards the words you pick.` : 'Enough for a result. Finish the rest to sharpen it.'}</p>
+        <p className="mt-1 text-center text-[11.5px] text-slate">{dsc.answered < ready.disc ? `${dsc.answered} of ${goal.disc} groups. The dot moves towards the words you pick.` : 'Enough for a result. More groups sharpen it.'}</p>
       </Scanner>
     )
   }
   if (qid.startsWith('p_type')) {
     return (
-      <Scanner label={t.answered >= 48 ? 'Your type' : 'Detecting your type'} progress={t.answered / 60}>
+      <Scanner label={t.answered >= ready.type ? 'Your type' : 'Detecting your type'} progress={t.answered / goal.type}>
         <div className="mb-3 flex justify-center gap-1.5">
           {t.code.split('').map((l, i) => (
             <motion.span key={`${i}${l}`} initial={{ rotateX: 90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ duration: 0.3 }}
@@ -664,7 +667,7 @@ export function LivePersonality({ qid, answers }: { qid: string; answers: Answer
           ))}
         </div>
         <AxisTug percents={t.percents} live />
-        <p className="mt-2 text-[11.5px] text-slate">{t.answered < 48 ? `Still forming: ${t.answered} of 60 answered. Letters can flip as you go.` : 'Enough answers for a result. The extra screens sharpen it.'}</p>
+        <p className="mt-2 text-[11.5px] text-slate">{t.answered < ready.type ? `Still forming: ${t.answered} of ${goal.type} answered. Letters can flip as you go.` : quick ? 'Enough for a first result. The full assessment and daily questions sharpen it.' : 'Enough answers for a result. The extra screens sharpen it.'}</p>
       </Scanner>
     )
   }
@@ -679,7 +682,7 @@ export function LivePersonality({ qid, answers }: { qid: string; answers: Answer
   }
   if (qid.startsWith('p_enn')) {
     return (
-      <Scanner label={enn.leader ? `Leaning towards Type ${enn.leader}` : 'Finding your Enneagram type'} progress={enn.answered / 45} tone="violet">
+      <Scanner label={enn.leader ? `Leaning towards Type ${enn.leader}` : 'Finding your Enneagram type'} progress={enn.answered / goal.enn} tone="violet">
         <EnneagramWheel type={enn.leader} scores={enn.answered ? enn.scores : undefined} live size={200} />
       </Scanner>
     )

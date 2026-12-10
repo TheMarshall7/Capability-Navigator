@@ -59,7 +59,7 @@ export default function OutcomesSection() {
       <Reveal delay={0.15}>
         <div className="mt-10 flex flex-col items-center gap-3 text-center">
           <Link href="/assessment/quick" className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-yb-500 to-yb-600 px-7 py-4 text-[16px] font-semibold text-white no-underline shadow-[0_10px_24px_-10px_rgb(var(--yb-600)/.8)] transition-all hover:-translate-y-0.5">
-            <Sparkles className="h-4 w-4" /> Try the 3-minute quick start
+            <Sparkles className="h-4 w-4" /> Try the 10-minute quick assessment
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
           <p className="max-w-[460px] text-[12.5px] text-slate">Ten questions, a first set of careers worth a look, and no AI guesses. Go deeper whenever you like. A career discovery tool, not a validated psychometric test.</p>

@@ -28,7 +28,7 @@ export function AssessmentCta() {
         <Link href={done ? '/assessment/report' : '/assessment'} className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-[14px] font-semibold text-white no-underline hover:bg-brand-700">
           {done ? 'Open report' : rec ? 'Continue' : 'Start'} <ArrowRight className="h-4 w-4" />
         </Link>
-        {!rec && <Link href="/assessment/quick" className="text-[13px] font-semibold text-brand-600 no-underline hover:underline">Or try the 3-minute quick start</Link>}
+        {!rec?.quickAt && !rec?.completedAt && <Link href="/assessment/quick" className="text-[13px] font-semibold text-brand-600 no-underline hover:underline">Or try the 10-minute quick assessment</Link>}
       </div>
     </motion.div>
   )

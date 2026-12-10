@@ -140,12 +140,16 @@ function screens(items: TypeItem[], size: number): TypeItem[][] {
 export const TYPE_SCREENS_CORE = screens(TYPE_ITEMS.filter(i => i.short), 10)
 export const TYPE_SCREENS_EXTRA = screens(TYPE_ITEMS.filter(i => !i.short), 11)
 
+export const QUICK_TYPE_MIN = 16
+
 export interface TypeResult {
   code: string
   percents: { EI: { E: number; I: number }; NS: { N: number; S: number }; FT: { F: number; T: number }; JP: { J: number; P: number } }
   answered: number
   /** true when all 93 were answered, false for the short version */
   full: boolean
+  /** fewer than 48 pairs: an early result from the quick assessment or daily questions */
+  quick?: boolean
   /** 'test' = from the pairs; 'self' = they entered a type they already knew (percentages are estimates) */
   source?: 'test' | 'self'
 }
@@ -154,13 +158,16 @@ export interface TypeResult {
 export function scoreType(answers: Record<string, string>): TypeResult | null {
   const s: Record<Letter, number> = { E: 0, I: 0, N: 0, S: 0, F: 0, T: 0, J: 0, P: 0 }
   let answered = 0
+  const perAxis: Record<Axis, number> = { EI: 0, NS: 0, FT: 0, JP: 0 }
   for (const q of TYPE_ITEMS) {
     const a = answers[q.id]
     if (a !== 'a' && a !== 'b') continue
     answered++
+    perAxis[q.axis]++
     s[a === 'a' ? q.direction : OPPOSITE[q.direction]]++
   }
-  if (answered < 48) return null // at least 80% of the short version
+  // An early result needs 16 pairs with at least 3 on every axis; it sharpens with every answer after that
+  if (answered < QUICK_TYPE_MIN || Object.values(perAxis).some(n => n < 3)) return null
   const pct = (x: number, y: number) => (x + y === 0 ? 50 : Math.round((x / (x + y)) * 100))
   const percents = {
     EI: { E: pct(s.E, s.I), I: pct(s.I, s.E) },
@@ -169,7 +176,7 @@ export function scoreType(answers: Record<string, string>): TypeResult | null {
     JP: { J: pct(s.J, s.P), P: pct(s.P, s.J) },
   }
   const code = (percents.EI.E >= 50 ? 'E' : 'I') + (percents.NS.N >= 50 ? 'N' : 'S') + (percents.FT.F >= 50 ? 'F' : 'T') + (percents.JP.J >= 50 ? 'J' : 'P')
-  return { code, percents, answered, full: answered === TYPE_ITEMS.length, source: 'test' }
+  return { code, percents, answered, full: answered === TYPE_ITEMS.length, quick: answered < 48, source: 'test' }
 }
 
 /** A type they entered themselves. Strength is unknown, so each letter counts as a moderate 65%. */

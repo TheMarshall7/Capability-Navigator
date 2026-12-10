@@ -283,9 +283,11 @@ export const ASSESSMENT_VERSION = 'ycda-1.5'
  */
 export const CV_PREFILL_IDS = ['d_titles', 'd_resp', 'd_years', 'd_edu', 'd_quals', 'd_tools', 'd_people', 'd_proud', 'e_country'] as const
 export const filledFromCv = (a: Answers): string[] => (Array.isArray(a._cv) ? (a._cv as string[]) : [])
+/** Questions already answered before the full assessment began (quick assessment, daily questions): never asked twice. */
+export const knownBefore = (a: Answers): string[] => (Array.isArray(a._known) ? (a._known as string[]) : [])
 
 /** True when this screen is shown for these answers. */
-export const isShown = (q: Question, a: Answers) => !q.skipIf?.(a) && !filledFromCv(a).includes(q.id)
+export const isShown = (q: Question, a: Answers) => !q.skipIf?.(a) && !filledFromCv(a).includes(q.id) && !knownBefore(a).includes(q.id)
 export const questionsFor = (s: SectionId) => QUESTIONS.filter(q => q.section === s)
 
 export type ExampleAnswer = Record<string, string>

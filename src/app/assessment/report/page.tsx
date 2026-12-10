@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -18,6 +18,7 @@ import { resultToHtml } from '@/lib/export/result-html'
 import { MATCH_METHOD, MATCH_WEIGHTS, type MatchFactor } from '@/lib/assessment/scoring'
 import type { AssessmentRecord, CareerRec, ProfileResults } from '@/lib/assessment/report-types'
 import { Report } from '@/components/assessment/Report'
+import { liveResults } from '@/lib/assessment/live'
 
 const STAGES = ['Reading your CV and examples', 'Rating the evidence for each capability', 'Building your working-style profile', 'Matching you against nearly 600 careers', 'Explaining each match and planning your next 90 days']
 
@@ -115,6 +116,24 @@ export default function AssessmentReportPage() {
     )
   }
 
-  return <Report p={p} careers={careers} at={rec.data.careersAt || p.generatedAt} onRegenerate={() => generate(true)} />
+  return <LiveReport p={p} careers={careers} answers={rec.data.answers} at={rec.data.careersAt || p.generatedAt} updatedAt={rec.data.updatedAt} onRegenerate={() => generate(true)} />
 }
 
+
+/** The saved report, recalculated from the latest answers (daily questions, quick assessment). */
+function LiveReport({ p, careers, answers, at, updatedAt, onRegenerate }: { p: ProfileResults; careers: CareerRec[]; answers: AssessmentRecord['answers']; at: string; updatedAt?: string; onRegenerate: () => void }) {
+  const live = useMemo(() => liveResults(p, careers, answers), [p, careers, answers])
+  const newer = !!updatedAt && updatedAt > at
+  return (
+    <>
+      {newer && live.moved > 0 && (
+        <div className="page-shell-medium !pb-0">
+          <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 rounded-2xl border border-brand-100 bg-brand-50/60 px-4 py-2.5 text-[13px] text-brand-800">
+            <Sparkles className="h-4 w-4 flex-shrink-0" /> Updated with your latest answers: {live.moved} career score{live.moved === 1 ? '' : 's'} and your personality results have been recalculated.
+          </motion.div>
+        </div>
+      )}
+      <Report p={live.p} careers={live.careers} at={at} onRegenerate={onRegenerate} />
+    </>
+  )
+}

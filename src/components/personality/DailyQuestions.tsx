@@ -1,21 +1,25 @@
 'use client'
 // A few personality questions a day. They come from the assessment's own question bank
-// (four-letter type pairs, Enneagram and Big Five statements) and only ones not yet answered,
-// so every answer sharpens the person's real results instead of being thrown away.
-import { useMemo, useState } from 'react'
+// (four-letter type pairs, Enneagram and Big Five statements, DISC word groups and the
+// Holland interest activities) and only ones not yet answered anywhere. Every answer is
+// saved straight into the person's assessment answers, so their results, the AI's notes
+// and their pathway scores update with each one.
+import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Sparkles } from 'lucide-react'
 import { clsx } from 'clsx'
-import { useItems } from '@/lib/use-items'
 import { useDaily, dayKey } from '@/lib/daily'
-import type { Answers } from '@/lib/assessment/questions'
-import type { AssessmentRecord } from '@/lib/assessment/report-types'
+import { LIKES_ITEMS, LIKES_SCALE, HOLLAND, type Answers } from '@/lib/assessment/questions'
+import { useAnswerStore } from '@/lib/assessment/answer-store'
 import { BIG5_ITEMS, BIG5_SCALE, ENNEAGRAM_SCALE, ENNEAGRAM_SCREENS, TRAITS } from '@/lib/assessment/personality'
 import { OPPOSITE, TYPE_SCREENS_CORE, TYPE_SCREENS_EXTRA } from '@/lib/assessment/type-items'
+import { DISC_SCREENS, DISC_STYLES, type DiscWord } from '@/lib/assessment/disc'
 
 type Q =
   | { kind: 'pair'; grid: string; id: string; a: string; b: string; letterA: string; letterB: string }
   | { kind: 'scale'; grid: string; id: string; label: string; scale: string[]; note: string }
+  | { kind: 'disc'; grid: string; id: string; words: DiscWord[] }
+  | { kind: 'like'; grid: string; id: string; label: string; note: string }
 
 const LEAN: Record<string, string> = {
   E: 'you recharge around people', I: 'you recharge with quiet time', N: 'you’re drawn to ideas and patterns', S: 'you trust facts and detail',
@@ -35,14 +39,24 @@ const ALL_ENN = ENNEAGRAM_SCREENS.flatMap((items, i) =>
   items.map(t => ({ kind: 'scale' as const, grid: `p_enn${i + 1}`, id: t.id, label: t.label, scale: ENNEAGRAM_SCALE, note: 'Added to your Enneagram' })),
 )
 const ALL_B5 = BIG5_ITEMS.map((t, i) => ({ kind: 'scale' as const, grid: i < 10 ? 'p_b5a' : 'p_b5b', id: t.id, label: t.label, scale: BIG5_SCALE, note: `Part of your ${TRAITS[t.trait].name} score` }))
-export const PERSONALITY_TOTAL = ALL_PAIRS.length + ALL_ENN.length + ALL_B5.length
+const ALL_DISC = DISC_SCREENS.flatMap((groups, i) => groups.map(g => ({ kind: 'disc' as const, grid: `p_disc${i + 1}`, id: g.id, words: g.words })))
+const ALL_LIKES = LIKES_ITEMS.map(t => ({ kind: 'like' as const, grid: 'c_likes', id: t.id, label: t.label, note: `Added to your ${HOLLAND[t.interest].name} interest` }))
+export const PERSONALITY_TOTAL = ALL_PAIRS.length + ALL_ENN.length + ALL_B5.length + ALL_DISC.length + ALL_LIKES.length
 
-/** The next unanswered question. Rotates between kinds (type pairs, Enneagram, Big Five) so a day feels varied. */
+const discDone = (a: Answers, q: { grid: string; id: string }) => !!(grid(a, q.grid)[`${q.id}m`] && grid(a, q.grid)[`${q.id}l`])
+
+/** The next unanswered question. Rotates between kinds so a day feels varied. */
 function nextQuestion(a: Answers, turn: number): Q | undefined {
   const open = <T extends { grid: string; id: string }>(list: T[]) => list.filter(q => !grid(a, q.grid)[q.id])
-  const lists: Q[][] = [chip(a.a_mbti) ? [] : open(ALL_PAIRS), chip(a.a_enneagram) ? [] : open(ALL_ENN), open(ALL_B5)]
-  for (let k = 0; k < 3; k++) {
-    const l = lists[(turn + k) % 3]
+  const lists: Q[][] = [
+    chip(a.a_mbti) ? [] : open(ALL_PAIRS),
+    chip(a.a_disc) ? [] : ALL_DISC.filter(q => !discDone(a, q)),
+    chip(a.a_enneagram) ? [] : open(ALL_ENN),
+    open(ALL_B5),
+    open(ALL_LIKES),
+  ]
+  for (let k = 0; k < lists.length; k++) {
+    const l = lists[(turn + k) % lists.length]
     if (l.length) return l[0]
   }
   return undefined
@@ -50,30 +64,31 @@ function nextQuestion(a: Answers, turn: number): Q | undefined {
 const dayIndex = (d = new Date()) => Math.floor(d.getTime() / 864e5)
 
 function answeredCount(a: Answers) {
-  return [...ALL_PAIRS, ...ALL_ENN, ...ALL_B5].filter(q => grid(a, q.grid)[q.id]).length
+  return [...ALL_PAIRS, ...ALL_ENN, ...ALL_B5, ...ALL_LIKES].filter(q => grid(a, q.grid)[q.id]).length + ALL_DISC.filter(q => discDone(a, q)).length
 }
 
 export function DailyQuestions({ tone = 'light', perDay = 3, className }: { tone?: 'light' | 'dark'; perDay?: number; className?: string }) {
-  const assessment = useItems<AssessmentRecord>('assessment')
+  const store = useAnswerStore()
   const daily = useDaily()
-  const rec = assessment.items[0]
-  const answers: Answers = useMemo(() => (rec ? rec.data.answers ?? {} : daily.record?.answers ?? {}), [rec, daily.record])
+  const answers = store.answers
   const [flash, setFlash] = useState<string | null>(null)
-  const loading = assessment.loading || daily.loading
+  const [most, setMost] = useState<string | null>(null)
+  const loading = store.loading || daily.loading
   const dark = tone === 'dark'
   const depth = Math.round((answeredCount(answers) / PERSONALITY_TOTAL) * 100)
   const doneToday = daily.answeredToday
 
   if (loading) return <div className={clsx('h-[168px]', className)} />
 
-  const answer = async (q: Q, value: string, note: string) => {
-    const next: Answers = { ...answers, [q.grid]: { ...grid(answers, q.grid), [q.id]: value } }
+  /** Saves into the assessment answers, so results and pathway scores update straight away. */
+  const answer = async (q: Q, values: Record<string, string>, note: string) => {
     const today = dayKey()
     const answered = { ...(daily.record?.answered ?? {}), [today]: (daily.record?.answered?.[today] ?? 0) + 1 }
     setFlash(note)
+    setMost(null)
     window.setTimeout(() => setFlash(null), 900)
-    if (rec) await assessment.update(rec.id, { ...rec.data, answers: next, updatedAt: new Date().toISOString() })
-    await daily.save(rec ? { answered } : { answered, answers: next })
+    await store.save({ [q.grid]: { ...grid(answers, q.grid), ...values } })
+    await daily.save({ answered })
   }
 
   const q = doneToday < perDay ? nextQuestion(answers, dayIndex() + doneToday) : undefined
@@ -111,10 +126,42 @@ export function DailyQuestions({ tone = 'light', perDay = 3, className }: { tone
                   type="button"
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.97 }}
-                  onClick={() => answer(q, v, `Noted: ${LEAN[letter] ?? letter}`)}
+                  onClick={() => answer(q, { [q.id]: v }, `Noted: ${LEAN[letter] ?? letter}`)}
                   className={clsx('cursor-pointer rounded-2xl px-4 py-3 text-left text-[14px] font-medium leading-snug ring-1 transition-colors', dark ? 'bg-white/10 text-white ring-white/25 hover:bg-white/20' : 'bg-white text-ink ring-line hover:ring-brand-300 hover:bg-brand-50/50')}
                 >
                   {text}
+                </motion.button>
+              ))}
+            </div>
+          </motion.div>
+        ) : q.kind === 'disc' ? (
+          <motion.div key={`${q.grid}${q.id}${most ? 'l' : 'm'}`} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}>
+            <div className={clsx('mb-2 text-[12.5px]', muted)}>{most ? <>And which is <b className={dark ? 'text-white' : 'text-ink'}>least</b> like you at work?</> : <>Which word is <b className={dark ? 'text-white' : 'text-ink'}>most</b> like you at work?</>}</div>
+            <div className="grid grid-cols-2 gap-2">
+              {q.words.map((w, i) => {
+                const picked = most === w.letter
+                return (
+                  <motion.button key={w.letter} type="button" disabled={picked}
+                    initial={{ opacity: 0, y: 6 }} animate={{ opacity: picked ? 0.45 : 1, y: 0 }} transition={{ delay: i * 0.04 }}
+                    whileHover={picked ? undefined : { y: -2 }} whileTap={picked ? undefined : { scale: 0.96 }}
+                    onClick={() => most ? answer(q, { [`${q.id}m`]: most, [`${q.id}l`]: w.letter }, `Noted: you’re ${DISC_STYLES[most as keyof typeof DISC_STYLES].word.split(',')[0]}`) : setMost(w.letter)}
+                    className={clsx('rounded-2xl px-3 py-2.5 text-left text-[14px] font-medium leading-snug ring-1 transition-colors', picked ? 'cursor-default' : 'cursor-pointer',
+                      picked ? (dark ? 'bg-white/25 text-white ring-white/40' : 'bg-brand-50 text-brand-800 ring-brand-300') : dark ? 'bg-white/10 text-white ring-white/25 hover:bg-white/20' : 'bg-white text-ink ring-line hover:ring-brand-300 hover:bg-brand-50/50')}>
+                    {picked && <span className="mr-1 font-bold">+</span>}{w.label}
+                  </motion.button>
+                )
+              })}
+            </div>
+          </motion.div>
+        ) : q.kind === 'like' ? (
+          <motion.div key={q.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}>
+            <div className={clsx('mb-1 text-[12.5px]', muted)}>How would you feel about doing this at work?</div>
+            <div className={clsx('mb-2.5 text-[15px] font-semibold leading-snug', dark ? 'text-white' : 'text-ink')}>{q.label}</div>
+            <div className="flex flex-wrap gap-1.5">
+              {LIKES_SCALE.map(s => (
+                <motion.button key={s.id} type="button" whileTap={{ scale: 0.95 }} onClick={() => answer(q, { [q.id]: s.id }, q.note)}
+                  className={clsx('cursor-pointer rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold ring-1 transition-colors', dark ? 'bg-white/10 text-white ring-white/25 hover:bg-white/25' : 'bg-white text-ink ring-line hover:bg-brand-50 hover:ring-brand-300')}>
+                  {s.label}
                 </motion.button>
               ))}
             </div>
@@ -128,7 +175,7 @@ export function DailyQuestions({ tone = 'light', perDay = 3, className }: { tone
                   key={s}
                   type="button"
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => answer(q, String(n + 1), q.note)}
+                  onClick={() => answer(q, { [q.id]: String(n + 1) }, q.note)}
                   className={clsx('cursor-pointer rounded-full px-3 py-1.5 text-[12.5px] font-semibold ring-1 transition-colors', dark ? 'bg-white/10 text-white ring-white/25 hover:bg-white/25' : 'bg-white text-ink ring-line hover:bg-brand-50 hover:ring-brand-300')}
                 >
                   {s}

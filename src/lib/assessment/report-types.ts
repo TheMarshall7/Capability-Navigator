@@ -60,4 +60,10 @@ export interface AssessmentRecord {
   profile?: ProfileResults
   careers?: CareerRec[]
   careersAt?: string
+  /** 'snapshot' = created by the quick assessment or daily questions, before the full assessment was started */
+  origin?: 'snapshot'
+  /** when they finished the quick assessment */
+  quickAt?: string
+  /** when they started the full assessment */
+  fullStartedAt?: string
 }

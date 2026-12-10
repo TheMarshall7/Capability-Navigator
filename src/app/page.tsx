@@ -49,7 +49,7 @@ export default function HomePage() {
             <Reveal delay={0.2}>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] text-slate xl:justify-start">
                 <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-brand-500" /> Private by default</span>
-                <span className="inline-flex items-center gap-1.5"><FileText className="h-4 w-4 text-brand-500" /> 3-minute quick start</span>
+                <span className="inline-flex items-center gap-1.5"><FileText className="h-4 w-4 text-brand-500" /> 10-minute quick assessment</span>
                 <span className="inline-flex items-center gap-1.5"><Lock className="h-4 w-4 text-brand-500" /> Delete anytime</span>
               </div>
             </Reveal>

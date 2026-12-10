@@ -153,15 +153,18 @@ export interface EnneagramResult {
   scores: { type: number; score: number }[]
   /** 'test' = from the statements; 'self' = they entered a type they already knew */
   source?: 'test' | 'self'
+  /** statements answered, and whether that's fewer than the full check (an early result) */
+  answered?: number
+  quick?: boolean
 }
 
 const neighbours = (t: number) => [t === 1 ? 9 : t - 1, t === 9 ? 1 : t + 1]
 
-/** Main type, wing (the stronger neighbour) and a close runner-up. Needs 30 of 45 statements answered. */
+/** Main type, wing (the stronger neighbour) and a close runner-up. An early result needs 18 statements (2 per type); 30+ is the full check. */
 export function enneagram(a: Answers): EnneagramResult | null {
   const v: Record<string, string> = { ...asGrid(a.p_enn1), ...asGrid(a.p_enn2), ...asGrid(a.p_enn3) }
   const answered = ENNEAGRAM_ITEMS.filter(i => Number(v[i.id]) >= 1)
-  if (answered.length < 30) return null
+  if (answered.length < 18 || [1, 2, 3, 4, 5, 6, 7, 8, 9].some(t => answered.filter(i => i.type === t).length < 2)) return null
   const scores = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(t => {
     const vals = answered.filter(i => i.type === t).map(i => Number(v[i.id]) - 1) // 0-4
     return { type: t, score: vals.length ? Math.round((vals.reduce((x, y) => x + y, 0) / (vals.length * 4)) * 100) : 0 }
@@ -170,7 +173,7 @@ export function enneagram(a: Answers): EnneagramResult | null {
   const [w1, w2] = neighbours(top.type).map(t => scores.find(s => s.type === t)!)
   const wing = w1.score === w2.score ? null : (w1.score > w2.score ? w1 : w2).type
   const close = scores[1].score >= top.score - 5 ? scores[1].type : null
-  return { type: top.type, name: ENNEAGRAM_TYPES[top.type].name, wing, close, scores, source: 'test' }
+  return { type: top.type, name: ENNEAGRAM_TYPES[top.type].name, wing, close, scores, source: 'test', answered: answered.length, quick: answered.length < 30 }
 }
 
 export function enneagramLabel(r: EnneagramResult): string {
