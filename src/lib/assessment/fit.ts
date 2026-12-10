@@ -15,7 +15,7 @@
 
 import type { Career } from './careers'
 import { HOLLAND, type Interest } from './questions'
-import { B5_NORMS, ENNEAGRAM_TYPES, type PersonalityResults } from './personality'
+import { B5_NORMS, ENNEAGRAM_TYPES, typeConfidence, type PersonalityResults } from './personality'
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)))
 const unit = (n: number) => Math.max(0, Math.min(1, n))
@@ -51,8 +51,17 @@ const P5_NAMES: Record<P5, string> = { E: 'outgoing', O: 'open to ideas', C: 'or
 
 /** What the career leans on, 0-100 per trait, from its existing profile. */
 export function careerDemand(c: Career): Record<P5, number> {
+  const own = ownDemand(c)
+  const ws = c.onet?.workStyles
+  if (!ws || ws.length !== 5) return own
+  // blend with O*NET's work-style ratings for the matched occupation (real job data)
+  const keys: P5[] = ['E', 'O', 'C', 'A', 'S']
+  return Object.fromEntries(keys.map((k, i) => [k, clamp(own[k] * 0.5 + ws[i] * 0.5)])) as Record<P5, number>
+}
+
+function ownDemand(c: Career): Record<P5, number> {
   const axis = (v: number) => 50 + 50 * v // -1..1 → 0..100
-  const has = (i: Interest) => c.interests.includes(i)
+  const has = (i: Interest) => (c.ownInterests ?? c.interests).includes(i)
   return {
     E: clamp(c.needs.so * 0.45 + axis(c.style.team) * 0.35 + (has('lead') ? 75 : 45) * 0.2),
     O: clamp(c.needs.cr * 0.5 + axis(c.style.abstract) * 0.35 + (has('create') || has('analyse') ? 70 : 45) * 0.15),
@@ -65,8 +74,9 @@ export function careerDemand(c: Career): Record<P5, number> {
 /** The person on the same five traits, 0-100 with 50 = typical. Null when there is no personality data. */
 export function personProfile(p: PersonalityResults | null | undefined): Partial<Record<P5, number>> | null {
   if (!p) return null
-  const out: Partial<Record<P5, number[]>> = {}
-  const add = (k: P5, v: number) => (out[k] ??= []).push(v)
+  // weighted by how much each test was answered: the Big Five counts 1, the type 0.3-1.5
+  const out: Partial<Record<P5, [number, number][]>> = {}
+  const add = (k: P5, v: number, w = 1) => (out[k] ??= []).push([v, w])
   for (const t of p.bigFive ?? []) {
     const rel = 50 + ((t.mean - B5_NORMS[t.trait]) / 2) * 50 // ±2 scale points ≈ full range
     if (t.trait === 'E') add('E', rel)
@@ -76,14 +86,15 @@ export function personProfile(p: PersonalityResults | null | undefined): Partial
     if (t.trait === 'N') add('S', 100 - rel)
   }
   if (p.type) {
-    add('E', p.type.percents.EI.E)
-    add('O', p.type.percents.NS.N)
-    add('A', p.type.percents.FT.F)
-    add('C', p.type.percents.JP.J)
+    const w = typeConfidence(p.type)
+    add('E', p.type.percents.EI.E, w)
+    add('O', p.type.percents.NS.N, w)
+    add('A', p.type.percents.FT.F, w)
+    add('C', p.type.percents.JP.J, w)
   }
   const keys = Object.keys(out) as P5[]
   if (!keys.length) return null
-  return Object.fromEntries(keys.map(k => [k, clamp(out[k]!.reduce((x, y) => x + y, 0) / out[k]!.length)]))
+  return Object.fromEntries(keys.map(k => [k, clamp(out[k]!.reduce((x, [v, w]) => x + v * w, 0) / out[k]!.reduce((x, [, w]) => x + w, 0))]))
 }
 
 const TWO_WAY: P5[] = ['E', 'C'] // too much of these can also be a poor fit
@@ -160,7 +171,7 @@ const ENNEAGRAM_OFFER: Record<number, (c: Career) => number> = {
   9: c => unit((1 + c.style.team) / 2 * 0.5 + (c.interests.includes('lead') ? 0.1 : 0.5)),
 }
 
-export interface MotivationInput { values: string[]; more: string[]; less: string[]; enneagram?: number | null }
+export interface MotivationInput { values: string[]; more: string[]; less: string[]; enneagram?: number | null; /** 0-1: how much the Enneagram result is trusted */ enneagramWeight?: number }
 
 /** 0-100 motivation fit with a short reason, or null when nothing is known. */
 export function motivationFit(m: MotivationInput, c: Career): { score: number; good: string[]; poor: string[] } | null {
@@ -168,7 +179,7 @@ export function motivationFit(m: MotivationInput, c: Career): { score: number; g
   m.values.slice(0, 3).forEach((v, i) => { const f = VALUE_OFFER[v]; if (f) parts.push({ w: [1, 0.75, 0.55][i], v: unit(f(c)), label: v.toLowerCase() }) })
   m.more.forEach(v => { const f = MORE_OFFER[v]; if (f) parts.push({ w: 0.45, v: unit(f(c)), label: `more ${v.toLowerCase()}` }) })
   m.less.forEach(v => { const f = LESS_HAS[v]; if (f) parts.push({ w: 0.5, v: 1 - unit(f(c)), label: `less ${v.toLowerCase()}` }) })
-  if (m.enneagram && ENNEAGRAM_OFFER[m.enneagram]) parts.push({ w: 0.3, v: unit(ENNEAGRAM_OFFER[m.enneagram](c)), label: `what drives a Type ${m.enneagram} (${ENNEAGRAM_TYPES[m.enneagram].core})` })
+  if (m.enneagram && ENNEAGRAM_OFFER[m.enneagram]) parts.push({ w: 0.3 * (m.enneagramWeight ?? 1), v: unit(ENNEAGRAM_OFFER[m.enneagram](c)), label: `what drives a Type ${m.enneagram} (${ENNEAGRAM_TYPES[m.enneagram].core})` })
   if (!parts.length) return null
   const raw = parts.reduce((s, p) => s + p.w * p.v, 0) / parts.reduce((s, p) => s + p.w, 0)
   const sorted = [...parts].sort((a, b) => b.w * b.v - a.w * a.v)

@@ -48,6 +48,8 @@ export interface CareerRec {
   /** Published UK reference pay (ONS ASHE), shown when there is no live pay. Never AI-generated. */
   refPay?: { median: number; p25: number | null; p75: number | null; occupation: string; source: string; proxy?: boolean }
   escoOccupation?: string
+  /** points added or taken for this person from what they did with other careers */
+  adjust?: { delta: number; why: string[] }
 }
 
 export interface AssessmentRecord {

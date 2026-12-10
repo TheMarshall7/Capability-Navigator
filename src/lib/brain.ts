@@ -1,7 +1,8 @@
 import 'server-only'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { FACT_KINDS, MAX_FACTS, type BrainData, type BrainFact, type FactKind } from '@/lib/brain-types'
-import { assessmentDigest } from '@/lib/assessment/digest'
+import { assessmentDigest, signalsDigest } from '@/lib/assessment/digest'
+import type { SignalsRecord } from '@/lib/assessment/learning'
 import type { AssessmentRecord } from '@/lib/assessment/report-types'
 
 /**
@@ -42,7 +43,7 @@ const clip = (s: unknown, n: number) => {
 }
 
 export async function loadBrainDigest(supabase: SupabaseClient, userId: string): Promise<BrainDigest> {
-  const [brainRows, prefs, stories, apps, checkins, practice, feedback, assessment] = await Promise.all([
+  const [brainRows, prefs, stories, apps, checkins, practice, feedback, assessment, signalRows] = await Promise.all([
     items<BrainData>(supabase, userId, 'brain', 1),
     items<{ country?: string }>(supabase, userId, 'prefs', 1),
     items<{ title: string; result: string; capability?: string }>(supabase, userId, 'story', 6),
@@ -51,11 +52,13 @@ export async function loadBrainDigest(supabase: SupabaseClient, userId: string):
     items<{ capability: string; score: number; kind: string }>(supabase, userId, 'practice', 30),
     items<{ rating: number; tool: string; reasons?: string[]; comment?: string }>(supabase, userId, 'ai_feedback', 10),
     items<AssessmentRecord>(supabase, userId, 'assessment', 1),
+    items<SignalsRecord>(supabase, userId, 'career-signals', 1),
   ])
   const brain = brainRows[0]?.data
   const country = prefs[0]?.data.country
   // The assessment is part of their profile, not learned memory, so it is used even when memory is off
-  const fromAssessment = assessmentDigest(assessment[0]?.data)
+  const sig = signalsDigest(signalRows[0]?.data.signals ?? [])
+  const fromAssessment = [assessmentDigest(assessment[0]?.data), sig && `WHAT THEY'VE DONE WITH CAREERS:\n- ${sig}`].filter(Boolean).join('\n\n')
   if (brain?.enabled === false) return { block: fromAssessment, country, factCount: 0 }
 
   const parts: string[] = []

@@ -22,6 +22,11 @@ import { referencePayFor, describePay } from '@/lib/assessment/career-pay'
 import { ENNEAGRAM_ITEMS, ENNEAGRAM_TYPES, enneagramLabel, fourLetterCode, personality } from '@/lib/assessment/personality'
 import { TYPE_ITEMS, TYPE_SCREENS_CORE, type Axis } from '@/lib/assessment/type-items'
 import { DISC_STYLES } from '@/lib/assessment/disc'
+import { CAREERS } from '@/lib/assessment/careers'
+import { dismissedIds, personalAdjust } from '@/lib/assessment/learning'
+import { useSignals } from '@/lib/assessment/signals-client'
+import { useModel } from '@/lib/assessment/model-client'
+import { NotForMe } from '@/components/assessment/Report'
 
 // ── The screens ──────────────────────────────────────────────────────────────
 
@@ -243,14 +248,24 @@ function KnownTypes({ answers, onChange }: { answers: Answers; onChange: (id: st
   )
 }
 
+const BY_ID = new Map(CAREERS.map(c => [c.id, c]))
+
 function Results({ answers, local, onFull }: { answers: Answers; local: boolean; onFull: () => void }) {
+  const model = useModel()
+  const { signals, record } = useSignals()
+  const [asking, setAsking] = useState<string | null>(null)
   const r = useMemo(() => {
     const self = selfProfile(answers)
     const p = personality(answers)
     const holland = hollandProfile(self.interests)
-    const top = preMatch(combineDims(self, {}), self, constraintsFrom(answers)).slice(0, 5)
+    // their own "not for me" choices hide careers and move similar ones down
+    const gone = dismissedIds(signals)
+    const top = preMatch(combineDims(self, {}), self, constraintsFrom(answers))
+      .filter(m => !gone.has(m.career.id))
+      .map(m => ({ ...m, pre: Math.max(0, Math.min(100, m.pre + (signals.length ? personalAdjust(signals, BY_ID, m.career).delta : 0))) }))
+      .sort((a, b) => b.pre - a.pre).slice(0, 5)
     return { p, holland, top, interests: self.interests }
-  }, [answers])
+  }, [answers, signals, model])
   const code = fourLetterCode(r.p)
   const d = r.p?.disc, e = r.p?.enneagram
   const remaining = QUESTIONS.filter(q => !isAnswered(q, answers[q.id]) && q.type !== 'cv').length
@@ -292,12 +307,18 @@ function Results({ answers, local, onFull }: { answers: Answers; local: boolean;
             {r.top.map((m, i) => {
               const pay = referencePayFor(m.career.title)
               return (
-                <motion.div key={m.career.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.08 }} className="flex gap-3 rounded-xl bg-canvas p-3">
-                  <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-gradient font-display text-[14px] font-bold text-white">{i + 1}</div>
-                  <div className="min-w-0">
-                    <div className="font-semibold text-ink">{m.career.title} <span className="text-[12px] font-normal text-slate">· {m.pre}% early match</span></div>
-                    <div className="text-[12.5px] text-slate">{m.career.industry}{pay ? ` · UK pay ${describePay(pay)}` : ''}</div>
+                <motion.div key={m.career.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.08 }} className="rounded-xl bg-canvas p-3">
+                  <div className="flex gap-3">
+                    <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-gradient font-display text-[14px] font-bold text-white">{i + 1}</div>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-semibold text-ink">{m.career.title} <span className="text-[12px] font-normal text-slate">· {m.pre}% early match</span></div>
+                      <div className="text-[12.5px] text-slate">{m.career.industry}{pay ? ` · UK pay ${describePay(pay)}` : ''}</div>
+                    </div>
+                    <button type="button" onClick={() => setAsking(a => (a === m.career.id ? null : m.career.id))} className="self-start cursor-pointer rounded-full border-none bg-transparent px-2 py-1 text-[12px] font-semibold text-slate hover:text-ink" aria-expanded={asking === m.career.id}>Not for me</button>
                   </div>
+                  <AnimatePresence initial={false}>
+                    {asking === m.career.id && <NotForMe onPick={reason => { setAsking(null); record('dismiss', m.career, reason) }} />}
+                  </AnimatePresence>
                 </motion.div>
               )
             })}

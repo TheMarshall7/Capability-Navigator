@@ -8,6 +8,10 @@ import { DIMENSIONS, FREQUENCY, INTERESTS, LIKES_ITEMS, LIKES_SCALE, QUESTIONS, 
 import { combineDims, constraintsFrom, difficultyLabel, exampleText, finalScore, hollandProfile, preMatch, selfProfile, type DimEvidence, type DimResult, type MatchFactor } from './scoring'
 import type { CareerRec, ProfileResults } from './report-types'
 import { ENNEAGRAM_TYPES, enneagramLabel, personality as measurePersonality } from './personality'
+import { CAREERS } from './careers'
+import { dismissedIds, personalAdjust, type CareerSignal } from './learning'
+
+const CAREER_BY_ID = new Map(CAREERS.map(c => [c.id, c]))
 import { discLabel } from './disc'
 
 const S = { type: 'string' }
@@ -174,10 +178,14 @@ const CAREER_SCHEMA = obj({
   d30: SA, d60: SA, d90: SA,
 }, ['experience', 'why', 'have', 'develop', 'mandatory', 'entry', 'd30', 'd60', 'd90'])
 
-export async function buildCareers(answers: Answers, dims: DimResult[], capabilities: string[], ctx: UserContext): Promise<{ ok: true; careers: CareerRec[] } | { ok: false; error: string }> {
+export async function buildCareers(answers: Answers, dims: DimResult[], capabilities: string[], ctx: UserContext, signals: CareerSignal[] = []): Promise<{ ok: true; careers: CareerRec[] } | { ok: false; error: string }> {
   const self = selfProfile(answers)
   const k = constraintsFrom(answers)
-  const shortlist = preMatch(dims, self, k).slice(0, 8)
+  // careers they said aren't for them are left out; what they did with others nudges the rest
+  const gone = dismissedIds(signals)
+  const adjustOf = new Map(CAREERS.map(c => [c.id, signals.length ? personalAdjust(signals, CAREER_BY_ID, c) : { delta: 0, why: [] as string[] }]))
+  const shortlist = preMatch(dims, self, k).filter(m => !gone.has(m.career.id))
+    .map(m => ({ ...m, pre: m.pre + (adjustOf.get(m.career.id)?.delta ?? 0) })).sort((a, b) => b.pre - a.pre).slice(0, 8)
   if (!shortlist.length) return { ok: false, error: 'No careers fit your boundaries. Try removing an excluded industry.' }
 
   const evidenceText = `WHAT THEY DID:\n${answersText(Object.fromEntries(Object.entries(answers).filter(([id]) => id.startsWith('d_') || id.startsWith('b_')))).slice(0, 5000)}\n\nCAPABILITIES FOUND: ${capabilities.join(', ')}\n\nCV (truncated):\n${ctx.cvText.slice(0, 3000) || 'none'}`
@@ -209,8 +217,10 @@ TASK: explain one career recommendation from a Career Discovery Assessment. Inte
     const exp = (r!.experience ?? {}) as Record<string, unknown>
     const experience = Math.max(0, Math.min(100, Math.round(Number(exp.score) || 0)))
     const factors = { ...m.factors, experience } as Record<MatchFactor, number>
-    const score = finalScore(factors)
+    const adj = adjustOf.get(m.career.id)
+    const score = Math.max(0, Math.min(100, finalScore(factors) + (adj?.delta ?? 0)))
     return {
+      ...(adj?.delta ? { adjust: adj } : {}),
       id: m.career.id, title: m.career.title, industry: m.career.industry, score, factors,
       notes: { ...m.notes, experience: str(exp.reason) },
       why: str(r!.why), have: arr(r!.have).slice(0, 5),

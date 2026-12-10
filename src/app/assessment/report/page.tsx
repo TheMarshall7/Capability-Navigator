@@ -15,10 +15,11 @@ import { useItems } from '@/lib/use-items'
 import { learnFromText } from '@/lib/brain-client'
 import { printDocument, safeFilename } from '@/lib/export/print'
 import { resultToHtml } from '@/lib/export/result-html'
-import { MATCH_METHOD, MATCH_WEIGHTS, type MatchFactor } from '@/lib/assessment/scoring'
 import type { AssessmentRecord, CareerRec, ProfileResults } from '@/lib/assessment/report-types'
 import { Report } from '@/components/assessment/Report'
 import { liveResults } from '@/lib/assessment/live'
+import { useSignals } from '@/lib/assessment/signals-client'
+import { useModel } from '@/lib/assessment/model-client'
 
 const STAGES = ['Reading your CV and examples', 'Rating the evidence for each capability', 'Building your working-style profile', 'Matching you against nearly 600 careers', 'Explaining each match and planning your next 90 days']
 
@@ -122,7 +123,9 @@ export default function AssessmentReportPage() {
 
 /** The saved report, recalculated from the latest answers (daily questions, quick assessment). */
 function LiveReport({ p, careers, answers, at, updatedAt, onRegenerate }: { p: ProfileResults; careers: CareerRec[]; answers: AssessmentRecord['answers']; at: string; updatedAt?: string; onRegenerate: () => void }) {
-  const live = useMemo(() => liveResults(p, careers, answers), [p, careers, answers])
+  const model = useModel() // learned weights and averages, once loaded
+  const { signals, undo } = useSignals()
+  const live = useMemo(() => liveResults(p, careers, answers, signals), [p, careers, answers, signals, model]) // eslint-disable-line react-hooks/exhaustive-deps
   const newer = !!updatedAt && updatedAt > at
   return (
     <>
@@ -131,6 +134,16 @@ function LiveReport({ p, careers, answers, at, updatedAt, onRegenerate }: { p: P
           <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 rounded-2xl border border-brand-100 bg-brand-50/60 px-4 py-2.5 text-[13px] text-brand-800">
             <Sparkles className="h-4 w-4 flex-shrink-0" /> Updated with your latest answers: {live.moved} career score{live.moved === 1 ? '' : 's'} and your personality results have been recalculated.
           </motion.div>
+        </div>
+      )}
+      {live.hidden.length > 0 && (
+        <div className="page-shell-medium !pb-0">
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-white px-4 py-2.5 text-[13px] text-slate">
+            Hidden because you said they’re not for you:
+            {live.hidden.map(c => (
+              <button key={c.id} type="button" onClick={() => undo('dismiss', c.id)} className="cursor-pointer rounded-full bg-canvas px-2.5 py-0.5 text-[12.5px] font-semibold text-ink ring-1 ring-line hover:ring-brand-300" title="Show it again">{c.title} · undo</button>
+            ))}
+          </div>
         </div>
       )}
       <Report p={live.p} careers={live.careers} at={at} onRegenerate={onRegenerate} />

@@ -10,6 +10,7 @@ import { hollandProfile, selfProfile } from './scoring'
 import type { AssessmentRecord } from './report-types'
 import { ENNEAGRAM_TYPES, LETTER_MEANING, TRAITS, enneagramLabel, fourLetterCode, personality } from './personality'
 import { DISC_STYLES } from './disc'
+import { DISMISS_REASONS, SIGNAL_VALUE, type CareerSignal } from './learning'
 
 const MBTI_NOTES: Record<string, string> = {
   E: 'says they recharge around people', I: 'says they recharge with time alone',
@@ -91,6 +92,42 @@ export function assessmentDigest(rec: AssessmentRecord | null | undefined): stri
 
   if (!lines.length) return ''
   return `FROM THEIR CAREER DISCOVERY ASSESSMENT${rec?.completedAt ? ` (${rec.completedAt.slice(0, 10)})` : ' (in progress)'}:\n${lines.map(l => `- ${l}`).join('\n')}`
+}
+
+/**
+ * A coarse summary of what the assessment found, for deciding when pathways need re-scoring.
+ * It only changes when a result changes (a letter flips, a trait moves band, a value or
+ * constraint changes, a career is saved or dismissed), not with every answer, so the AI
+ * re-score doesn't run (and cost money) after each daily question.
+ */
+export function assessmentFingerprint(rec: AssessmentRecord | null | undefined, signals: CareerSignal[] = []): string {
+  const a = rec?.answers
+  if (!a || !Object.keys(a).length) return ''
+  const self = selfProfile(a)
+  const p = self.personality
+  const band = (v: number) => (v <= -0.4 ? 'L' : v >= 0.4 ? 'H' : 'M')
+  return JSON.stringify({
+    h: a.c_likes || a.c_activity ? hollandProfile(self.interests).code : '',
+    t: p?.type?.code ?? p?.style?.code ?? '',
+    b: (p?.bigFive ?? []).map(t => t.trait + t.compared[0]).join(''),
+    d: p?.disc?.code ?? '', e: p?.enneagram?.type ?? '',
+    s: (Object.keys(STYLE_AXES) as StyleAxis[]).map(k => band(self.style[k])).join(''),
+    v: list(a, 'c_values').slice(0, 3), m: list(a, 'c_more'), l: list(a, 'c_less'),
+    k: ['e_mode', 'e_retrain', 'e_time', 'e_paycut', 'e_never'].map(id => JSON.stringify(a[id] ?? '')),
+    x: signals.filter(s => s.kind !== 'view').map(s => `${s.kind}:${s.careerId}`).sort(),
+  })
+}
+
+/** Signals as a line for the AI: what they've rejected (and why) and what they're pursuing. */
+export function signalsDigest(signals: CareerSignal[]): string {
+  const no = signals.filter(s => s.kind === 'dismiss').slice(0, 12)
+  const yes = signals.filter(s => SIGNAL_VALUE[s.kind] > 0).slice(0, 12)
+  if (!no.length && !yes.length) return ''
+  const reason = (r?: string) => DISMISS_REASONS.find(x => x.id === r)?.label.toLowerCase()
+  return [
+    no.length && `Careers they said are NOT for them: ${no.map(s => `${s.title}${s.reason ? ` (${reason(s.reason)})` : ''}`).join('; ')}. Don't suggest these again, and treat the reasons as preferences for similar roles.`,
+    yes.length && `Careers they are actively pursuing or saved: ${yes.map(s => `${s.title} (${s.kind})`).join('; ')}. Lean into these and similar roles.`,
+  ].filter(Boolean).join('\n- ')
 }
 
 /** Short tag for the Brain page so people can see what the AI is using. */

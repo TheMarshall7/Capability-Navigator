@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase-server'
 import { rateLimit } from '@/lib/rate-limit'
 import { getUserContext } from '@/lib/tools/server'
 import { buildProfile } from '@/lib/assessment/engine'
+import { loadModel } from '@/lib/assessment/model-server'
 import type { Answers } from '@/lib/assessment/questions'
 
 export const maxDuration = 60
@@ -17,7 +18,7 @@ export async function POST(req: NextRequest) {
   if (!rl.allowed) return NextResponse.json({ error: 'You’ve generated a lot of reports this hour. Try again later.' }, { status: 429 })
   let answers: Answers
   try { answers = ((await req.json()) as { answers: Answers }).answers || {} } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }) }
-  const ctx = await getUserContext(supabase, user.id)
+  const [ctx] = await Promise.all([getUserContext(supabase, user.id), loadModel(supabase)])
   const res = await buildProfile(answers, ctx)
   if (!res.ok) return NextResponse.json({ error: res.error }, { status: 502 })
   return NextResponse.json({ profile: res.profile })

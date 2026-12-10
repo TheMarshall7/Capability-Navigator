@@ -4,7 +4,7 @@
 
 import { DIMENSIONS, HOLLAND, LIKES_ITEMS, LIKES_SCALE, QUESTIONS, hollandCode, type Answers, type Dim, type Effect, type ExampleAnswer, type Interest, type StyleAxis } from './questions'
 import { CAREERS, type Career } from './careers'
-import { B5_NORMS, bigFive, personality, type PersonalityResults } from './personality'
+import { B5_NORMS, bigFive, enneagramConfidence, personality, typeConfidence, type PersonalityResults } from './personality'
 import { hollandCongruence, motivationFit, personProfile, personalityFit, type MotivationInput } from './fit'
 
 const DIM_KEYS = Object.keys(DIMENSIONS) as Dim[]
@@ -83,9 +83,11 @@ export function selfProfile(answers: Answers): SelfProfile {
   const pers = personality(answers)
   const type = pers?.type
   if (type) {
-    push(st.team, (type.percents.EI.E - 50) / 50, 2, 'Personality: four-letter type')
-    push(st.flexible, (type.percents.JP.P - 50) / 50, 2, 'Personality: four-letter type')
-    push(st.abstract, (type.percents.NS.N - 50) / 50, 2, 'Personality: four-letter type')
+    // counts for more the more pairs were answered (an early 16-pair result counts least)
+    const w = 2 * typeConfidence(type)
+    push(st.team, (type.percents.EI.E - 50) / 50, w, 'Personality: four-letter type')
+    push(st.flexible, (type.percents.JP.P - 50) / 50, w, 'Personality: four-letter type')
+    push(st.abstract, (type.percents.NS.N - 50) / 50, w, 'Personality: four-letter type')
   }
 
   // Interests that were never chosen sit low but not at zero
@@ -102,6 +104,7 @@ export function selfProfile(answers: Answers): SelfProfile {
       more: Array.isArray(answers.c_more) ? (answers.c_more as string[]) : [],
       less: Array.isArray(answers.c_less) ? (answers.c_less as string[]) : [],
       enneagram: pers?.enneagram?.type ?? null,
+      enneagramWeight: enneagramConfidence(pers?.enneagram),
     },
   }
 }
@@ -183,6 +186,28 @@ export const MATCH_WEIGHTS = {
   constraints: { weight: 0.1, label: 'Practical constraints' },
 } as const
 export type MatchFactor = keyof typeof MATCH_WEIGHTS
+export const MATCH_FACTORS = Object.keys(MATCH_WEIGHTS) as MatchFactor[]
+
+/**
+ * The weights in use. They start at MATCH_WEIGHTS and are replaced by weights learned from
+ * real outcomes (see learning.ts) once there is enough data. Same values for everyone.
+ */
+const ACTIVE: Record<MatchFactor, number> = Object.fromEntries(MATCH_FACTORS.map(f => [f, MATCH_WEIGHTS[f].weight])) as Record<MatchFactor, number>
+let LEARNED = false
+export function setMatchWeights(w: Partial<Record<MatchFactor, number>> | null | undefined) {
+  if (!w) return
+  const total = MATCH_FACTORS.reduce((s, f) => s + (w[f] ?? 0), 0)
+  if (!(total > 0)) return
+  for (const f of MATCH_FACTORS) ACTIVE[f] = (w[f] ?? 0) / total
+  LEARNED = true
+}
+export const matchWeight = (f: MatchFactor) => ACTIVE[f]
+export const matchWeightsLearned = () => LEARNED
+export function matchMethod(): string {
+  const pc = (f: MatchFactor) => `${Math.round(ACTIVE[f] * 100)}% ${MATCH_WEIGHTS[f].label.charAt(0).toLowerCase()}${MATCH_WEIGHTS[f].label.slice(1)}`
+  return `Match = ${MATCH_FACTORS.map(pc).join(' + ')}. ${LEARNED ? 'Weights learned from what happened for real Youbility users, and updated as more outcomes come in.' : 'Starting weights, refined with real outcomes as they come in.'}`
+}
+/** @deprecated use matchMethod(): kept for the default wording */
 export const MATCH_METHOD = 'Match = 30% transferable capabilities + 20% demonstrated experience + 15% interests (Holland code) + 15% working style and personality + 10% values and motivation + 10% practical constraints. Starting weights, refined with real outcomes.'
 
 const INDUSTRY_ALIASES: Record<string, string[]> = {
@@ -253,7 +278,8 @@ export function preMatch(dims: DimResult[], self: SelfProfile, k: Constraints): 
     if (k.payCut === 'no' && c.months[0] >= 9) { constraints -= 15; cNotes.push('may need time on lower pay while you retrain') }
     constraints = clamp(constraints)
 
-    const pre = clamp((capabilities * 0.3 + interests * 0.15 + style * 0.15 + values * 0.1 + constraints * 0.1) / 0.8)
+    const pw = 1 - ACTIVE.experience
+    const pre = clamp((capabilities * ACTIVE.capabilities + interests * ACTIVE.interests + style * ACTIVE.style + values * ACTIVE.values + constraints * ACTIVE.constraints) / (pw || 1))
     const topInterest = c.interests.map(i => `${HOLLAND[i].name} (${self.interests[i]})`).join(', ')
     const roleCode = hollandCode(c.interests)
     const shared = roleCode.split('').filter(l => yourCode.includes(l))
@@ -273,7 +299,7 @@ export function preMatch(dims: DimResult[], self: SelfProfile, k: Constraints): 
 }
 
 export function finalScore(f: Record<MatchFactor, number>) {
-  return clamp(Object.entries(MATCH_WEIGHTS).reduce((s, [k, v]) => s + (f[k as MatchFactor] ?? 0) * v.weight, 0))
+  return clamp(MATCH_FACTORS.reduce((s, k) => s + (f[k] ?? 0) * ACTIVE[k], 0))
 }
 
 export function difficultyLabel(score: number, regulated: boolean, months: [number, number]) {

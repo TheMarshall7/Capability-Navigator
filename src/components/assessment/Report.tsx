@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   AlertTriangle, ArrowRight, BarChart3, Brain, Briefcase, Check, CheckCircle2, ChevronDown, Circle, Clock, Compass, Download, Eye, Heart, Info, Lightbulb,
-  Map, Plus, RefreshCw, Route, Search, ShieldCheck, Sparkles, Target, Workflow,
+  Map, Plus, RefreshCw, Route, Search, ShieldCheck, Sparkles, Target, Workflow, X,
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { Btn } from '@/components/ui/Btn'
@@ -15,7 +15,9 @@ import { useItems } from '@/lib/use-items'
 import { learnFromText } from '@/lib/brain-client'
 import { printDocument, safeFilename } from '@/lib/export/print'
 import { resultToHtml } from '@/lib/export/result-html'
-import { MATCH_METHOD, MATCH_WEIGHTS, type MatchFactor } from '@/lib/assessment/scoring'
+import { MATCH_WEIGHTS, matchMethod, matchWeight, type MatchFactor } from '@/lib/assessment/scoring'
+import { useSignals } from '@/lib/assessment/signals-client'
+import { DISMISS_REASONS, type DismissReason } from '@/lib/assessment/learning'
 import { CAREER_MAP } from '@/lib/assessment/careers'
 import { HOLLAND, hollandCode } from '@/lib/assessment/questions'
 import { AxisTug, BigFiveRadar, DiscBars, DiscCircle, EnneagramWheel, HollandHex, TypeReveal } from '@/components/assessment/PersonalityVisuals'
@@ -196,7 +198,7 @@ export function Report({ p, careers, at, onRegenerate }: { p: ProfileResults; ca
       <SectionTitle icon={<Compass />} eyebrow="5 · Career recommendations" title={`${careers.length} careers that fit you`} sub="Filtered by your boundaries, ranked by fixed rules, explained with your own evidence." />
       <div className="mb-4 flex flex-wrap gap-2">{p.boundaries.map(b => <span key={b} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[12px] font-medium text-ink ring-1 ring-line"><ShieldCheck className="h-3.5 w-3.5 text-brand-600" />{b}</span>)}</div>
       <div className="space-y-4">{careers.map((c, i) => <CareerCard key={c.id} c={c} rank={i} />)}</div>
-      <div className="mt-3 flex gap-1.5 text-[12px] text-slate"><Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />{MATCH_METHOD}</div>
+      <div className="mt-3 flex gap-1.5 text-[12px] text-slate"><Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />{matchMethod()} Career interest codes and work styles partly from O*NET 30.2 (U.S. Department of Labor, CC BY 4.0), matched to UK job titles by Youbility.</div>
 
       {/* 6. Comparison */}
       <SectionTitle icon={<Route />} eyebrow="6 · Career comparison" title="Side by side" />
@@ -341,9 +343,12 @@ function ListBox({ title, items, icon }: { title: string; items: string[]; icon:
 function CareerCard({ c, rank }: { c: CareerRec; rank: number }) {
   const [open, setOpen] = useState(rank === 0)
   const [added, setAdded] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const { record } = useSignals()
+  const toggle = () => setOpen(o => { if (!o) record('view', c); return !o })
   const add = async () => {
     const r = await fetch('/api/discover/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ candidate: { title: c.title, whyYou: c.why, overlap: c.score, gaps: c.develop.map(d => d.skill), months: `${c.months[0]}-${c.months[1]} months`, difficulty: c.difficulty === 'Low' ? 'Low' : c.difficulty === 'Moderate' ? 'Medium' : 'High', firstStep: c.plan.d30[0] || c.entry, searchTerms: [c.title], matched: c.have.map(h => ({ did: h, skill: h })) } }) })
-    if (r.ok) { setAdded(true); celebrate(null, 24) }
+    if (r.ok) { setAdded(true); celebrate(null, 24); record('save', c) }
   }
   const label = c.score >= 75 ? 'Strong potential match' : c.score >= 60 ? 'Good potential match' : 'Worth exploring'
   return (
@@ -359,9 +364,10 @@ function CareerCard({ c, rank }: { c: CareerRec; rank: number }) {
               <span>{c.industry}</span>{CAREER_MAP[c.id] && <span title="Holland interest code for this career">· Interest code {hollandCode(CAREER_MAP[c.id].interests)}</span>}<span>· {c.difficulty} transition</span><span className="inline-flex items-center gap-1">· <Clock className="h-3.5 w-3.5" />{c.months[0]}-{c.months[1]} months</span>{c.refPay && <span title={`UK occupation: ${c.refPay.occupation}. Source: ${c.refPay.source}`}>· Typical pay about £{(Math.round(c.refPay.median / 500) * 500).toLocaleString('en-GB')} a year (UK, ONS 2025{c.refPay.proxy ? ', nearest official occupation: a rough guide for a newer role' : ''})</span>}
             </div>
             <p className="mt-2 text-[14px] leading-relaxed text-ink">{c.why}</p>
+            {c.adjust && <p className={clsx('mt-1.5 text-[12.5px] font-semibold', c.adjust.delta > 0 ? 'text-emerald-700' : 'text-amber-700')}>{c.adjust.delta > 0 ? '+' : ''}{c.adjust.delta} for you: {c.adjust.why.join('; ')}.</p>}
           </div>
         </div>
-        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className="mt-3 inline-flex items-center gap-1 rounded-full border-none bg-brand-50 px-3 py-1.5 text-[12.5px] font-semibold text-brand-700 cursor-pointer">
+        <button type="button" onClick={toggle} aria-expanded={open} className="mt-3 inline-flex items-center gap-1 rounded-full border-none bg-brand-50 px-3 py-1.5 text-[12.5px] font-semibold text-brand-700 cursor-pointer">
           {open ? 'Hide' : 'See'} the reasoning and plan <ChevronDown className={clsx('h-4 w-4 transition-transform', open && 'rotate-180')} />
         </button>
         <AnimatePresence initial={false}>
@@ -373,7 +379,7 @@ function CareerCard({ c, rank }: { c: CareerRec; rank: number }) {
                   <div className="space-y-2.5">
                     {(Object.keys(MATCH_WEIGHTS) as MatchFactor[]).map((f, i) => (
                       <div key={f}>
-                        <div className="mb-1 flex justify-between text-[12.5px]"><span className="font-semibold text-ink">{MATCH_WEIGHTS[f].label} <span className="font-normal text-slate">× {Math.round(MATCH_WEIGHTS[f].weight * 100)}%</span></span><span className="font-bold text-brand-600">{c.factors[f] ?? '–'}</span></div>
+                        <div className="mb-1 flex justify-between text-[12.5px]"><span className="font-semibold text-ink">{MATCH_WEIGHTS[f].label} <span className="font-normal text-slate">× {Math.round(matchWeight(f) * 100)}%</span></span><span className="font-bold text-brand-600">{c.factors[f] ?? '–'}</span></div>
                         <AnimatedBar value={c.factors[f] ?? 0} delay={i * 0.05} />
                         <div className="mt-0.5 text-[11.5px] text-slate">{c.notes[f] ?? 'Not part of this report yet. Rebuild the report to include it.'}</div>
                       </div>
@@ -420,7 +426,11 @@ function CareerCard({ c, rank }: { c: CareerRec; rank: number }) {
           {added ? <Link href="/pathways"><Btn size="sm" variant="outline"><Check className="h-4 w-4" /> Added, see explained match</Btn></Link> : <Btn size="sm" onClick={add}><Plus className="h-4 w-4" /> Add to my pathways</Btn>}
           <Link href={`/jobs?what=${encodeURIComponent(c.title)}`}><Btn size="sm" variant="ghost"><Search className="h-4 w-4" /> Find jobs</Btn></Link>
           <Link href="/tools/career-compare"><Btn size="sm" variant="ghost"><Briefcase className="h-4 w-4" /> Compare careers</Btn></Link>
+          <Btn size="sm" variant="ghost" onClick={() => setAsking(a => !a)} aria-expanded={asking}><X className="h-4 w-4" /> Not for me</Btn>
         </div>
+        <AnimatePresence initial={false}>
+          {asking && <NotForMe onPick={r => { setAsking(false); record('dismiss', c, r) }} />}
+        </AnimatePresence>
       </div>
     </Reveal>
   )
@@ -445,5 +455,22 @@ function toToolResult(p: ProfileResults, careers: CareerRec[]): ToolResult {
       { type: 'steps', title: `${c.title}: 30/60/90-day plan`, steps: [{ title: 'Days 1-30', body: c.plan.d30.join(' · ') }, { title: 'Days 31-60', body: c.plan.d60.join(' · ') }, { title: 'Days 61-90', body: c.plan.d90.join(' · ') }] },
     ]),
   ]
-  return { title: 'What you could become', summary: `Strongest match: ${careers[0]?.title ?? ''}. ${MATCH_METHOD}`, sections }
+  return { title: 'What you could become', summary: `Strongest match: ${careers[0]?.title ?? ''}. ${matchMethod()}`, sections }
+}
+
+/** Why a career isn't for them: their reason shapes which similar careers move down. */
+export function NotForMe({ onPick }: { onPick: (r: DismissReason) => void }) {
+  return (
+    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+      <div className="mt-3 rounded-2xl border border-line bg-canvas p-3">
+        <div className="mb-2 text-[13px] font-semibold text-ink">What puts you off? We’ll hide it and learn from your answer.</div>
+        <div className="flex flex-wrap gap-1.5">
+          {DISMISS_REASONS.map((r, i) => (
+            <motion.button key={r.id} type="button" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} whileTap={{ scale: 0.95 }}
+              onClick={() => onPick(r.id)} className="cursor-pointer rounded-full bg-white px-3 py-1.5 text-[12.5px] font-semibold text-ink ring-1 ring-line hover:bg-brand-50 hover:ring-brand-300">{r.label}</motion.button>
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  )
 }

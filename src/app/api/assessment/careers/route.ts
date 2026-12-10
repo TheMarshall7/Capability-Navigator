@@ -5,6 +5,8 @@ import { getUserContext } from '@/lib/tools/server'
 import { buildCareers } from '@/lib/assessment/engine'
 import type { Answers } from '@/lib/assessment/questions'
 import type { DimResult } from '@/lib/assessment/scoring'
+import { loadModel } from '@/lib/assessment/model-server'
+import type { SignalsRecord } from '@/lib/assessment/learning'
 
 export const maxDuration = 60
 
@@ -19,8 +21,13 @@ export async function POST(req: NextRequest) {
   let body: { answers: Answers; dims: DimResult[]; capabilities: string[] }
   try { body = await req.json() } catch { return NextResponse.json({ error: 'Invalid request.' }, { status: 400 }) }
   if (!Array.isArray(body.dims) || body.dims.length !== 6) return NextResponse.json({ error: 'Profile missing.' }, { status: 400 })
-  const ctx = await getUserContext(supabase, user.id)
-  const res = await buildCareers(body.answers || {}, body.dims, (body.capabilities || []).slice(0, 15).map(String), ctx)
+  const [ctx, , signalsRow] = await Promise.all([
+    getUserContext(supabase, user.id),
+    loadModel(supabase),
+    supabase.from('user_items').select('data').eq('user_id', user.id).eq('kind', 'career-signals').order('created_at', { ascending: false }).limit(1).maybeSingle(),
+  ])
+  const signals = (signalsRow.data?.data as SignalsRecord | undefined)?.signals ?? []
+  const res = await buildCareers(body.answers || {}, body.dims, (body.capabilities || []).slice(0, 15).map(String), ctx, signals)
   if (!res.ok) return NextResponse.json({ error: res.error }, { status: 502 })
   return NextResponse.json({ careers: res.careers })
 }

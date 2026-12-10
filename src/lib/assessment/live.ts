@@ -6,18 +6,24 @@
 import { INTERESTS, STYLE_AXES, type Answers, type StyleAxis } from './questions'
 import { constraintsFrom, finalScore, preMatch, selfProfile, type MatchFactor } from './scoring'
 import type { CareerRec, ProfileResults } from './report-types'
+import { CAREERS, type Career } from './careers'
+import { dismissedIds, personalAdjust, type CareerSignal } from './learning'
+
+const BY_ID = new Map<string, Career>(CAREERS.map(c => [c.id, c]))
 
 export interface LiveResults {
   p: ProfileResults
   careers: CareerRec[]
   /** careers whose score moved since the report was made */
   moved: number
+  /** careers they said are not for them, hidden from the list */
+  hidden: CareerRec[]
 }
 
 const LIVE_FACTORS = ['interests', 'style', 'values', 'constraints'] as const
 
-export function liveResults(p: ProfileResults, careers: CareerRec[], answers: Answers | undefined): LiveResults {
-  if (!answers || !Object.keys(answers).length) return { p, careers, moved: 0 }
+export function liveResults(p: ProfileResults, careers: CareerRec[], answers: Answers | undefined, signals: CareerSignal[] = []): LiveResults {
+  if (!answers || !Object.keys(answers).length) return { p, careers, moved: 0, hidden: [] }
   const self = selfProfile(answers)
   const nextP: ProfileResults = {
     ...p,
@@ -37,9 +43,13 @@ export function liveResults(p: ProfileResults, careers: CareerRec[], answers: An
     const factors = { ...c.factors } as Record<MatchFactor, number>
     const notes = { ...c.notes } as Record<MatchFactor, string>
     for (const f of LIVE_FACTORS) { factors[f] = m.factors[f]; notes[f] = m.notes[f] }
-    const score = finalScore(factors)
+    // what they've done with other careers nudges this one (capped at ±15)
+    const career = BY_ID.get(c.id)
+    const adj = career && signals.length ? personalAdjust(signals, BY_ID, career) : { delta: 0, why: [] }
+    const score = Math.max(0, Math.min(100, finalScore(factors) + adj.delta))
     if (score !== c.score) moved++
-    return { ...c, factors, notes, score }
+    return { ...c, factors, notes, score, ...(adj.delta ? { adjust: adj } : {}) }
   }).sort((a, b) => b.score - a.score)
-  return { p: nextP, careers: nextCareers, moved }
+  const gone = dismissedIds(signals)
+  return { p: nextP, careers: nextCareers.filter(c => !gone.has(c.id)), moved, hidden: nextCareers.filter(c => gone.has(c.id)) }
 }

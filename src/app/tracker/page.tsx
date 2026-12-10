@@ -15,6 +15,8 @@ import { CountUp } from '@/components/motion'
 import { celebrate } from '@/components/motion/celebrate'
 import { useItems, type Item } from '@/lib/use-items'
 import type { AppStage, Application } from '@/lib/records'
+import { careerForTitle } from '@/lib/assessment/career-pay'
+import { useSignals } from '@/lib/assessment/signals-client'
 
 const STAGES: { id: AppStage; label: string; color: string; hint: string }[] = [
   { id: 'saved', label: 'Saved', color: 'rgb(var(--yb-slate))', hint: 'Jobs you’re interested in' },
@@ -29,6 +31,7 @@ const today = () => new Date().toISOString().slice(0, 10)
 
 export default function TrackerPage() {
   const { items, add, update, remove, mode } = useItems<Application>('application')
+  const signals = useSignals()
   const [editing, setEditing] = useState<{ id?: string; data: Application } | null>(null)
   const [dragId, setDragId] = useState<string | null>(null)
   const [overStage, setOverStage] = useState<AppStage | null>(null)
@@ -45,6 +48,10 @@ export default function TrackerPage() {
     const it = items.find(x => x.id === id)
     if (!it || it.data.stage === stage) return
     await update(id, { stage, appliedAt: stage === 'applied' && !it.data.appliedAt ? today() : it.data.appliedAt })
+    // applications, interviews and offers teach matching which careers really suit people
+    const kind = stage === 'applied' ? 'apply' : stage === 'interviewing' ? 'interview' : stage === 'offer' ? 'offer' : null
+    const career = kind && careerForTitle(it.data.title)
+    if (kind && career) signals.record(kind, career)
     if (stage === 'offer') celebrate(null, 60)
     if (stage === 'interviewing') celebrate(null, 24)
   }

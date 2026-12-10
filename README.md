@@ -180,6 +180,15 @@ If `GEMINI_API_KEY` is not set in `.env.local`, the app automatically returns th
 
 It is a career discovery and capability assessment, not a validated psychometric test. Validate with real career changers and an occupational psychologist before making stronger claims.
 
+### Quick assessment, shared answers and learning
+
+- **Quick assessment:** `/assessment/quick`, about 10 minutes and tap-only. A condensed version of every test (16 type pairs, Big Five, 7 DISC groups, 18 Enneagram statements, Holland interests, values, style, strengths, practical needs) using the same questions and scoring.
+- **One answer store:** `src/lib/assessment/answer-store.ts`. The full assessment, quick assessment and daily questions all write to the same answers, so nothing is asked twice; the full assessment skips anything already answered (`_known`). Early results appear from fewer answers and are labelled as early.
+- **Always up to date:** `src/lib/assessment/live.ts` recalculates a saved report's personality, interests, style, values and those parts of each career score from the latest answers, with no AI call. Pathways re-score with AI only when a result actually changes (`assessmentFingerprint` in `digest.ts`).
+- **Learning from what people do:** `src/lib/assessment/learning.ts`. Career signals (open, save, "not for me" with a reason, apply, interview, offer, made the move, happy or not) are stored per user in `user_items` (kind `career-signals`), and the tracker and outcomes page feed them too. Each person's own signals move careers for them straight away (±15 points, dismissed careers hidden, with undo).
+- **Shared model:** `GET /api/cron/learn` (daily, `Authorization: Bearer <CRON_SECRET>`, needs `SUPABASE_SERVICE_ROLE_KEY`) pools everyone's signals and fits the six match weights to real outcomes (needs 40+ outcomes, shrunk towards the starting weights), and pools Big Five answers into Youbility's own averages (needs 100+ people). It saves averages only to `public.model_state` (migration `010_learning_model.sql`), which the app reads via `/api/model`. Without the table or enough data the starting values are used.
+- **O*NET data:** `src/lib/assessment/career-onet.ts` gives about 300 careers a Holland code and work-style ratings from O*NET 30.2 (CC BY 4.0). Regenerate with `scripts/onet` (see its README).
+
 ## The AI "brain"
 
 Every AI feature goes through the same layers, so improvements apply everywhere.

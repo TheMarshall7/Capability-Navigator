@@ -8,6 +8,12 @@ import { QUALITY_RUBRIC } from '@/lib/ai/quality'
 import { careerForTitle } from '@/lib/assessment/career-pay'
 import { combineDims, constraintsFrom, preMatch, selfProfile } from '@/lib/assessment/scoring'
 import type { AssessmentRecord } from '@/lib/assessment/report-types'
+import { assessmentFingerprint } from '@/lib/assessment/digest'
+import { personalAdjust, type SignalsRecord } from '@/lib/assessment/learning'
+import { loadModel } from '@/lib/assessment/model-server'
+import { CAREERS } from '@/lib/assessment/careers'
+
+const CAREER_BY_ID = new Map(CAREERS.map(c => [c.id, c]))
 import { distanceScore, fitScore, type ComponentKey, type CostBand, type MatchReport, type PathwayMatch } from './types'
 
 export interface PathwayRow {
@@ -31,10 +37,26 @@ export async function loadPathways(supabase: SupabaseClient, userId: string): Pr
   return (data ?? []) as PathwayRow[]
 }
 
-/** Changes whenever anything the score depends on changes: that is what triggers a re-rank. */
-export function inputHash(ctx: UserContext, pathways: PathwayRow[]): string {
+/** What the assessment and career signals add to the hash: a coarse fingerprint, see digest.ts. */
+async function assessmentBits(supabase: SupabaseClient, userId: string) {
+  const [a, s] = await Promise.all([
+    supabase.from('user_items').select('data').eq('user_id', userId).eq('kind', 'assessment').order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    supabase.from('user_items').select('data').eq('user_id', userId).eq('kind', 'career-signals').order('created_at', { ascending: false }).limit(1).maybeSingle(),
+  ])
+  const rec = a.data?.data as AssessmentRecord | undefined
+  const signals = (s.data?.data as SignalsRecord | undefined)?.signals ?? []
+  return { rec, signals, fingerprint: assessmentFingerprint(rec, signals) }
+}
+
+/**
+ * Changes whenever anything the score depends on changes: that is what triggers a re-rank.
+ * The assessment counts through its fingerprint (results, not every answer), so a daily
+ * question that doesn't change a result doesn't trigger a new AI re-score.
+ */
+export function inputHash(ctx: UserContext, pathways: PathwayRow[], fingerprint = ''): string {
   const h = createHash('sha256')
-  h.update(JSON.stringify({ p: pathways.map(p => [p.id, p.title]), c: ctx.capabilities.map(c => c.title), cv: ctx.cvText.length, b: ctx.brain, r: ctx.role, n: ctx.country }))
+  const brain = ctx.brain.replace(/FROM THEIR CAREER DISCOVERY ASSESSMENT[\s\S]*?(?=\n\n|$)/, '').replace(/WHAT THEY'VE DONE WITH CAREERS:[\s\S]*?(?=\n\n|$)/, '')
+  h.update(JSON.stringify({ p: pathways.map(p => [p.id, p.title]), c: ctx.capabilities.map(c => c.title), cv: ctx.cvText.length, b: brain, r: ctx.role, n: ctx.country, a: fingerprint }))
   return h.digest('hex').slice(0, 16)
 }
 
@@ -98,10 +120,8 @@ Be calibrated: most career changers score 35-75. Do not inflate.`
  * (Holland congruence), working style and personality, values and motivation. Same
  * rules as the assessment's career matching. Empty when they haven't taken the assessment.
  */
-async function assessmentFit(supabase: SupabaseClient, userId: string, titles: string[]) {
-  const { data } = await supabase.from('user_items').select('data').eq('user_id', userId).eq('kind', 'assessment')
-    .order('created_at', { ascending: false }).limit(1).maybeSingle()
-  const answers = (data?.data as AssessmentRecord | undefined)?.answers
+async function assessmentFit(bits: Awaited<ReturnType<typeof assessmentBits>>, titles: string[]) {
+  const answers = bits.rec?.answers
   const out = new Map<string, { score: number; reason: string }>()
   if (!answers || !Object.keys(answers).length) return out
   const self = selfProfile(answers)
@@ -110,20 +130,23 @@ async function assessmentFit(supabase: SupabaseClient, userId: string, titles: s
     const career = careerForTitle(t)
     const m = career && all.find(x => x.career.id === career.id)
     if (!m) continue
-    const score = Math.round(m.factors.interests * 0.35 + m.factors.style * 0.35 + m.factors.values * 0.3)
-    out.set(t, { score, reason: `Assessment fit ${score}: ${m.notes.interests.split('. Uses')[0]}. ${m.notes.style} ${m.notes.values}` })
+    // their own signals (saved, applied, not for me) move it too
+    const adj = bits.signals.length ? personalAdjust(bits.signals, CAREER_BY_ID, career!) : { delta: 0, why: [] as string[] }
+    const gone = bits.signals.some(s => s.kind === 'dismiss' && s.careerId === career!.id)
+    const score = Math.max(0, Math.min(100, Math.round(m.factors.interests * 0.35 + m.factors.style * 0.35 + m.factors.values * 0.3) + adj.delta - (gone ? 30 : 0)))
+    out.set(t, { score, reason: `Assessment fit ${score}: ${m.notes.interests.split('. Uses')[0]}. ${m.notes.style} ${m.notes.values}${adj.why.length ? ` Adjusted ${adj.delta > 0 ? '+' : ''}${adj.delta}: ${adj.why.join('; ')}.` : ''}${gone ? ' They said this career is not for them.' : ''}` })
   }
   return out
 }
 
 export async function generateReport(supabase: SupabaseClient, userId: string): Promise<{ ok: true; report: MatchReport } | { ok: false; error: string }> {
-  const [ctx, pathways] = await Promise.all([getUserContext(supabase, userId), loadPathways(supabase, userId)])
+  const [ctx, pathways, bits] = await Promise.all([getUserContext(supabase, userId), loadPathways(supabase, userId), assessmentBits(supabase, userId), loadModel(supabase)])
   if (!pathways.length) return { ok: false, error: 'No pathways yet. Complete your capability profile first.' }
   const list = pathways.slice(0, 8)
 
   const [escos, personFit] = await Promise.all([
     Promise.all(list.map(p => escoSkillsForRole(p.title).catch(() => null))),
-    assessmentFit(supabase, userId, list.map(p => p.title)).catch(() => new Map<string, { score: number; reason: string }>()),
+    Promise.resolve().then(() => assessmentFit(bits, list.map(p => p.title))).catch(() => new Map<string, { score: number; reason: string }>()),
   ])
   // One small call per pathway, all in parallel: much faster than one big call
   const system = `${baseSystem(ctx.country)}
@@ -204,7 +227,7 @@ ${person}`,
   const sources = ['Your profile, CV and Youbility memory']
   if (escos.some(Boolean)) sources.push('Official skills lists (ESCO)')
   if (personFit.size) sources.push('Your Career Discovery Assessment (interests, personality, values)')
-  const report: MatchReport = { generatedAt: new Date().toISOString(), inputHash: inputHash(ctx, pathways), matches, sources }
+  const report: MatchReport = { generatedAt: new Date().toISOString(), inputHash: inputHash(ctx, pathways, bits.fingerprint), matches, sources }
 
   // Save the report, then re-rank: the explained score becomes the pathway's overlap everywhere in the app
   const existing = await loadReport(supabase, userId)
@@ -216,7 +239,7 @@ ${person}`,
 }
 
 export async function reportStatus(supabase: SupabaseClient, userId: string) {
-  const [ctx, pathways, saved] = await Promise.all([getUserContext(supabase, userId), loadPathways(supabase, userId), loadReport(supabase, userId)])
-  const hash = inputHash(ctx, pathways)
+  const [ctx, pathways, saved, bits] = await Promise.all([getUserContext(supabase, userId), loadPathways(supabase, userId), loadReport(supabase, userId), assessmentBits(supabase, userId)])
+  const hash = inputHash(ctx, pathways, bits.fingerprint)
   return { report: saved?.data ?? null, stale: !saved || saved.data.inputHash !== hash, hasPathways: pathways.length > 0 }
 }

@@ -61,7 +61,9 @@ export const BIG5_SCALE = ['Very inaccurate', 'Inaccurate', 'Neutral', 'Accurate
  * say "higher / lower than most people" and to set the letter boundaries. Starting
  * values, to be replaced with Youbility's own averages once there is enough data.
  */
-export const B5_NORMS: Record<Trait, number> = { O: 3.7, C: 3.4, E: 3.0, A: 3.9, N: 2.6 }
+export const PUBLISHED_B5_NORMS: Record<Trait, number> = { O: 3.7, C: 3.4, E: 3.0, A: 3.9, N: 2.6 }
+/** The averages in use: the published ones until Youbility has learned its own (see learning.ts). */
+export const B5_NORMS: Record<Trait, number> = { ...PUBLISHED_B5_NORMS }
 
 export interface TraitScore {
   trait: Trait
@@ -174,6 +176,22 @@ export function enneagram(a: Answers): EnneagramResult | null {
   const wing = w1.score === w2.score ? null : (w1.score > w2.score ? w1 : w2).type
   const close = scores[1].score >= top.score - 5 ? scores[1].type : null
   return { type: top.type, name: ENNEAGRAM_TYPES[top.type].name, wing, close, scores, source: 'test', answered: answered.length, quick: answered.length < 30 }
+}
+
+/**
+ * How much to trust a result, 0.3-1.5: more answers, more weight. Used to weight each test
+ * in matching, so an early result counts less than a full one. Types people entered
+ * themselves count moderately (we don't know how strong each letter is).
+ */
+export function typeConfidence(t: TypeResult | null | undefined): number {
+  if (!t) return 0
+  if (t.source === 'self') return 0.7
+  return Math.max(0.3, Math.min(1.5, t.answered / 60))
+}
+export function enneagramConfidence(e: EnneagramResult | null | undefined): number {
+  if (!e) return 0
+  if (e.source === 'self') return 0.6
+  return Math.max(0.4, Math.min(1, (e.answered ?? 45) / 45))
 }
 
 export function enneagramLabel(r: EnneagramResult): string {
