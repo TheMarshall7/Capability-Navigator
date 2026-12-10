@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from 'react'
 import { useItems } from '@/lib/use-items'
 import { addSignal, type CareerSignal, type DismissReason, type SignalKind, type SignalsRecord } from './learning'
+import { trackEvent } from '@/lib/analytics'
 
 export function useSignals() {
   const store = useItems<SignalsRecord>('career-signals')
@@ -14,6 +15,7 @@ export function useSignals() {
     const s: CareerSignal = { careerId: career.id, title: career.title, kind, ...(reason ? { reason } : {}), at: new Date().toISOString() }
     // views are only worth noting once
     if (kind === 'view' && cur?.data.signals?.some(x => x.careerId === career.id && x.kind === 'view')) return
+    trackEvent(`career_${kind}`, { career: career.id, ...(reason ? { reason } : {}) })
     const next = addSignal(cur?.data, s)
     if (cur) await store.update(cur.id, next)
     else await store.add(next)

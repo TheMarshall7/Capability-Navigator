@@ -78,7 +78,7 @@ export function ThemeCard({ compact = false }: { compact?: boolean }) {
       {/* custom colour, e.g. to match a brand */}
       <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-line p-3" style={customVars(pick)}>
         <Pipette className="h-5 w-5 text-brand-600" />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[160px] flex-1">
           <div className="text-[13.5px] font-medium">Or use any colour</div>
           <div className="text-[12px] text-slate">We build a full, readable palette from it.</div>
         </div>

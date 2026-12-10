@@ -5,6 +5,7 @@ import { ShieldCheck } from 'lucide-react'
 import { PreferencesCard } from '@/components/settings/PreferencesCard'
 import { ThemeCard } from '@/components/settings/ThemeCard'
 import { AiUsageCard } from '@/components/settings/AiUsageCard'
+import { TypesAndDataCard } from '@/components/settings/TypesAndDataCard'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
@@ -104,6 +105,7 @@ export default function SettingsPage() {
 
       <ThemeCard />
       <PreferencesCard />
+      <TypesAndDataCard />
       <AiUsageCard />
 
       {/* Profile */}

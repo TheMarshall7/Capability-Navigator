@@ -14,6 +14,8 @@ import { useItems } from '@/lib/use-items'
 import type { Application } from '@/lib/records'
 import { celebrate } from '@/components/motion/celebrate'
 import { clsx } from 'clsx'
+import { trackEvent } from '@/lib/analytics'
+import { careerForTitle } from '@/lib/assessment/career-pay'
 
 interface Posting {
   id: string; title: string; company: string; location: string; description: string; url: string
@@ -50,6 +52,7 @@ export default function JobsPage() {
   }, [basics.topPathway]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const search = async (w = what) => {
+    trackEvent('job_search', { career: careerForTitle(w)?.id }) // the matched career only, never the typed words
     if (!w.trim()) return
     setLoading(true)
     setError('')
@@ -127,7 +130,7 @@ export default function JobsPage() {
 
       <div className="card mb-6 flex flex-wrap items-center gap-3 p-4">
         <Wand2 className="h-5 w-5 text-brand-600" />
-        <div className="min-w-0 flex-1 text-[13.5px]"><b className="text-ink">Found a job somewhere else?</b> <span className="text-slate">Paste the advert and get a CV and cover letter written for it, using only what is true about you.</span></div>
+        <div className="min-w-[200px] flex-1 text-[13.5px]"><b className="text-ink">Found a job somewhere else?</b> <span className="text-slate">Paste the advert and get a CV and cover letter written for it, using only what is true about you.</span></div>
         <Link href="/cv-builder?jd=1"><Btn size="sm" variant="outline">Paste a job advert</Btn></Link>
       </div>
 

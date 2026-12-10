@@ -50,6 +50,7 @@ type P5 = 'E' | 'O' | 'C' | 'A' | 'S' // S = steadiness under pressure (low emot
 const P5_NAMES: Record<P5, string> = { E: 'outgoing', O: 'open to ideas', C: 'organised', A: 'people-focused', S: 'steady under pressure' }
 
 /** What the career leans on, 0-100 per trait, from its existing profile. */
+/** A career's expected working personality, 0-100 per trait (E, O, C, A, S). */
 export function careerDemand(c: Career): Record<P5, number> {
   const own = ownDemand(c)
   const ws = c.onet?.workStyles
@@ -116,7 +117,8 @@ export function personalityFit(person: Partial<Record<P5, number>> | null, c: Ca
   const byImpact = scored.sort((a, b) => b.weight - a.weight)
   return {
     score: clamp(num / den),
-    good: byImpact.filter(s => s.fit >= 85).slice(0, 2).map(s => P5_NAMES[s.k]),
+    // only name a trait as a good fit when the person actually has it (not just when both are low)
+    good: byImpact.filter(s => s.fit >= 85 && (person[s.k] ?? 0) >= 55).slice(0, 2).map(s => P5_NAMES[s.k]),
     stretch: byImpact.filter(s => s.fit < 60).slice(0, 2).map(s => P5_NAMES[s.k]),
   }
 }

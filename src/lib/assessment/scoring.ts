@@ -310,4 +310,4 @@ export function difficultyLabel(score: number, regulated: boolean, months: [numb
 }
 
 export const exampleText = (a: unknown) =>
-  a && typeof a === 'object' && !Array.isArray(a) ? Object.entries(a as ExampleAnswer).filter(([, v]) => v?.trim()).map(([k, v]) => `${k}: ${v.trim()}`).join(' | ') : ''
+  typeof a === 'string' ? a.trim() : a && typeof a === 'object' && !Array.isArray(a) ? Object.entries(a as ExampleAnswer).filter(([, v]) => v?.trim()).map(([k, v]) => `${k}: ${v.trim()}`).join(' | ') : ''

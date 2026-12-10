@@ -272,15 +272,34 @@ export function QuestionInput({ q, value, onChange }: { q: Question; value: Answ
     case 'text':
       return <Textarea value={typeof value === 'string' ? value : ''} onChange={e => onChange(e.target.value)} placeholder={q.placeholder} maxLength={1500} className="min-h-[120px]" />
     case 'example': {
-      const v = (value && typeof value === 'object' && !Array.isArray(value) ? value : {}) as ExampleAnswer
+      // an older typed answer (or one filled from the CV) shows as the note
+      const v = (typeof value === 'string' ? { note: value } : value && typeof value === 'object' && !Array.isArray(value) ? value : {}) as ExampleAnswer
+      const hasChoices = q.detail!.some(d => d.choices)
       return (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {q.detail!.map((d, i) => (
             <motion.div key={d.name} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }}>
-              <label className="mb-1.5 flex items-center gap-2 text-[14px] font-semibold text-ink"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-50 text-[12px] font-bold text-brand-700">{i + 1}</span>{d.label}</label>
-              <Textarea value={v[d.name] ?? ''} onChange={e => onChange({ ...v, [d.name]: e.target.value })} maxLength={800} className="min-h-[72px]" />
+              <label className="mb-2 flex items-center gap-2 text-[14px] font-semibold text-ink"><span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-brand-50 text-[12px] font-bold text-brand-700">{i + 1}</span>{d.label}{d.multi && d.multi > 1 && <span className="font-normal text-slate">(up to {d.multi})</span>}</label>
+              {d.choices ? (
+                <div className="flex flex-wrap gap-2">
+                  {d.choices.map(c => {
+                    const sel = (v[d.name] ?? '').split('; ').filter(Boolean)
+                    const on = sel.includes(c)
+                    const next = on ? sel.filter(x => x !== c) : (d.multi ?? 1) > 1 ? (sel.length >= (d.multi ?? 1) ? sel : [...sel, c]) : [c]
+                    return (
+                      <motion.button key={c} type="button" whileTap={{ scale: 0.95 }} aria-pressed={on} onClick={() => onChange({ ...v, [d.name]: next.join('; ') })}
+                        className={clsx('rounded-full border px-3.5 py-2 text-left text-[13.5px] font-medium cursor-pointer transition', on ? 'border-brand-600 bg-brand-600 text-white shadow-[0_4px_12px_-6px_rgb(var(--yb-600)/.8)]' : 'border-line bg-white text-ink hover:border-brand-300')}>
+                        {on && <Check className="mr-1 inline h-3.5 w-3.5" />}{c}
+                      </motion.button>
+                    )
+                  })}
+                </div>
+              ) : (
+                <Textarea value={v[d.name] ?? ''} onChange={e => onChange({ ...v, [d.name]: e.target.value })} maxLength={800} className="min-h-[72px]" />
+              )}
             </motion.div>
           ))}
+          {hasChoices && <NoteField value={v.note ?? ''} onChange={note => onChange({ ...v, note })} />}
         </div>
       )
     }
@@ -347,6 +366,18 @@ function CvStatus() {
       <div className="mt-2 text-[14.5px] font-semibold text-ink">No CV yet</div>
       <p className="mt-1 text-[13px] text-slate">Upload one for a stronger result, or press Next to describe your experience instead.</p>
       <Link href="/cv-upload" className="mt-3 inline-block text-[13.5px] font-semibold text-brand-600 no-underline">Upload my CV →</Link>
+    </div>
+  )
+}
+
+/** Optional short detail under a tap-to-answer story: hidden until they want it. */
+function NoteField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(!!value)
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="inline-flex cursor-pointer items-center gap-1 border-none bg-transparent p-0 text-[13px] font-semibold text-brand-600"><Plus className="h-4 w-4" /> Add a number or detail (optional)</button>
+  return (
+    <div>
+      <label className="mb-1.5 block text-[13px] font-semibold text-ink">A number or detail <span className="font-normal text-slate">(optional, makes your profile stronger)</span></label>
+      <Input value={value} onChange={e => onChange(e.target.value)} maxLength={200} placeholder="e.g. cut waiting times by half for 40 customers a day" />
     </div>
   )
 }

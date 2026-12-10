@@ -241,7 +241,7 @@ function Hair({ look, hatOn }: { look: Look; hatOn: boolean }) {
     case 'long':
       // inside a hood: the hood frames the face and the hair falls out the front, over the chest
       if (look.hat === 'hood') return <>{cap}{bangs}
-        {[-1, 1].map(sd => <Cap key={sd} r={0.1} len={0.46} c={c} p={[sd * 0.265, -0.12, 0.22]} s={[0.75, 1, 0.55]} rot={[-0.18, sd * 0.5, sd * 0.06]} />)}</>
+        {[-1, 1].map(sd => <Cap key={sd} r={0.095} len={0.5} c={c} p={[sd * 0.335, -0.08, 0.06]} s={[0.7, 1, 0.75]} rot={[-0.08, 0, sd * -0.12]} />)}</>
       // under a hat: only the hat on top; hair comes out underneath at the sides and back
       if (hatOn) return <>
         <Lathe pts={[[0.0, 0.22], [0.3, 0.2], [0.36, 0.05], [0.36, -0.25], [0.32, -0.45], [0.0, -0.47]]} c={c} p={[0, 0.25, -0.1]} s={[1, 1, 0.55]} />
@@ -253,8 +253,8 @@ function Hair({ look, hatOn }: { look: Look; hatOn: boolean }) {
     case 'locs': return <>{cap}{back}
       {!hatOn && Array.from({ length: 7 }, (_, i) => { const x = (i - 3) * 0.075; const y = 0.3 + Math.sqrt(0.345 ** 2 - x * x) - 0.03
         return <Cap key={'t' + i} r={0.047} len={0.36} c={c} p={[x, y, -0.03]} rot={[Math.PI / 2 + 0.25, 0, 0]} /> })}
-      {Array.from({ length: 17 }, (_, i) => { const a = 0.95 + (i / 16) * (Math.PI * 2 - 1.9); const x = Math.sin(a) * 0.31, z = Math.cos(a) * 0.31
-        return <Cap key={i} r={0.048} len={0.42} c={c} p={[x, 0.12, z]} rot={[-z * 0.35, 0, x * 0.35]} /> })}</>
+      {Array.from({ length: 15 }, (_, i) => { const a = 1.35 + (i / 14) * (Math.PI * 2 - 2.7); const x = Math.sin(a) * 0.325, z = Math.cos(a) * 0.325
+        return <Cap key={i} r={0.05} len={0.5} c={c} p={[x, 0.2, z]} rot={[-z * 0.3, 0, x * 0.3]} /> })}</>
     case 'puffs': return <>{cap}{back}{!hatOn && [-1, 1].map(sd => <group key={sd} position={[sd * 0.27, 0.6, -0.05]}><Ball r={0.16} c={c} /><Curls pts={spherePoints(22, () => true)} c={c} R={0.13} size={0.085} /></group>)}</>
   }
 }
@@ -418,7 +418,7 @@ function HandProp({ prop, side }: { prop: Look['prop']; side: 'R' | 'L' }) {
     case 'camera': return <group position={[0, 0.06, 0.09]} name="camera"><RBox a={[0.22, 0.14, 0.09]} r={0.02} c="#2E2E36" /><Cyl r={0.05} h={0.07} c="#4A4A55" p={[0, 0, 0.07]} rot={[Math.PI / 2, 0, 0]} /><Cyl r={0.032} h={0.075} c="#6FA9C9" p={[0, 0, 0.072]} rot={[Math.PI / 2, 0, 0]} /><RBox a={[0.05, 0.025, 0.04]} r={0.006} c="#4A4A55" p={[-0.06, 0.08, 0]} />
       <mesh name="flash" position={[0.07, 0.04, 0.05]}><sphereGeometry args={[0.03, 12, 10]} /><meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0} transparent opacity={0.9} /></mesh></group>
     case 'palette': return <group position={[0, 0.06, 0.05]} rotation={[0.3, 0, 0.3]}><Cyl r={0.012} h={0.22} c="#8A6440" /><Ball r={0.022} c="#D9534F" p={[0, 0.12, 0]} seg={10} /></group>
-    case 'mic': return <group position={[0, 0.06, 0.05]}><Cyl r={0.022} r2={0.03} h={0.16} c="#3A3A42" /><Ball r={0.052} c="#B6BCC6" p={[0, 0.11, 0]} seg={18} /></group>
+    case 'mic': return <group position={[0, 0.06, 0.02]} rotation={[-0.55, 0, 0]}><Cyl r={0.022} r2={0.03} h={0.16} c="#3A3A42" /><Ball r={0.052} c="#B6BCC6" p={[0, 0.11, 0]} seg={18} /></group>
     default: return null
   }
 }
@@ -438,9 +438,9 @@ const zero = (): Pose => ({ y: 0, tilt: 0, lean: 0, twist: 0, hx: 0, hy: 0, hz: 
  * same rig the figure uses: shoulder at (-0.19, 0.45, 0), elbow 0.27 down, hand 0.275 below it.
  * Used so the Logician's hands rest on the keyboard instead of gripping the sides.
  */
-function solveReach(tx: number, ty: number, tz: number) {
+function solveReach(tx: number, ty: number, tz: number, rxMin = -1.6) {
   const e = new THREE.Euler(), m = new THREE.Matrix4(), hand = new THREE.Vector3(), best = { rx: 0, rz: 0, ex: 0, d: Infinity }
-  for (let rx = -1.6; rx <= 0; rx += 0.04) for (let rz = -0.3; rz <= 0.9; rz += 0.04) for (let ex = -2.2; ex <= 0; ex += 0.04) {
+  for (let rx = rxMin; rx <= 0; rx += 0.04) for (let rz = -0.3; rz <= 0.9; rz += 0.04) for (let ex = -2.4; ex <= 0; ex += 0.04) {
     hand.set(0, -0.275, 0).applyMatrix4(m.makeRotationFromEuler(e.set(ex - 0.12, 0, 0)))  // hand in elbow space
     hand.y -= 0.27                                                                            // elbow in shoulder space
     hand.applyMatrix4(m.makeRotationFromEuler(e.set(rx, 0, -0.12 + rz)))                     // shoulder rotation
@@ -450,14 +450,18 @@ function solveReach(tx: number, ty: number, tz: number) {
   return best
 }
 let keyboardReach: { rx: number; rz: number; ex: number } | null = null
-const onKeyboard = () => (keyboardReach ??= solveReach(-0.07, 0.165, 0.225))
+const onKeyboard = () => (keyboardReach ??= solveReach(-0.1, 0.2, 0.36))
+// the Entertainer's mic hand, just in front of and below the mouth
+let micReach: { rx: number; rz: number; ex: number } | null = null
+const atMouth = () => (micReach ??= solveReach(-0.035, 0.53, 0.25, -2.4))
 
 /** Resting arm positions when the prop needs holding. */
 function holdPose(prop: Look['prop'], q: Pose) {
   if (prop === 'laptop') { const k = onKeyboard(); q.rx = k.rx; q.rz = k.rz; q.ex = k.ex; q.lx = k.rx; q.lz = -k.rz; q.elx = k.ex }
   if (prop === 'book' || prop === 'heart') { q.rx = -0.35; q.ex = -1.35; q.rz = 0.3 }
   if (prop === 'clipboard' || prop === 'palette' || prop === 'sprout') { q.lx = -0.3; q.elx = -1.3; q.lz = -0.25 }
-  if (['chess', 'chart', 'cup', 'mic', 'camera', 'orb'].includes(prop)) { q.rx = -0.25; q.ex = -1.15; q.rz = 0.1 }
+  if (['chess', 'chart', 'cup', 'camera', 'orb'].includes(prop)) { q.rx = -0.25; q.ex = -1.15; q.rz = 0.1 }
+  if (prop === 'mic') { const k = atMouth(); q.rx = k.rx; q.rz = k.rz; q.ex = k.ex }
 }
 
 const W = (t: number, f: number, ph = 0) => Math.sin(t * f + ph)
@@ -481,7 +485,7 @@ function actionPose(a: ActionId, t: number, e: number, q: Pose) {
     case 'photo': q.rx = -1.2; q.rz = 0.32; q.ex = -1.9; q.lx = -1.2; q.lz = -0.32; q.elx = -1.9; q.hx = 0.05; q.lean = 0.04; q.y = 0.01 * W(t, 3); break
     case 'paint': q.lx = -0.6; q.lz = -0.3; q.elx = -1.05; q.rx = -1.1 + 0.35 * W(t, 5 * s); q.rz = -0.1 + 0.25 * W(t, 5 * s, 1.4); q.ex = -0.7; q.hy = 0.2; q.hz = 0.08 * W(t, 2.5); break
     case 'cool': q.rx = -1.3; q.rz = 0.45; q.ex = -2.2; q.lean = -0.07; q.tilt = 0.05 * W(t, 4); q.hy = 0.1 * W(t, 4); q.lz = 0.35; q.mouth = 0.2; break
-    case 'sing': q.rx = -1.15; q.rz = 0.35; q.ex = -2.05; q.lx = -0.6; q.lz = 1.3; q.elx = -0.3; q.tilt = 0.1 * W(t, 3 * s); q.hz = 0.1 * W(t, 3 * s); q.hx = -0.12; q.mouth = 0.6 + 0.4 * Math.abs(W(t, 8)); break
+    case 'sing': { const k = atMouth(); q.rx = k.rx; q.rz = k.rz; q.ex = k.ex } q.lx = -0.6; q.lz = 1.3; q.elx = -0.3; q.tilt = 0.1 * W(t, 3 * s); q.hz = 0.1 * W(t, 3 * s); q.hx = -0.12; q.mouth = 0.6 + 0.4 * Math.abs(W(t, 8)); break
   }
 }
 
@@ -599,7 +603,7 @@ function Figure({ look, action, expression = NEUTRAL_EXPRESSION, detail, hovered
         <group ref={hips} position={[0, HIP, 0]}>
           <group ref={torso}>
             <Outfit look={look} detail={detail} />
-            {look.prop === 'laptop' && <group position={[0, 0.115, 0.25]} scale={0.8}>
+            {look.prop === 'laptop' && <group position={[0, 0.15, 0.37]} scale={0.8}>
               <RBox a={[0.38, 0.024, 0.26]} r={0.009} c="#C9CED8" />
               <RBox a={[0.34, 0.006, 0.15]} r={0.002} c="#9AA1AE" p={[0, 0.014, -0.03]} />
               <group position={[0, 0.012, 0.13]} rotation={[-0.32, 0, 0]}>

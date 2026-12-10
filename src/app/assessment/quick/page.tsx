@@ -27,6 +27,7 @@ import { dismissedIds, personalAdjust } from '@/lib/assessment/learning'
 import { useSignals } from '@/lib/assessment/signals-client'
 import { useModel } from '@/lib/assessment/model-client'
 import { NotForMe } from '@/components/assessment/Report'
+import { trackEvent } from '@/lib/analytics'
 
 // ── The screens ──────────────────────────────────────────────────────────────
 
@@ -145,7 +146,7 @@ export default function QuickAssessmentPage() {
     setIndex(i => Math.max(0, i + d))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  const start = () => { setBefore(store.answers); setAnswers(store.answers); setIndex(0); setDir(1) }
+  const start = () => { setBefore(store.answers); setAnswers(store.answers); setIndex(0); setDir(1); trackEvent('quick_start') }
 
   const canNext = !screen || screen.kind === 'known' || screen.q.optional || isAnswered(screen.q, valueOf(screen, answers))
 
@@ -155,6 +156,7 @@ export default function QuickAssessmentPage() {
     clearTimeout(saveTimer.current)
     const p = pending.current; pending.current = {}
     store.save(p, { quickAt: new Date().toISOString() })
+    trackEvent('quick_complete', { screens: shown.length })
     if (!reduce) celebrate(null, 40)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done])

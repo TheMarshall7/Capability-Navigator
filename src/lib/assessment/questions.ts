@@ -113,8 +113,8 @@ export interface Question {
   groups?: DiscGroup[]
   /** hide this screen when it returns true (e.g. they already entered their type) */
   skipIf?: (a: Answers) => boolean
-  /** example: extra fields to collect */
-  detail?: { name: string; label: string }[]
+  /** example: the parts of the story. With `choices` they are tapped, not typed (multi = how many can be picked). A short optional note is always offered. */
+  detail?: { name: string; label: string; choices?: string[]; multi?: number }[]
 }
 
 export type SectionId = 'background' | 'style' | 'personality' | 'strengths' | 'interests' | 'preferences'
@@ -145,8 +145,21 @@ export const QUESTIONS: Question[] = [
   { id: 'd_people', section: 'background', type: 'single', prompt: 'What is the largest number of people you have managed or coordinated at one time?', help: 'Formally or informally, at work, in volunteering or elsewhere.', options: [
     { id: 'none', label: 'None yet', effect: { dims: { le: 25 } } }, { id: '1to5', label: '1 to 5', effect: { dims: { le: 55 } } },
     { id: '6to20', label: '6 to 20', effect: { dims: { le: 75 } } }, { id: '21p', label: 'More than 20', effect: { dims: { le: 90 } } }] },
-  { id: 'd_outside', section: 'background', type: 'text', prompt: 'Volunteering, caring, side projects or hobbies where you took real responsibility?', optional: true, placeholder: 'e.g. Ran the club’s social media, cared for a parent, built furniture to sell' },
-  { id: 'd_proud', section: 'background', type: 'text', prompt: 'What achievement are you most proud of?', help: 'Include a number if you can: people, money, time, size.', placeholder: 'e.g. Cut stock losses by a third in my first year as supervisor' },
+  { id: 'd_outside', section: 'background', type: 'chips', max: 4, optional: true, prompt: 'Outside paid work, where have you taken real responsibility?', help: 'Pick any that apply. Skip if none.', options: [
+    { id: 'volunteer', label: 'Volunteering', effect: { dims: { so: 65 }, interests: { help: 70 } } },
+    { id: 'caring', label: 'Caring for family or friends', effect: { dims: { so: 70, ad: 65 }, interests: { help: 75 } } },
+    { id: 'club', label: 'Running a club, group or team', effect: { dims: { le: 75, ex: 65 }, interests: { lead: 65, organise: 60 } } },
+    { id: 'business', label: 'A side business or selling things', effect: { dims: { le: 65, ad: 70 }, interests: { lead: 75 } } },
+    { id: 'creative', label: 'Creative projects', effect: { dims: { cr: 75 }, interests: { create: 75 } } },
+    { id: 'making', label: 'Building, fixing or making things', effect: { dims: { an: 60, ex: 60 }, interests: { build: 75 } } },
+    { id: 'coaching', label: 'Coaching or teaching', effect: { dims: { so: 75, le: 60 }, interests: { help: 70 } } },
+    { id: 'events', label: 'Organising events or trips', effect: { dims: { ex: 75 }, interests: { organise: 70 } } },
+    { id: 'online', label: 'Running social media, a blog or a channel', effect: { dims: { cr: 65 }, interests: { create: 65 } } }] },
+  { id: 'd_proud', section: 'background', type: 'example', prompt: 'Which achievement are you most proud of?', help: 'Tap what fits best. Add a number in the note if you can (people, money, time, size): it makes your profile stronger.',
+    detail: [
+      { name: 'kind', label: 'What kind of achievement was it?', choices: ['Hit or beat a big target', 'Fixed a problem others couldn’t', 'Led or grew a team', 'Built or created something new', 'Saved time, money or waste', 'Helped someone through something hard', 'Learned something difficult quickly', 'Won over a tough customer or client', 'Kept things running in a crisis', 'Cared for or raised a family'] },
+      { name: 'scale', label: 'Who did it make a difference for?', choices: ['Me or one person', 'My team', 'The whole organisation', 'Customers or the public'] },
+      { name: 'result', label: 'What changed because of it?', choices: ['Saved money', 'Made money or won sales', 'Saved time', 'Better quality or fewer mistakes', 'Happier people or customers', 'I got recognised or promoted', 'Something new now exists'], multi: 2 }] },
 
   // ── Working style (10) ─────────────────────────────────────────────────
   { id: 'a_project', section: 'style', type: 'single', prompt: 'When you’re given a complicated project, which approach sounds most like you?', options: [
@@ -219,13 +232,27 @@ export const QUESTIONS: Question[] = [
 
   // ── Strengths & capabilities (12): examples + behaviour frequency ─────
   { id: 'b_problem', section: 'strengths', type: 'example', prompt: 'Tell us about a time you solved a difficult problem at work (or anywhere).', help: 'A short, honest answer is better than a polished one.', feeds: { dims: { an: 1, ad: 1 } },
-    detail: [{ name: 'problem', label: 'What was the problem?' }, { name: 'action', label: 'What did you personally do?' }, { name: 'skills', label: 'What skills did you use?' }, { name: 'result', label: 'What was the result?' }] },
+    detail: [
+      { name: 'problem', label: 'What was the problem?', choices: ['Something kept breaking or going wrong', 'A process was too slow or confusing', 'A customer or client was unhappy', 'We were short of people, time or money', 'The numbers didn’t add up', 'A deadline was at risk', 'People disagreed on what to do'] },
+      { name: 'action', label: 'What did you personally do?', choices: ['Dug into the cause', 'Tried a new approach', 'Got the right people together', 'Made a plan and stuck to it', 'Learned a new tool or skill', 'Took charge and made the call', 'Talked it through calmly'], multi: 3 },
+      { name: 'skills', label: 'Which skills did you use?', choices: ['Analysis', 'Creativity', 'Communication', 'Organisation', 'Leadership', 'Technical know-how', 'Patience', 'Negotiation'], multi: 3 },
+      { name: 'result', label: 'What was the result?', choices: ['Solved for good', 'Saved time or money', 'Happier customer or team', 'Hit the deadline', 'It became the new way of doing it', 'I learned what not to do next time'] }] },
   { id: 'b_coordinate', section: 'strengths', type: 'example', optional: true, prompt: 'Have you ever been responsible for getting other people to achieve a shared goal?', help: 'At work, in a club, family event, volunteering: anything counts. Skip if not.', feeds: { dims: { le: 1, so: 1, ex: 1 } },
-    detail: [{ name: 'problem', label: 'What was the goal, and how many people?' }, { name: 'action', label: 'What did you do to get everyone there?' }, { name: 'result', label: 'What happened?' }] },
+    detail: [
+      { name: 'goal', label: 'What was the goal?', choices: ['A work project', 'An event', 'A sports team or club', 'Volunteering or fundraising', 'A family or community occasion', 'Covering shifts or a rota'] },
+      { name: 'people', label: 'How many people?', choices: ['2 to 5', '6 to 20', 'More than 20'] },
+      { name: 'action', label: 'What did you do to get everyone there?', choices: ['Shared out the tasks', 'Kept everyone motivated', 'Made the plan and timeline', 'Sorted out disagreements', 'Checked in and followed up', 'Stepped in where help was needed'], multi: 3 },
+      { name: 'result', label: 'What happened?', choices: ['We hit the goal', 'We beat the goal', 'Most of it went to plan', 'It fell short but we learned a lot'] }] },
   { id: 'b_improve', section: 'strengths', type: 'example', optional: true, prompt: 'Describe something you created, or a way of doing things you improved.', feeds: { dims: { cr: 1, ex: 1 } },
-    detail: [{ name: 'problem', label: 'What was it, and what was wrong before?' }, { name: 'action', label: 'What did you make or change?' }, { name: 'result', label: 'What difference did it make?' }] },
+    detail: [
+      { name: 'what', label: 'What did you create or improve?', choices: ['A process or way of working', 'A document, template or checklist', 'A product or design', 'A website, app or spreadsheet', 'Training or onboarding for others', 'An event or experience', 'A space, display or layout'] },
+      { name: 'action', label: 'How did you go about it?', choices: ['Spotted the problem myself', 'Asked people what they needed', 'Tested and improved it', 'Learned a new skill to do it', 'Got others to adopt it'], multi: 3 },
+      { name: 'result', label: 'What difference did it make?', choices: ['Saved time', 'Saved money', 'Fewer mistakes', 'People liked it more', 'Others still use it', 'It won praise or an award'], multi: 2 }] },
   { id: 'b_people', section: 'strengths', type: 'example', optional: true, prompt: 'Tell us about a time you dealt with a difficult person or a disagreement.', feeds: { dims: { so: 1, le: 0.5 } },
-    detail: [{ name: 'problem', label: 'What was the situation?' }, { name: 'action', label: 'What did you say or do?' }, { name: 'result', label: 'How did it end?' }] },
+    detail: [
+      { name: 'situation', label: 'What was the situation?', choices: ['An upset customer', 'A colleague who disagreed with me', 'A difficult manager', 'Two people in conflict', 'Someone not pulling their weight', 'A tense negotiation'] },
+      { name: 'action', label: 'What did you do?', choices: ['Listened first', 'Stayed calm', 'Found common ground', 'Set clear boundaries', 'Brought in someone else', 'Followed up afterwards'], multi: 3 },
+      { name: 'result', label: 'How did it end?', choices: ['We sorted it out', 'The relationship got better', 'We agreed a compromise', 'It got worse before it got better', 'I learned how to handle it next time'] }] },
   { id: 'b_f_data', section: 'strengths', type: 'frequency', prompt: 'Used numbers or information to work out what to do', help: FREQ_NOTE, feeds: { dims: { an: 1 } } },
   { id: 'b_f_teach', section: 'strengths', type: 'frequency', prompt: 'Trained, taught or explained something to someone', help: FREQ_NOTE, feeds: { dims: { so: 1, le: 0.6 } } },
   { id: 'b_f_plan', section: 'strengths', type: 'frequency', prompt: 'Planned a schedule, budget, event or project', help: FREQ_NOTE, feeds: { dims: { ex: 1 } } },
@@ -275,7 +302,7 @@ export const QUESTIONS: Question[] = [
   { id: 'e_never', section: 'preferences', type: 'chips', prompt: 'Any industries you would never consider?', optional: true, options: ['Sales', 'Finance', 'Healthcare', 'Hospitality', 'Retail', 'Construction', 'Technology', 'Education', 'Public sector', 'Manufacturing', 'Charity sector', 'Gambling', 'Defence'].map(l => ({ id: l, label: l })) },
 ]
 
-export const ASSESSMENT_VERSION = 'ycda-1.5'
+export const ASSESSMENT_VERSION = 'ycda-1.6'
 
 /**
  * Background questions a CV can answer. When we fill them from the person's CV, their ids
@@ -299,7 +326,10 @@ export const FREQUENCY = ['Rarely', 'Sometimes', 'Often', 'Regularly', 'It’s a
 
 export function isAnswered(q: Question, a: Answer | undefined): boolean {
   if (a == null) return false
-  if (q.type === 'example') return Object.values(a as ExampleAnswer).some(v => String(v || '').trim().length > 10)
+  if (q.type === 'example') {
+    if (typeof a === 'string') return a.trim().length > 10 // an older typed answer, or one filled from the CV
+    return Object.entries(a as ExampleAnswer).some(([k, v]) => String(v || '').trim().length > (k === 'note' || !q.detail?.find(d => d.name === k)?.choices ? 10 : 2))
+  }
   if (q.type === 'cv') return true
   if (q.type === 'mostleast') { const v = a as ExampleAnswer; return (q.groups ?? []).filter(g => v[`${g.id}m`] && v[`${g.id}l`]).length >= Math.ceil((q.groups?.length ?? 0) * 0.8) }
   if (q.type === 'grid' || q.type === 'pairs') return Object.values(a as ExampleAnswer).filter(Boolean).length >= Math.ceil((q.items?.length ?? 0) * 0.8)

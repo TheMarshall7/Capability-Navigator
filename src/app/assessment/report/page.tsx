@@ -18,8 +18,11 @@ import { resultToHtml } from '@/lib/export/result-html'
 import type { AssessmentRecord, CareerRec, ProfileResults } from '@/lib/assessment/report-types'
 import { Report } from '@/components/assessment/Report'
 import { liveResults } from '@/lib/assessment/live'
+import { exampleText } from '@/lib/assessment/scoring'
+import { QUESTIONS } from '@/lib/assessment/questions'
 import { useSignals } from '@/lib/assessment/signals-client'
 import { useModel } from '@/lib/assessment/model-client'
+import { trackEvent } from '@/lib/analytics'
 
 const STAGES = ['Reading your CV and examples', 'Rating the evidence for each capability', 'Building your working-style profile', 'Matching you against nearly 600 careers', 'Explaining each match and planning your next 90 days']
 
@@ -47,7 +50,7 @@ export default function AssessmentReportPage() {
         await store.update(rec.id, { profile })
         // Let the memory learn values, constraints and achievements from the assessment
         const a = rec.data.answers
-        learnFromText('Career Discovery Assessment', [a.d_proud && `Proudest achievement: ${a.d_proud}`, a.d_outside && `Outside work: ${a.d_outside}`, Array.isArray(a.c_values) && `Top values: ${a.c_values.join(', ')}`, Array.isArray(a.c_less) && `Wants less of: ${a.c_less.join(', ')}`, a.e_paycut && `Pay cut: ${a.e_paycut}`, a.e_salary && `Target salary: ${a.e_salary}`].filter(Boolean).join('\n'))
+        learnFromText('Career Discovery Assessment', [a.d_proud && `Proudest achievement: ${exampleText(a.d_proud)}`, a.d_outside && `Outside work: ${Array.isArray(a.d_outside) ? a.d_outside.map(id => QUESTIONS.find(q => q.id === 'd_outside')?.options?.find(o => o.id === id)?.label ?? id).join(', ') : a.d_outside}`, Array.isArray(a.c_values) && `Top values: ${a.c_values.join(', ')}`, Array.isArray(a.c_less) && `Wants less of: ${a.c_less.join(', ')}`, a.e_paycut && `Pay cut: ${a.e_paycut}`, a.e_salary && `Target salary: ${a.e_salary}`].filter(Boolean).join('\n'))
       } else clearInterval(tick)
       setStage(3)
       const tick2 = setInterval(() => setStage(s => (s < 4 ? s + 1 : s)), 9000)
@@ -127,6 +130,7 @@ function LiveReport({ p, careers, answers, at, updatedAt, onRegenerate }: { p: P
   const { signals, undo } = useSignals()
   const live = useMemo(() => liveResults(p, careers, answers, signals), [p, careers, answers, signals, model]) // eslint-disable-line react-hooks/exhaustive-deps
   const newer = !!updatedAt && updatedAt > at
+  useEffect(() => { trackEvent('report_view', { careers: careers.length }) }, [careers.length])
   return (
     <>
       {newer && live.moved > 0 && (

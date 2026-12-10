@@ -92,7 +92,7 @@ export const CHARACTERS: Record<TypeCode, CharacterDef> = {
   ESTJ: { code: 'ESTJ', name: 'Executive', group: 'sentinels', tagline: 'Organises people and plans so things run smoothly.', action: 'nod', actionLabel: 'Means business',
     look: L({ skin: '#7B4C34', hair: '#1E1A1C', hairStyle: 'bun', outfit: 'blazer', top: '#36457E', inner: '#F4F1EA', bottom: '#36457E', shoes: '#2B3560', extras: ['earrings'], prop: 'briefcase' }) },
   ESFJ: { code: 'ESFJ', name: 'Consul', group: 'sentinels', tagline: 'Warm host who makes everyone feel looked after.', action: 'sip', actionLabel: 'Pours a warm drink',
-    look: L({ skin: '#CF9E78', hair: '#2A1E1A', hairStyle: 'curly', outfit: 'apron', top: '#4A4F8C', inner: '#F3ECDF', bottom: '#EAD9C2', shoes: '#2E2A33', extras: ['beard'], prop: 'cup' }) },
+    look: L({ skin: '#CF9E78', hair: '#2A1E1A', hairStyle: 'curly', outfit: 'apron', top: '#4A4F8C', inner: '#F3ECDF', bottom: '#EAD9C2', shoes: '#2E2A33', prop: 'cup' }) },
 
   ISTP: { code: 'ISTP', name: 'Virtuoso', group: 'explorers', tagline: 'Hands-on problem solver who notices what others miss.', action: 'photo', actionLabel: 'Snaps a photo',
     look: L({ skin: '#D6A07A', hair: '#2A1E18', hairStyle: 'short', hat: 'beanie', hatColor: '#E9A93A', outfit: 'hoodie', top: '#EFB445', bottom: '#3C4A44', shoes: '#F4F1EA', extras: ['goggles'], prop: 'camera' }) },

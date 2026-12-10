@@ -112,7 +112,7 @@ export function MatchStatusBar() {
       <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-gradient text-white">
         {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ShieldCheck className="h-5 w-5" />}
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[200px] flex-1">
         <div className="text-[14.5px] font-semibold text-ink">
           {loading ? 'Re-checking every match against your latest information…' : report ? 'Every score is explained with your own evidence' : 'Your matches have not been explained yet'}
         </div>

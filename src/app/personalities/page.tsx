@@ -7,9 +7,12 @@ import { Reveal } from '@/components/motion'
 import { CharacterCard } from '@/components/personality/CharacterCard'
 import { GROUPS, GROUP_ORDER, CHARACTERS } from '@/lib/personality/characters'
 import { useMyCharacter } from '@/lib/personality/use-my-character'
+import { useState } from 'react'
+import { KnowYourType } from '@/components/personality/KnowYourType'
 
 export default function PersonalitiesPage() {
   const me = useMyCharacter()
+  const [know, setKnow] = useState(false)
   return (
     <div className="pb-16">
       <div className="page-shell-wide pb-2">
@@ -18,11 +21,16 @@ export default function PersonalitiesPage() {
             <div>
               <div className="eyebrow">Personality characters</div>
               <h1 className="mt-1 font-display text-[30px] font-extrabold tracking-tight sm:text-[38px]">Meet the 16 Youbility characters</h1>
-              <p className="mt-1 max-w-[620px] text-[15px] text-slate">Each four-letter type has its own character. Hover over one (or tap it) to see how it likes to work.</p>
+              <p className="mt-1 max-w-[620px] text-[15px] text-slate">Each four-letter type has its own character. Hover over one to see it in action, and open any of them to find out what it really means to be that type.</p>
             </div>
-            {me.def
-              ? <Link href="/character"><Btn><Wand2 className="h-4 w-4" /> Customise your {me.def.name}</Btn></Link>
-              : <Link href="/assessment"><Btn>Find your type <ArrowRight className="h-4 w-4" /></Btn></Link>}
+            <div className="flex flex-wrap gap-2">
+              {me.def
+                ? <Link href="/character"><Btn><Wand2 className="h-4 w-4" /> Customise your {me.def.name}</Btn></Link>
+                : <>
+                  <Btn onClick={() => setKnow(true)}>Know your type? Pick it</Btn>
+                  <Link href="/assessment/quick"><Btn variant="outline">Find your type (10 min) <ArrowRight className="h-4 w-4" /></Btn></Link>
+                </>}
+            </div>
           </div>
         </Reveal>
       </div>
@@ -48,6 +56,7 @@ export default function PersonalitiesPage() {
         )
       })}
       <p className="page-shell-wide mt-6 text-center text-[11.5px] text-slate">No type is better than another.</p>
+      <KnowYourType open={know} onClose={() => setKnow(false)} />
     </div>
   )
 }

@@ -12,6 +12,8 @@ import {
 } from 'lucide-react'
 import type { Roadmap } from '@/types'
 import MilestoneList from './MilestoneList'
+import { AffiliateOffers } from '@/components/AffiliateOffers'
+import { careerForTitle } from '@/lib/assessment/career-pay'
 
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return []
@@ -167,6 +169,7 @@ export default async function RoadmapPage({ params }: { params: { pathwayId: str
         <RoadmapSection title="Portfolio evidence" items={r.portfolioEvidence} tone="rgb(var(--yb-sky))" icon={<Briefcase />}
           action={item => `/tools/portfolio-piece?${new URLSearchParams({ target: r.targetCareer || pathway.title, idea: item }).toString()}`} />
       </div>
+      <AffiliateOffers placement="roadmap" careerId={careerForTitle(r.targetCareer || pathway.title)?.id} industry={careerForTitle(r.targetCareer || pathway.title)?.industry} categories={['course', 'certificate', 'tool']} text={[pathway.title, ...r.suggestedLearning].join(' ')} className="mb-6" />
 
       {/* Timeline */}
       <Reveal className="mb-6">

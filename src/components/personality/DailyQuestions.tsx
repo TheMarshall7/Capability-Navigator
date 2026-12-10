@@ -14,6 +14,7 @@ import { useAnswerStore } from '@/lib/assessment/answer-store'
 import { BIG5_ITEMS, BIG5_SCALE, ENNEAGRAM_SCALE, ENNEAGRAM_SCREENS, TRAITS } from '@/lib/assessment/personality'
 import { OPPOSITE, TYPE_SCREENS_CORE, TYPE_SCREENS_EXTRA } from '@/lib/assessment/type-items'
 import { DISC_SCREENS, DISC_STYLES, type DiscWord } from '@/lib/assessment/disc'
+import { trackEvent } from '@/lib/analytics'
 
 type Q =
   | { kind: 'pair'; grid: string; id: string; a: string; b: string; letterA: string; letterB: string }
@@ -87,6 +88,7 @@ export function DailyQuestions({ tone = 'light', perDay = 3, className }: { tone
     setFlash(note)
     setMost(null)
     window.setTimeout(() => setFlash(null), 900)
+    trackEvent('daily_answer', { kind: q.kind })
     await store.save({ [q.grid]: { ...grid(answers, q.grid), ...values } })
     await daily.save({ answered })
   }

@@ -14,10 +14,12 @@ import {
   ALL_TYPES, CHARACTERS, CLOTHES_COLOURS, GROUPS, HAIR_COLOURS, HATS, HAT_COLOURS, SKIN_TONES, TROUSER_COLOURS,
   applyCustom, expressionWords, type Customisation, type TypeCode,
 } from '@/lib/personality/characters'
+import { useAnswerStore } from '@/lib/assessment/answer-store'
 import { useMyCharacter } from '@/lib/personality/use-my-character'
 
 export default function CharacterPage() {
   const me = useMyCharacter()
+  const answerStore = useAnswerStore()
   const [draft, setDraft] = useState<Customisation>({})
   const [pickedType, setPickedType] = useState<TypeCode | undefined>()
   const [saved, setSaved] = useState(false)
@@ -40,7 +42,8 @@ export default function CharacterPage() {
   const detail = draft.showDetail !== false && me.detailInfo ? me.detailInfo.detail : null
   const set = (patch: Customisation) => { setDraft(d => ({ ...d, ...patch })); setSaved(false) }
 
-  const save = async () => { await me.save({ type, custom: draft }); setSaved(true) }
+  // a type picked here counts everywhere (AI, matching), not just for the character
+  const save = async () => { await me.save({ type, custom: draft }); if (!me.typeFromTest && type) await answerStore.save({ a_mbti: [type] }); setSaved(true) }
 
   if (me.loading) return <div className="page-shell-medium"><div className="h-[480px] animate-pulse rounded-3xl bg-white/60" /></div>
 
@@ -77,14 +80,14 @@ export default function CharacterPage() {
               <div className="pointer-events-none absolute right-4 top-4 text-[11.5px] font-semibold text-slate">Drag to turn</div>
             </>
           ) : (
-            <div className="flex h-[420px] items-center justify-center p-6 text-center text-slate">Pick a type on the right, or <Link href="/assessment" className="mx-1 font-semibold text-brand-600">take the assessment</Link> to find yours.</div>
+            <div className="flex h-[420px] items-center justify-center p-6 text-center text-slate">Pick your type on the right if you know it, or <Link href="/assessment/quick" className="mx-1 font-semibold text-brand-600">take the 10-minute quick assessment</Link> to find it.</div>
           )}
         </div>
 
         {/* Controls */}
         <div className="space-y-4">
           {!me.typeFromTest && (
-            <Panel title="Your four-letter type" sub="Take the assessment and we’ll set this for you.">
+            <Panel title="Know your type? Pick it" sub="We’ll use it everywhere: your character, your coach and your matches. Not sure? The 10-minute quick assessment finds it.">
               <div className="grid grid-cols-4 gap-1.5">
                 {ALL_TYPES.map(t => (
                   <button key={t} type="button" onClick={() => { setPickedType(t); setSaved(false) }}

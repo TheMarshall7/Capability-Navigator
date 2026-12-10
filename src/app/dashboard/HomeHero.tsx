@@ -2,6 +2,7 @@
 // The top of the dashboard: a personal "prep space" in the person's colours. Who they are
 // (type, Enneagram, character if they've switched it on), who they're becoming and how close
 // they are, their streak, and today's focus and personality questions.
+import { useState } from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, CalendarCheck, Compass, Flame, MessageCircle, Target, Wand2 } from 'lucide-react'
@@ -9,6 +10,7 @@ import { clsx } from 'clsx'
 import { LogoMark } from '@/components/brand/Logo'
 import { CountUp } from '@/components/motion'
 import { CharacterStage } from '@/components/personality/CharacterStage'
+import { KnowYourType } from '@/components/personality/KnowYourType'
 import { DailyQuestions } from '@/components/personality/DailyQuestions'
 import { TypePill } from '@/components/personality/TypeIcon'
 import { useMyCharacter } from '@/lib/personality/use-my-character'
@@ -32,7 +34,9 @@ export default function HomeHero({ name, goal, completionPct, nextStep, mileston
   const me = useMyCharacter()
   const daily = useDaily()
   const prefs = useItems<{ showCharacter?: boolean }>('prefs')
-  const showCharacter = prefs.items[0]?.data.showCharacter === true && !!me.def && !!me.look
+  const wantsCharacter = prefs.items[0]?.data.showCharacter === true
+  const showCharacter = wantsCharacter && !!me.def && !!me.look
+  const [knowOpen, setKnowOpen] = useState(false)
   const first = firstNameOf(name)
   const now = new Date()
   const date = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
@@ -73,11 +77,11 @@ export default function HomeHero({ name, goal, completionPct, nextStep, mileston
             {/* who you are */}
             <motion.div className="mt-4 flex flex-wrap items-center gap-2" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={t(0.4)}>
               {me.def ? (
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/[0.12] py-1 pl-1 pr-3 text-[12.5px] font-semibold ring-1 ring-white/20">
+                <Link href={`/personalities/${me.def.code.toLowerCase()}`} className="inline-flex items-center gap-2 rounded-full bg-white/[0.12] py-1 pl-1 pr-3 text-[12.5px] font-semibold text-white no-underline ring-1 ring-white/20 hover:bg-white/20">
                   <TypePill code={me.def.code} /> {me.def.name}
-                </span>
+                </Link>
               ) : (
-                <Link href="/assessment" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-semibold text-white no-underline ring-1 ring-white/20 hover:bg-white/20">
+                <Link href="/assessment/quick" className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-semibold text-white no-underline ring-1 ring-white/20 hover:bg-white/20">
                   <Wand2 className="h-3.5 w-3.5" /> Discover your personality type
                 </Link>
               )}
@@ -108,12 +112,23 @@ export default function HomeHero({ name, goal, completionPct, nextStep, mileston
                 <div className="absolute inset-6 rounded-full bg-[rgb(var(--yb-glow)/0.45)] blur-3xl" />
                 <CharacterStage className="aspect-[4/5] w-full" look={me.look!} action={me.def!.action} expression={me.expression} detail={me.detail} baseYaw={0.25} />
               </div>
+            ) : wantsCharacter && !me.loading ? (
+              // they switched the character on but don't have a type yet
+              <div className="flex w-[220px] flex-col items-center rounded-3xl bg-white/10 p-5 text-center ring-1 ring-white/20">
+                <Wand2 className="h-8 w-8 text-white/80" />
+                <div className="mt-2 font-display text-[16px] font-bold">Your character is waiting</div>
+                <p className="mt-1 text-[12.5px] text-white/75">It’s based on your four-letter type.</p>
+                <button type="button" onClick={() => setKnowOpen(true)} className="mt-3 w-full cursor-pointer rounded-xl border-none bg-white px-3 py-2 text-[13px] font-semibold text-brand-700">I know my type</button>
+                <Link href="/assessment/quick" className="mt-2 text-[12.5px] font-semibold text-white no-underline hover:underline">Find it in 10 minutes</Link>
+              </div>
             ) : (
               <BecomingRing goal={goal} completionPct={completionPct} reduce={!!reduce} />
             )}
           </motion.div>
         </div>
       </motion.section>
+
+      <KnowYourType open={knowOpen} onClose={() => setKnowOpen(false)} />
 
       {/* ── today ──────────────────────────────────────────── */}
       <div className="mt-4 grid gap-4 md:grid-cols-[1fr_1.5fr_1fr]">

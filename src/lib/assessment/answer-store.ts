@@ -3,7 +3,10 @@
 // quick assessment or the daily questions. Answers are keyed by question (and item) id,
 // so a question answered anywhere is never asked again anywhere else, and every new answer
 // immediately feeds the person's results, the AI's notes and pathway scores.
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
+import { setAnalyticsSegment } from '@/lib/analytics'
+import { personality, fourLetterCode } from './personality'
+import { hollandProfile, selfProfile } from './scoring'
 import { useItems } from '@/lib/use-items'
 import type { DailyRecord } from '@/lib/daily'
 import { ASSESSMENT_VERSION, type Answers } from './questions'
@@ -32,6 +35,13 @@ export function useAnswerStore() {
 
   // Answers given daily before an assessment record existed still count
   const answers = useMemo(() => mergeAnswers(early, rec?.data.answers), [early, rec])
+
+  // coarse group labels for anonymous analytics (never personal details)
+  useEffect(() => {
+    if (!Object.keys(answers).length) return
+    const p = personality(answers)
+    setAnalyticsSegment({ type: fourLetterCode(p), disc: p?.disc?.code, enn: p?.enneagram ? String(p.enneagram.type) : undefined, holland: answers.c_likes || answers.c_activity ? hollandProfile(selfProfile(answers).interests).code : undefined })
+  }, [answers])
 
   /** Save a set of new answers (merged into everything already known). */
   const save = useCallback(async (patch: Answers, extra: Partial<AssessmentRecord> = {}) => {

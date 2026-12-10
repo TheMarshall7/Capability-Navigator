@@ -9,6 +9,7 @@ const BecomeSection = dynamic(() => import('./_components/BecomeSection'))
 const SalaryBridgeSection = dynamic(() => import('./_components/SalaryBridgeSection'))
 const TransitionsTeaserSection = dynamic(() => import('./_components/TransitionsTeaserSection'))
 const OutcomesSection = dynamic(() => import('./_components/OutcomesSection'))
+const PersonalitySection = dynamic(() => import('./_components/PersonalitySection'), { ssr: false })
 
 const STEPS = [
   { icon: Upload, t: 'Upload your CV', d: 'PDF, Word or pasted text. We pull out what matters in seconds.' },
@@ -41,9 +42,9 @@ export default function HomePage() {
                   Discover my abilities
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
-                <a href="#how" className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-7 py-4 text-[16px] font-semibold text-ink no-underline transition-colors hover:border-brand-200 hover:text-brand-700">
-                  See how it works
-                </a>
+                <Link href="/assessment/quick" className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-7 py-4 text-[16px] font-semibold text-ink no-underline transition-colors hover:border-brand-200 hover:text-brand-700">
+                  Find my type in 10 minutes
+                </Link>
               </div>
             </Reveal>
             <Reveal delay={0.2}>
@@ -65,7 +66,7 @@ export default function HomePage() {
           {[
             { n: 590, s: '+', l: 'careers matched, including lesser-known ones' },
             { n: 490, s: '+', l: 'with typical pay from official UK statistics' },
-            { n: 100, s: '%', l: 'user-controlled, delete your data anytime' },
+            { n: 16, s: '', l: 'personality characters, five tests in one' },
           ].map(x => (
             <Reveal key={x.l}>
               <div className="font-display text-[44px] font-extrabold tracking-tight text-white">
@@ -100,6 +101,8 @@ export default function HomePage() {
           ))}
         </Stagger>
       </section>
+
+      <PersonalitySection />
 
       <OutcomesSection />
 

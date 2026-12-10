@@ -27,6 +27,7 @@ import { HYBRID_TITLES } from '@/lib/assessment/careers-hybrid'
 import { trainingRoutes } from '@/lib/assessment/training-routes'
 import type { AssessmentRecord, CareerRec, ProfileResults } from '@/lib/assessment/report-types'
 import type { Section, ToolResult } from '@/lib/tools/types'
+import { AffiliateOffers } from '@/components/AffiliateOffers'
 
 
 const STATUS = {
@@ -419,6 +420,7 @@ function CareerCard({ c, rank }: { c: CareerRec; rank: number }) {
                   ))}
                 </div>
               </div>
+              <AffiliateOffers placement="report_career" careerId={c.id} industry={c.industry} text={[c.title, ...c.develop.map(d => d.skill)].join(' ')} className="mt-4" />
             </motion.div>
           )}
         </AnimatePresence>

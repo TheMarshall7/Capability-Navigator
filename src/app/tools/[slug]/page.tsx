@@ -22,6 +22,16 @@ import type { BrainFact } from '@/lib/brain-types'
 import { inputsToText, learnFromText } from '@/lib/brain-client'
 import { FeedbackBar } from '@/components/ai/FeedbackBar'
 import { BrainLearned } from '@/components/brain/BrainLearned'
+import { AffiliateOffers } from '@/components/AffiliateOffers'
+import type { OfferCategory } from '@/lib/affiliates'
+import { trackEvent } from '@/lib/analytics'
+
+/** Which kinds of partner offer fit each tool's result. */
+const TOOL_OFFERS: Record<string, OfferCategory[]> = {
+  'course-finder': ['course', 'certificate'], 'credential-bridge': ['certificate', 'course'], 'gap-explainer': ['course'],
+  'job-tailor': ['cv'], 'linkedin-makeover': ['cv'], 'star-story': ['interview'], 'reference-prep': ['interview'],
+  'negotiation-coach': ['coaching'], 'salary-reality': ['finance', 'coaching'], 'income-keeper': ['finance'], 'portfolio-piece': ['tool', 'course'],
+}
 
 
 
@@ -69,6 +79,7 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
   }, [basics.ready, basics.topPathway, basics.role, basics.pathways, tool.fields])
 
   const run = async () => {
+    trackEvent('tool_run', { tool: tool.slug })
     setError('')
     for (const f of tool.fields) {
       const v = inputs[f.name]
@@ -228,6 +239,7 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
               )}
             </div>
             <ToolOutput result={result} />
+            {!result.demo && TOOL_OFFERS[tool.slug] && <AffiliateOffers placement={`tool_${tool.slug}`} categories={TOOL_OFFERS[tool.slug]} text={Object.values(inputs).map(String).join(' ')} className="mt-5" />}
             <BrainLearned facts={learned} />
             {!result.demo && <FeedbackBar key={runId} tool={tool.slug} resultTitle={result.title} promptVersion={result.promptVersion} />}
           </>

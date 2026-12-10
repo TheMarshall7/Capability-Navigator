@@ -6,6 +6,7 @@ import CoachHeader from './_components/CoachHeader'
 import CoachChat from './_components/CoachChat'
 import CoachInputBar from './_components/CoachInputBar'
 import type { CoachMessage } from './_components/types'
+import { trackEvent } from '@/lib/analytics'
 
 export default function CoachPage() {
   const [messages, setMessages] = useState<CoachMessage[]>([])
@@ -63,6 +64,7 @@ export default function CoachPage() {
     setStreaming(true)
 
     try {
+      trackEvent('coach_message')
       const res = await fetch('/api/coach', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

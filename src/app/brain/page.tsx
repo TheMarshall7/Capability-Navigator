@@ -157,9 +157,9 @@ export default function BrainPage() {
       </div>
 
       {data.updatedAt && (
-        <Link href="/pathways" className="mb-6 flex items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50/60 p-4 no-underline hover:border-brand-300">
+        <Link href="/pathways" className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50/60 p-4 no-underline hover:border-brand-300">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-brand-600 shadow-card"><RefreshCw className="h-4 w-4" /></span>
-          <span className="flex-1"><span className="block text-[14px] font-semibold text-ink">Your pathway matches update from this</span><span className="block text-[12.5px] text-slate">Changes here re-score and re-rank your pathways automatically next time you open them.</span></span>
+          <span className="min-w-[180px] flex-1"><span className="block text-[14px] font-semibold text-ink">Your pathway matches update from this</span><span className="block text-[12.5px] text-slate">Changes here re-score and re-rank your pathways automatically next time you open them.</span></span>
           <span className="text-[13px] font-semibold text-brand-600">See my matches →</span>
         </Link>
       )}

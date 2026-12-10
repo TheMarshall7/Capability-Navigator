@@ -12,7 +12,9 @@ import { useItems } from '@/lib/use-items'
 import type { DailyRecord } from '@/lib/daily'
 import { ASSESSMENT_VERSION, CV_PREFILL_IDS, QUESTIONS, SECTIONS, filledFromCv, isAnswered, isShown, knownBefore, type Answer, type Answers, type SectionId } from '@/lib/assessment/questions'
 import { mergeAnswers } from '@/lib/assessment/answer-store'
+import { exampleText } from '@/lib/assessment/scoring'
 import type { AssessmentRecord } from '@/lib/assessment/report-types'
+import { trackEvent } from '@/lib/analytics'
 
 const SECTION_ICON: Record<SectionId, React.ReactNode> = {
   background: <FileText />, style: <Workflow />, personality: <Brain />, strengths: <Target />, interests: <Heart />, preferences: <Compass />,
@@ -121,6 +123,7 @@ export default function AssessmentPage() {
     const now = new Date().toISOString()
     clearTimeout(saveTimer.current)
     const current = store.items[0]
+    trackEvent('assessment_complete')
     const data = { answers, section: 'review' as const, completedAt: now, updatedAt: now, profile: undefined, careers: undefined }
     if (current) await store.update(current.id, data)
     else await store.add({ version: ASSESSMENT_VERSION, startedAt: now, ...data })
@@ -130,6 +133,7 @@ export default function AssessmentPage() {
   /** Start the full assessment, skipping every question already answered elsewhere. */
   const alreadyKnown = useMemo(() => QUESTIONS.filter(x => x.type !== 'cv' && isAnswered(x, answers[x.id])).map(x => x.id), [answers])
   const startFull = async () => {
+    trackEvent('assessment_start', { known: alreadyKnown.length })
     const now = new Date().toISOString()
     const next: Answers = { ...answers, _known: Array.from(new Set([...knownBefore(answers), ...alreadyKnown])) }
     setAnswers(next)
@@ -301,7 +305,7 @@ function CvPrefill({ state, answers, onEdit, onRetry }: { state: 'idle' | 'loadi
   const show = (id: string) => {
     const v = answers[id]
     const opt = QUESTIONS.find(x => x.id === id)?.options?.find(o => o.id === v)
-    return opt ? opt.label : Array.isArray(v) ? (v as string[]).join(' · ') : String(v ?? '')
+    return opt ? opt.label : Array.isArray(v) ? (v as string[]).join(' · ') : v && typeof v === 'object' ? exampleText(v) : String(v ?? '')
   }
   return (
     <div className="mt-4 rounded-2xl border border-line bg-white p-4">
