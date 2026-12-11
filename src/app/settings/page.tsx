@@ -35,8 +35,8 @@ export default function SettingsPage() {
       setEmail(user.email || '')
       const { data } = await supabase.from('users').select('name').eq('id', user.id).single()
       if (data?.name) setName(data.name)
-      const { data: cv } = await supabase.from('cv_uploads').select('file_name').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1).maybeSingle()
-      if (cv) setCvFile(cv.file_name)
+      const { data: cvRows } = await supabase.from('cv_uploads').select('file_name').eq('user_id', user.id).order('created_at', { ascending: false })
+      if (cvRows?.length) setCvFile(cvRows.length === 1 ? cvRows[0].file_name : `${cvRows.length} CVs, newest: ${cvRows[0].file_name}`)
     }
     load()
   }, [])
@@ -138,12 +138,15 @@ export default function SettingsPage() {
 
         <div className="flex justify-between items-center py-4 border-b border-yb-line">
           <div>
-            <div className="text-sm font-medium">Uploaded CV</div>
+            <div className="text-sm font-medium">Uploaded CVs <span className="font-normal text-yb-slate">(up to 3)</span></div>
             <div className="text-xs text-yb-slate mt-0.5">{cvFile || 'No CV uploaded'}</div>
             {cvDeleteError && <div className="text-xs text-[#DC2626] mt-1">{cvDeleteError}</div>}
           </div>
           {cvFile ? (
-            <Btn size="sm" variant="danger" onClick={deleteCV} loading={deletingCV}>Delete</Btn>
+            <div className="flex flex-wrap gap-2">
+              <Btn size="sm" variant="outline" onClick={() => router.push('/cv-upload')}>Manage</Btn>
+              <Btn size="sm" variant="danger" onClick={deleteCV} loading={deletingCV}>Delete all</Btn>
+            </div>
           ) : (
             <Btn size="sm" variant="outline" onClick={() => router.push('/cv-upload')}>Upload</Btn>
           )}

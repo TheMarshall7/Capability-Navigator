@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import CVPreview from '@/components/CVPreview'
 import { CvBuilderGenerationProgress } from '@/components/CvBuilderGenerationProgress'
 import type { CvDraftContent, CvDraftCore, CvDraftLetter, CvRegion } from '@/types/cv-builder'
+import { cvTextForAi, loadCvs } from '@/lib/cvs'
 
 interface Pathway {
   id: string
@@ -225,7 +226,7 @@ function CVBuilderContent() {
           { data: report, error: reportError },
           { data: pathwayRows, error: pathwaysError },
           { data: userData, error: userError },
-          { data: cvData, error: cvError },
+          cvs,
           { data: cityAnswer, error: cityError },
         ] = await Promise.all([
           supabase.from('capability_reports').select('id').eq('user_id', user.id)
@@ -233,7 +234,7 @@ function CVBuilderContent() {
           supabase.from('career_pathways').select('id, title, capability_overlap')
             .eq('user_id', user.id).order('capability_overlap', { ascending: false }),
           supabase.from('users').select('name, email').eq('id', user.id).single(),
-          supabase.from('cv_uploads').select('extracted_text').eq('user_id', user.id).maybeSingle(),
+          loadCvs(supabase, user.id),
           supabase.from('questionnaire_answers').select('answer_value')
             .eq('user_id', user.id).eq('question_key', 'city').maybeSingle(),
         ])
@@ -241,7 +242,7 @@ function CVBuilderContent() {
         if (cancelled) return
         if (reportError || pathwaysError) throw new Error('Failed to load your profile data. Please try again.')
         if (userError) console.warn('[cv-builder] User fetch failed:', userError)
-        if (cvError) console.warn('[cv-builder] CV fetch failed:', cvError)
+        if (cvs.error) console.warn('[cv-builder] CV fetch failed:', cvs.error)
         if (cityError) console.warn('[cv-builder] City answer fetch failed:', cityError)
 
         if (!report) { setNoProfile(true); return }
@@ -259,7 +260,8 @@ function CVBuilderContent() {
           catch { city = String(cityAnswer.answer_value) }
         }
 
-        const cvText = cvData?.extracted_text || ''
+        // main CV first, then any older or role-specific CVs, so nothing true is left out
+        const cvText = cvTextForAi(cvs.rows, cvs.meta, 9000)
         applyPrefill(userData?.name || '', city, cvText, selected)
 
         const draftResult = await loadDraftForPathway(user.id, selected.id)

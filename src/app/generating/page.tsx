@@ -8,6 +8,7 @@ import { AlertTriangle, Check, Loader2, RefreshCw } from 'lucide-react'
 import { AiWorking } from '@/components/motion/AiWorking'
 import { LiveDot } from '@/components/motion'
 import { Btn } from '@/components/ui/Btn'
+import { cvTextForAi, loadCvs } from '@/lib/cvs'
 
 const STEPS = [
   'Analysing your CV',
@@ -36,13 +37,8 @@ export default function GeneratingPage() {
         if (!user) { router.push('/auth'); return }
 
         // Fetch CV text
-        const { data: cvData } = await supabase
-          .from('cv_uploads')
-          .select('extracted_text')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle()
+        // every CV they've uploaded (up to three), main one first
+        const cvs = await loadCvs(supabase, user.id)
 
         // Fetch questionnaire answers
         const { data: answersData } = await supabase
@@ -60,7 +56,7 @@ export default function GeneratingPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            cvText: cvData?.extracted_text || '',
+            cvText: cvTextForAi(cvs.rows, cvs.meta, 9000),
             questionnaireAnswers,
           }),
         })

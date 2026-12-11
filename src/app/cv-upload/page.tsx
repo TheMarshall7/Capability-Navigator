@@ -1,13 +1,17 @@
 'use client'
 import { motion } from 'framer-motion'
-import { ArrowRightCircle, ClipboardPaste, FileCheck2, Lock, ScanSearch, UploadCloud } from 'lucide-react'
+import { ArrowRightCircle, ClipboardPaste, FileCheck2, FileText, Lock, ScanSearch, Star, Trash2, UploadCloud } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { PageGuide } from '@/components/motion/PageGuide'
-import { useState, useRef } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
 import { Btn } from '@/components/ui/Btn'
 import { Card } from '@/components/ui/Card'
+import { Input } from '@/components/ui/Input'
+import { useItems } from '@/lib/use-items'
+import { MAX_CVS, cvName, loadCvs, type CvMeta, type CvRow } from '@/lib/cvs'
+import { trackEvent } from '@/lib/analytics'
 
 export default function CVUploadPage() {
   const [mode, setMode] = useState<'upload' | 'paste'>('upload')
@@ -19,6 +23,50 @@ export default function CVUploadPage() {
   const fileRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
   const supabase = createClient()
+  // up to three CVs: names and the main one are kept in user_items ("cv-meta")
+  const metaStore = useItems<CvMeta>('cv-meta')
+  const meta: CvMeta = metaStore.items[0]?.data ?? {}
+  const [cvs, setCvs] = useState<CvRow[]>([])
+  const [loaded, setLoaded] = useState(false)
+  const [label, setLabel] = useState('')
+  const [makeMain, setMakeMain] = useState(true)
+  const [notice, setNotice] = useState('')
+  const full = cvs.length >= MAX_CVS
+
+  const refresh = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    const r = await loadCvs(supabase, user.id, false)
+    setCvs(r.rows)
+    setMakeMain(r.rows.length === 0)
+    setLoaded(true)
+  }, [supabase])
+  useEffect(() => { refresh() }, [refresh])
+
+  const saveMeta = async (patch: CvMeta) => {
+    const cur = metaStore.items[0]
+    const next = { ...(cur?.data ?? {}), ...patch, labels: { ...(cur?.data.labels ?? {}), ...(patch.labels ?? {}) } }
+    if (cur) await metaStore.update(cur.id, next)
+    else await metaStore.add(next)
+  }
+  const mainId = cvs.find(r => r.id === meta.mainId)?.id ?? cvs[0]?.id
+
+  const removeCv = async (r: CvRow) => {
+    if (!window.confirm(`Delete “${cvName(r, meta)}”? This permanently removes the file and its text.`)) return
+    const path = r.file_url?.split('/cv-uploads/')[1]
+    if (path) await supabase.storage.from('cv-uploads').remove([decodeURIComponent(path)])
+    await supabase.from('cv_uploads').delete().eq('id', r.id)
+    const rest = cvs.filter(x => x.id !== r.id)
+    const labels = { ...(meta.labels ?? {}) }; delete labels[r.id]
+    await saveMeta({ labels, mainId: r.id === mainId ? rest[0]?.id : meta.mainId })
+    trackEvent('cv_delete', { left: rest.length })
+    setNotice('CV deleted.')
+    refresh()
+  }
+  const reviewCv = (r: CvRow) => {
+    for (const k of ['cv-review-text', 'cv-review-data', 'cv-review-highlights', 'cv-review-status']) sessionStorage.removeItem(k)
+    router.push(`/cv-review?cv=${r.id}`)
+  }
 
   const handleFile = (f: File) => {
     const allowed = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain']
@@ -42,22 +90,8 @@ export default function CVUploadPage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('Not authenticated')
 
-      // Delete previous CV from storage (if any) before uploading new one
-      if (file) {
-        const { data: existingCV } = await supabase
-          .from('cv_uploads')
-          .select('file_url')
-          .eq('user_id', user.id)
-          .maybeSingle()
-
-        if (existingCV?.file_url) {
-          // Extract path from URL and delete from storage
-          const oldPath = existingCV.file_url.split('/cv-uploads/')[1]
-          if (oldPath) {
-            await supabase.storage.from('cv-uploads').remove([oldPath])
-          }
-        }
-      }
+      if (!file && !pasteText.trim()) { router.push(cvs.length ? '/dashboard' : '/questionnaire'); return }
+      if (full) { setError(`You can keep up to ${MAX_CVS} CVs. Delete one below to add another.`); setUploading(false); return }
 
       let extractedText = pasteText
       let fileUrl = ''
@@ -85,15 +119,23 @@ export default function CVUploadPage() {
 
       if (!extractedText && !file) { setError('Please upload a file or paste your CV text.'); setUploading(false); return }
 
-      // Upsert cv_uploads record
-      const { error: dbError } = await supabase.from('cv_uploads').upsert({
-        user_id: user.id,
-        file_url: fileUrl,
-        file_name: fileName,
-        extracted_text: extractedText || `[File uploaded: ${fileName}]`,
-      }, { onConflict: 'user_id' })
-
-      if (dbError) throw dbError
+      // Add it as another CV (up to three)
+      const row = { user_id: user.id, file_url: fileUrl, file_name: fileName, extracted_text: extractedText || `[File uploaded: ${fileName}]` }
+      let { data: added, error: dbError } = await supabase.from('cv_uploads').insert(row).select('id').single()
+      if (dbError?.code === '23505' && cvs[0]) {
+        // the database still allows only one CV (migration 012 not run yet): replace it, as before
+        const old = cvs[0].file_url?.split('/cv-uploads/')[1]
+        if (old) await supabase.storage.from('cv-uploads').remove([decodeURIComponent(old)])
+        const upd = await supabase.from('cv_uploads').update(row).eq('id', cvs[0].id).select('id').single()
+        added = upd.data; dbError = upd.error
+        setNotice('Your CV was replaced: keeping more than one needs a quick database update first.')
+      }
+      if (dbError) throw new Error(/up to 3/i.test(dbError.message) ? dbError.message : dbError.message || 'Could not save your CV.')
+      const isMain = makeMain || cvs.length === 0
+      if (added?.id) await saveMeta({ ...(label.trim() ? { labels: { [added.id]: label.trim().slice(0, 40) } } : {}), ...(isMain ? { mainId: added.id } : {}) })
+      trackEvent('cv_add', { count: cvs.length + 1, main: isMain })
+      setFile(null); setPasteText(''); setLabel('')
+      if (!isMain) { setNotice('CV added. Youbility will use it alongside your main CV.'); refresh(); return }
 
       const text = (extractedText || '').trim()
       const canReview = text.length >= 80
@@ -138,10 +180,46 @@ export default function CVUploadPage() {
     <div className="page-shell-narrow max-w-[600px]">
       <PageHeader
         eyebrow={<>Step 1 of 3</>}
-        title="Upload your CV"
-        subtitle="Your CV is the starting point, not the whole story. We use it as evidence alongside your questionnaire answers."
+        title={cvs.length ? 'Your CVs' : 'Upload your CV'}
+        subtitle={`Your CV is the starting point, not the whole story. You can keep up to ${MAX_CVS}, for example an old one and one for a different kind of job. We use them all as evidence.`}
         className="!mb-6"
       />
+
+      {loaded && cvs.length > 0 && (
+        <Card className="mb-6">
+          <div className="mb-3 flex items-center justify-between"><div className="font-semibold">Your CVs</div><span className="text-[12.5px] font-semibold text-slate">{cvs.length} of {MAX_CVS}</span></div>
+          <div className="space-y-2.5">
+            {cvs.map(r => {
+              const main = r.id === mainId
+              return (
+                <motion.div key={r.id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+                  className={`rounded-2xl border p-3 ${main ? 'border-brand-300 bg-brand-50/40' : 'border-line bg-white'}`}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <FileText className="h-5 w-5 flex-shrink-0 text-brand-600" />
+                    <input aria-label="Name this CV" defaultValue={meta.labels?.[r.id] ?? ''} placeholder={cvName(r, {})} maxLength={40}
+                      onBlur={e => { if ((meta.labels?.[r.id] ?? '') !== e.target.value.trim()) saveMeta({ labels: { [r.id]: e.target.value.trim() } }) }}
+                      className="min-w-[160px] flex-1 rounded-lg border border-transparent bg-transparent px-1.5 py-1 text-[14px] font-semibold text-ink outline-none hover:border-line focus:border-brand-400 focus:bg-white" />
+                    {main && <span className="inline-flex items-center gap-1 rounded-full bg-brand-600 px-2 py-0.5 text-[11px] font-bold text-white"><Star className="h-3 w-3" /> Main</span>}
+                  </div>
+                  <div className="mt-1 pl-7 text-[12px] text-slate">{r.file_name} · added {new Date(r.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                  <div className="mt-2 flex flex-wrap gap-2 pl-7">
+                    {!main && <Btn size="sm" variant="outline" onClick={async () => { await saveMeta({ mainId: r.id }); setNotice(`“${cvName(r, meta)}” is now your main CV.`) }}><Star className="h-3.5 w-3.5" /> Make main</Btn>}
+                    <Btn size="sm" variant="ghost" onClick={() => reviewCv(r)}><ScanSearch className="h-3.5 w-3.5" /> Review</Btn>
+                    <Btn size="sm" variant="ghost" onClick={() => removeCv(r)}><Trash2 className="h-3.5 w-3.5" /> Delete</Btn>
+                  </div>
+                </motion.div>
+              )
+            })}
+          </div>
+          <p className="mt-3 text-[12px] text-slate">Your main CV is what CV Builder starts from. Youbility reads all of them, so experience that only appears on an older CV still counts.</p>
+          {notice && <p className="mt-2 rounded-xl bg-emerald-50 px-3 py-2 text-[13px] font-medium text-emerald-800">{notice}</p>}
+        </Card>
+      )}
+
+      {full ? (
+        <div className="rounded-2xl border border-dashed border-line p-6 text-center text-[14px] text-slate">You have {MAX_CVS} CVs, the most you can keep. Delete one above to add another.</div>
+      ) : (<>
+      {cvs.length > 0 && <div className="mb-3 font-display text-[18px] font-bold text-ink">Add another CV</div>}
 
       <PageGuide
         id="cv-upload"
@@ -203,18 +281,34 @@ export default function CVUploadPage() {
         />
       )}
 
+      {(file || pasteText.trim()) && (
+        <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+          <div>
+            <label className="mb-1.5 block text-[13px] font-semibold text-ink">Name this CV <span className="font-normal text-slate">(optional)</span></label>
+            <Input value={label} onChange={e => setLabel(e.target.value)} maxLength={40} placeholder="e.g. Marketing roles, or Old CV 2021" />
+          </div>
+          {cvs.length > 0 && (
+            <label className="flex cursor-pointer items-center gap-2 pb-2 text-[13.5px] font-medium text-ink">
+              <input type="checkbox" checked={makeMain} onChange={e => setMakeMain(e.target.checked)} /> Make this my main CV
+            </label>
+          )}
+        </div>
+      )}
+      </>)}
+
       {error && <div className="mt-3 text-sm text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-4 py-3">{error}</div>}
+      {notice && !cvs.length && <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-[13px] font-medium text-emerald-800">{notice}</p>}
 
       <div className="mt-4 p-4 bg-yb-50 rounded-xl">
         <p className="text-sm text-yb-slate leading-relaxed">
-          <Lock className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-brand-600" /> Your CV is stored securely and never shared with employers. Delete it anytime from Settings.
+          <Lock className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-brand-600" /> Your CVs are stored securely and never shared with employers. Delete any of them here, or all of them from Settings.
         </p>
       </div>
 
       <div className="flex gap-3 mt-6">
         <Btn variant="outline" onClick={() => router.push('/dashboard')}>← Back</Btn>
         <Btn onClick={handleSave} loading={uploading}>
-          {file || pasteText ? 'Save & continue →' : 'Skip for now →'}
+          {file || pasteText ? (cvs.length && !makeMain ? 'Add this CV' : 'Save & continue →') : cvs.length ? 'Done' : 'Skip for now →'}
         </Btn>
       </div>
     </div>

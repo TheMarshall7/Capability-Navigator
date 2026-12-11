@@ -9,6 +9,7 @@ import { PROMPT_VERSION, QUALITY_RUBRIC, TOOL_RESULT_SCHEMA, expectedSectionCoun
 import type { ModelTier } from '@/lib/gemini-client'
 import { exemplarFor } from './exemplars'
 import type { Section, ToolContext, ToolDef, ToolResult } from './types'
+import { cvTextForAi, loadCvs } from '@/lib/cvs'
 
 export interface UserContext {
   name: string
@@ -25,14 +26,14 @@ export interface UserContext {
 }
 
 export async function getUserContext(supabase: SupabaseClient, userId: string): Promise<UserContext> {
-  const [{ data: user }, { data: report }, { data: pathways }, { data: cv }, { data: role }, brain] = await Promise.all([
+  const [{ data: user }, { data: report }, { data: pathways }, cvs, { data: role }, brain] = await Promise.all([
     supabase.from('users').select('name').eq('id', userId).maybeSingle(),
     supabase.from('capability_reports').select('summary, core_capabilities_json, hidden_strengths_json').eq('user_id', userId)
       .order('created_at', { ascending: false }).limit(1).maybeSingle(),
     supabase.from('career_pathways').select('id, title, capability_overlap, missing_skills_json').eq('user_id', userId)
       .order('capability_overlap', { ascending: false }),
-    supabase.from('cv_uploads').select('extracted_text').eq('user_id', userId)
-      .order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    // all of their CVs (up to three): the main one first, then the others, labelled
+    loadCvs(supabase, userId).catch(() => ({ rows: [], meta: {} })),
     supabase.from('questionnaire_answers').select('answer_value').eq('user_id', userId).eq('question_key', 'role').maybeSingle(),
     loadBrainDigest(supabase, userId).catch(() => ({ block: '', country: undefined, factCount: 0 })),
   ])
@@ -48,7 +49,7 @@ export async function getUserContext(supabase: SupabaseClient, userId: string): 
       overlap: p.capability_overlap,
       missing: p.missing_skills_json || [],
     })),
-    cvText: (cv?.extracted_text || '').slice(0, 6000),
+    cvText: cvTextForAi(cvs.rows, cvs.meta, 6000),
     brain: brain.block,
     country: brain.country,
   }

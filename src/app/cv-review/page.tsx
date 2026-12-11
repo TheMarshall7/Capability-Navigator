@@ -17,6 +17,7 @@ import { Btn } from '@/components/ui/Btn'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { locateHighlight } from '@/lib/cv-highlight-locate'
+import { loadCvs } from '@/lib/cvs'
 import type {
   CvReviewCategory,
   CvReviewHighlight,
@@ -657,14 +658,11 @@ function CVReviewContent() {
 
         let text = sessionStorage.getItem(STORAGE_TEXT) || ''
         if (!text) {
-          const { data: cv, error: cvError } = await supabase
-            .from('cv_uploads')
-            .select('extracted_text')
-            .eq('user_id', user.id)
-            .maybeSingle()
-
-          if (cvError) throw new Error('Could not load your CV text. Please try again.')
-          text = cv?.extracted_text || ''
+          // the CV picked on the CV page, else their main CV
+          const cvs = await loadCvs(supabase, user.id)
+          if (cvs.error) throw new Error('Could not load your CV text. Please try again.')
+          const pick = cvs.rows.find(r => r.id === searchParams.get('cv')) ?? cvs.main
+          text = pick?.extracted_text || ''
         }
 
         if (!isReviewableText(text)) {
