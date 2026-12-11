@@ -27,7 +27,7 @@ export interface Career {
   /** licence or formal qualification legally/practically required */
   regulated: boolean
   entry: string
-  /** our own interest tags, kept when O*NET's Holland code replaces them */
+  /** our own interest tags, kept when O*NET's interest code replaces them */
   ownInterests?: Interest[]
   /** matched O*NET occupation, with work-style demand 0-100 for outgoing, open to ideas, organised, people-focused, steady under pressure */
   onet?: { soc: string; workStyles?: number[] }
@@ -184,7 +184,7 @@ export const CAREERS: Career[] = [
   ...BUSINESS_ROWS.map(r => c(...r)),
 ]
 
-// O*NET's Holland code (from real job data) replaces our hand-tagged interests where a career
+// O*NET's interest code (from real job data) replaces our hand-tagged interests where a career
 // was matched to an O*NET occupation; its work-style ratings refine the expected personality.
 const FROM_LETTER: Record<string, Interest> = { R: 'build', I: 'analyse', A: 'create', S: 'help', E: 'lead', C: 'organise' }
 for (const career of CAREERS) {

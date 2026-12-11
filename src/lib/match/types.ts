@@ -8,7 +8,7 @@ export const WEIGHTS: Record<ComponentKey, { label: string; weight: number; help
   skills: { label: 'Skills you already have', weight: 0.35, help: 'How many of the role’s core skills (from the official ESCO list) your experience shows.' },
   experience: { label: 'Relevant experience', weight: 0.3, help: 'How closely what you actually did matches the day-to-day work, regardless of job titles.' },
   qualifications: { label: 'Qualifications', weight: 0.15, help: 'Whether formal requirements are met, or can be bridged with equivalent experience.' },
-  fit: { label: 'Fit with who you are', weight: 0.2, help: 'Half from your assessment (Holland interest code, working style, personality and values, scored by fixed rules), half from your goals and constraints in your memory.' },
+  fit: { label: 'Fit with who you are', weight: 0.2, help: 'Half from your assessment (Interest Code, working style, personality and values, scored by fixed rules), half from your goals and constraints in your memory.' },
 }
 
 export interface MatchComponent {

@@ -1,6 +1,6 @@
 // Turns a Career Discovery Assessment into a short block for AI prompts, so every
 // tool, the coach and pathway matching can use what the assessment found.
-// Measured results (Holland code, working style, values) may shape suggestions and
+// Measured results (Interest Code, working style, values) may shape suggestions and
 // scores. Self-reported types (Myers-Briggs, Enneagram) shape HOW advice is given,
 // never WHICH careers are suggested: they are not measured here and predict career
 // fit poorly, so they never add or remove a career.
@@ -46,7 +46,7 @@ export function assessmentDigest(rec: AssessmentRecord | null | undefined): stri
   const answeredInterests = a.c_likes || a.c_activity
   if (answeredInterests) {
     const h = hollandProfile(self.interests)
-    lines.push(`Holland interest code: ${h.code} (${h.types.slice(0, 3).map(t => `${t.name} ${t.score}`).join(', ')}; lowest: ${h.types.slice(-2).map(t => t.name).join(', ')}). Use it to choose and rank careers, and which tasks within a role to highlight: roles sharing their top letters suit them better.`)
+    lines.push(`Interest Code: ${h.code} (${h.types.slice(0, 3).map(t => `${t.name} ${t.score}`).join(', ')}; lowest: ${h.types.slice(-2).map(t => t.name).join(', ')}). Use it to choose and rank careers, and which tasks within a role to highlight: roles sharing their top letters suit them better.`)
   }
 
   const style = (Object.keys(STYLE_AXES) as StyleAxis[]).map(k => axisWord(k, self.style[k])).filter(Boolean)
@@ -66,16 +66,16 @@ export function assessmentDigest(rec: AssessmentRecord | null | undefined): stri
   if (pers?.type) {
     const t = pers.type
     const axes = Object.values(t.percents).map(pc => { const [[l1, v1], [l2, v2]] = Object.entries(pc); const w = v1 >= 50 ? l1 : l2; return `${w} ${Math.max(v1, v2)}% (${LETTER_MEANING[w]})${Math.abs(v1 - 50) <= 6 ? ', close to balanced' : ''}` })
-    lines.push(`Four-letter type: ${t.code} ${t.source === 'self' ? '(they entered it themselves; letter strengths unknown)' : `from ${t.answered} forced-choice pairs${t.quick ? ' (early result, may still shift)' : ''} (an MBTI-style self-assessment, not the official MBTI): ${axes.join('; ')}`}. Use it to inform working-style fit and how you advise (e.g. how they recharge, take in information, decide and plan). It should not on its own rule a career in or out.`)
+    lines.push(`16-type personality: ${t.code} ${t.source === 'self' ? '(they entered it themselves; letter strengths unknown)' : `from ${t.answered} forced-choice pairs${t.quick ? ' (early result, may still shift)' : ''} (Youbility’s own 16-type personality self-assessment): ${axes.join('; ')}`}. Use it to inform working-style fit and how you advise (e.g. how they recharge, take in information, decide and plan). It should not on its own rule a career in or out.`)
   }
   if (pers?.bigFive) {
     const traits = pers.bigFive.map(t => `${t.name} ${t.compared === 'average' ? 'about average' : `${t.compared} than most`} (${t.compared === 'lower' ? TRAITS[t.trait].low : t.compared === 'higher' ? TRAITS[t.trait].high : 'balanced'})`)
-    lines.push(`Personality, measured (Big Five): ${traits.join('; ')}. ${pers.type ? '' : `Four-letter style ${pers.style?.code} (estimated from the Big Five, not an MBTI result). `}This is real evidence about how they work: let it inform working-style fit, which roles and environments suit them, and how you advise. Never present a trait as a weakness or a reason they can't do something. Use emotional sensitivity only to pace and frame advice (e.g. prepare them for rejection), never mention it to them unprompted.`)
+    lines.push(`Personality, measured (Big Five): ${traits.join('; ')}. ${pers.type ? '' : `Four-letter style ${pers.style?.code} (estimated from the Big Five). `}This is real evidence about how they work: let it inform working-style fit, which roles and environments suit them, and how you advise. Never present a trait as a weakness or a reason they can't do something. Use emotional sensitivity only to pace and frame advice (e.g. prepare them for rejection), never mention it to them unprompted.`)
   }
   if (pers?.disc) {
     const d = pers.disc, s = DISC_STYLES[d.primary]
     const how = d.source === 'self' ? 'they entered it themselves' : d.source === 'bigfive' ? 'estimated from the Big Five' : `from ${d.answered} most/least word groups${d.quick ? ' (early result, may still shift)' : ''}: D ${d.scores.D}, I ${d.scores.I}, S ${d.scores.S}, C ${d.scores.C}`
-    lines.push(`DISC-style (${how}; not Everything DiSC): ${d.code} ${d.name}, mostly ${s.word}${d.secondary ? `, then ${DISC_STYLES[d.secondary].word}` : ''}. At their best: ${s.bestAt}; communicates ${s.communicates}; under pressure ${s.underPressure}; managed best with ${s.managedBy}. How to advise them: ${s.advise}${d.secondary ? ` Also: ${DISC_STYLES[d.secondary].advise.split('. ')[0]}.` : ''} Use it for interviews, outreach, networking, negotiation, manager and team-culture fit, and your own tone. It never adds, removes or ranks a career.`)
+    lines.push(`People Style (${how}): ${d.code} ${d.name}, mostly ${s.word}${d.secondary ? `, then ${DISC_STYLES[d.secondary].word}` : ''}. At their best: ${s.bestAt}; communicates ${s.communicates}; under pressure ${s.underPressure}; managed best with ${s.managedBy}. How to advise them: ${s.advise}${d.secondary ? ` Also: ${DISC_STYLES[d.secondary].advise.split('. ')[0]}.` : ''} Use it for interviews, outreach, networking, negotiation, manager and team-culture fit, and your own tone. It never adds, removes or ranks a career.`)
   }
   if (pers?.enneagram) {
     const e = pers.enneagram, t = ENNEAGRAM_TYPES[e.type]
@@ -87,7 +87,7 @@ export function assessmentDigest(rec: AssessmentRecord | null | undefined): stri
   const parts: string[] = []
   if (mbti && pers?.type?.source === 'test' && pers.type.code !== mbti) parts.push(`they identify as ${mbti} (${mbti.split('').map(l => MBTI_NOTES[l]).filter(Boolean).join('; ')}), but our test gave ${pers.type.code}`)
   if (enn && pers?.enneagram?.source === 'test' && String(pers.enneagram.type) !== enn) parts.push(`they identify as Enneagram Type ${enn} (${ENNEAGRAM_NOTES[enn] ?? ''}), but our check gave Type ${pers.enneagram.type}`)
-  if (dsc && pers?.disc?.source === 'test' && pers.disc.code !== dsc) parts.push(`they identify as DISC ${dsc}, but our word groups gave ${pers.disc.code}`)
+  if (dsc && pers?.disc?.source === 'test' && pers.disc.code !== dsc) parts.push(`they identify as People Style ${dsc}, but our word groups gave ${pers.disc.code}`)
   if (parts.length) lines.push(`Type they already knew: ${parts.join('; ')}. Use the test result for matching; you may use their own label when talking to them, and if it comes up, say they may sit between the two.`)
 
   if (!lines.length) return ''

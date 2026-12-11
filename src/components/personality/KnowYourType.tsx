@@ -1,6 +1,6 @@
 'use client'
-// "Know your type?": for people who already know their four-letter type (and, optionally,
-// their Enneagram type and DISC style) from a test they've done before. Saved into the
+// "Know your type?": for people who already know their 16-type personality (and, optionally,
+// their Enneagram type and People Style) from a test they've done before. Saved into the
 // assessment answers, so the character, the AI, matching and the report all use it, and the
 // matching tests are skipped everywhere.
 import { useState } from 'react'
@@ -38,7 +38,7 @@ export function KnowYourType({ open, onClose, preset }: { open: boolean; onClose
     <Sheet open={open} onClose={onClose} title="Know your type?" wide>
       <p className="text-[13.5px] text-slate">If you’ve done a personality test before, pick your results. Youbility will use them everywhere (your character, your coach and your matches) and skip those tests. You can change them any time.</p>
 
-      <div className="mt-4 text-[13px] font-bold text-ink">Four-letter type</div>
+      <div className="mt-4 text-[13px] font-bold text-ink">16-type personality</div>
       <div className="mt-2 grid grid-cols-4 gap-1.5 sm:grid-cols-8">
         {ALL_TYPES.map((t, i) => {
           const on = type === t
@@ -66,7 +66,7 @@ export function KnowYourType({ open, onClose, preset }: { open: boolean; onClose
           </div>
         </div>
         <div>
-          <div className="text-[13px] font-bold text-ink">DISC style <span className="font-normal text-slate">(optional)</span></div>
+          <div className="text-[13px] font-bold text-ink">People Style <span className="font-normal text-slate">(optional)</span></div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {DISC_CHOICES.map(d => (
               <button key={d.id} type="button" onClick={() => setDisc(disc === d.id ? '' : d.id)} aria-pressed={disc === d.id}

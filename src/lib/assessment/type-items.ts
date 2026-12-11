@@ -1,4 +1,4 @@
-// Four-letter type questions: 93 "this or that" pairs.
+// 16-type personality questions: 93 "this or that" pairs.
 // Adapted, with the author's permission, from mbti-lab by OctopusGarage
 // (https://github.com/OctopusGarage/mbti-lab): same items in meaning, same axes, same
 // short-version selection and same scoring, reworded for Youbility.

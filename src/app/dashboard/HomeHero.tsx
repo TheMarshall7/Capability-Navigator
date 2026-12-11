@@ -85,7 +85,7 @@ export default function HomeHero({ name, goal, completionPct, nextStep, mileston
                   <Wand2 className="h-3.5 w-3.5" /> Discover your personality type
                 </Link>
               )}
-              {me.disc && <span className="rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-semibold ring-1 ring-white/20">DISC {me.disc}</span>}
+              {me.disc && <span className="rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-semibold ring-1 ring-white/20">People Style {me.disc}</span>}
               {me.enneagram && <span className="rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-semibold ring-1 ring-white/20">Enneagram {me.enneagram}</span>}
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12.5px] font-semibold ring-1 ring-white/20">
                 <Flame className="h-3.5 w-3.5 text-amber-300" /> {daily.streak}-day streak
@@ -117,7 +117,7 @@ export default function HomeHero({ name, goal, completionPct, nextStep, mileston
               <div className="flex w-[220px] flex-col items-center rounded-3xl bg-white/10 p-5 text-center ring-1 ring-white/20">
                 <Wand2 className="h-8 w-8 text-white/80" />
                 <div className="mt-2 font-display text-[16px] font-bold">Your character is waiting</div>
-                <p className="mt-1 text-[12.5px] text-white/75">It’s based on your four-letter type.</p>
+                <p className="mt-1 text-[12.5px] text-white/75">It’s based on your 16-type personality.</p>
                 <button type="button" onClick={() => setKnowOpen(true)} className="mt-3 w-full cursor-pointer rounded-xl border-none bg-white px-3 py-2 text-[13px] font-semibold text-brand-700">I know my type</button>
                 <Link href="/assessment/quick" className="mt-2 text-[12.5px] font-semibold text-white no-underline hover:underline">Find it in 10 minutes</Link>
               </div>

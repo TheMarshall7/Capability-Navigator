@@ -22,7 +22,7 @@ type Percents = Record<Axis, Record<string, number>>
 
 const grid = (v: unknown): ExampleAnswer => (v && typeof v === 'object' && !Array.isArray(v) ? (v as ExampleAnswer) : {})
 
-// ── Four-letter type ─────────────────────────────────────────────────────────
+// ── 16-type personality ─────────────────────────────────────────────────────────
 
 /** Four tiles that scramble through both letters of each pair, then lock in one by one. */
 export function TypeReveal({ code, size = 'lg', caption }: { code: string; size?: 'lg' | 'md'; caption?: string }) {
@@ -312,7 +312,7 @@ export function DiscCircle({ scores, primary, live = false, size = 260 }: { scor
   return (
     <div onMouseLeave={() => setActive(null)}>
       <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[300px] select-none overflow-visible" role="group"
-        aria-label={`DISC style: ${DISC_ORDER.map(l => `${DISC_STYLES[l].name} ${scores[l] ?? 'not answered'}`).join(', ')}`}>
+        aria-label={`People Style: ${DISC_ORDER.map(l => `${DISC_STYLES[l].name} ${scores[l] ?? 'not answered'}`).join(', ')}`}>
         <defs>
           {DISC_ORDER.map(l => (
             <radialGradient key={l} id={`${id}${l}`} cx={cx} cy={cy} r={R} gradientUnits="userSpaceOnUse">
@@ -479,7 +479,7 @@ export function HollandHex({ interests, size = 230 }: { interests: { key: Intere
   return (
     <div onMouseLeave={() => setActive(null)}>
     <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto block w-full max-w-[240px] select-none overflow-visible" role="group"
-      aria-label={`Holland interests: ${HOLLAND_ORDER.map((k, i) => `${HOLLAND[k].name} ${vals[i]}`).join(', ')}`}>
+      aria-label={`Interest Code: ${HOLLAND_ORDER.map((k, i) => `${HOLLAND[k].name} ${vals[i]}`).join(', ')}`}>
       <defs><linearGradient id="hexfill" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={BRAND} stopOpacity="0.4" /><stop offset="100%" stopColor="rgb(var(--yb-sky))" stopOpacity="0.2" /></linearGradient></defs>
       {[0.33, 0.66, 1].map(k => <polygon key={k} points={poly(HOLLAND_ORDER.map(() => k * 100), cx, cy, R)} fill="none" stroke="rgb(var(--yb-line))" />)}
       <motion.polygon fill="url(#hexfill)" stroke={BRAND} strokeWidth={2} strokeLinejoin="round"
@@ -641,7 +641,7 @@ export function LivePersonality({ qid, answers, quick = false }: { qid: string; 
             <div>
               <div className="font-display text-[18px] font-bold text-ink">{r.code}: {r.name}</div>
               <p className="mt-1 text-[13px] text-ink">Mostly {DISC_STYLES[r.primary].word}{r.secondary ? `, and ${DISC_STYLES[r.secondary].word}` : ''}.</p>
-              <p className="mt-2 text-[12px] text-slate">Locked in. We’ll skip the DISC word groups and use this for interview, outreach and coaching advice.</p>
+              <p className="mt-2 text-[12px] text-slate">Locked in. We’ll skip the People Style word groups and use this for interview, outreach and coaching advice.</p>
             </div>
           </motion.div>
         )}
@@ -650,7 +650,7 @@ export function LivePersonality({ qid, answers, quick = false }: { qid: string; 
   }
   if (qid.startsWith('p_disc')) {
     return (
-      <Scanner label={dsc.leader ? `Leaning ${dsc.leader}: ${DISC_STYLES[dsc.leader].name}` : 'Reading your DISC style'} progress={dsc.answered / goal.disc}>
+      <Scanner label={dsc.leader ? `Leaning ${dsc.leader}: ${DISC_STYLES[dsc.leader].name}` : 'Reading your People Style'} progress={dsc.answered / goal.disc}>
         <DiscCircle scores={dsc.scores} primary={dsc.leader} live size={210} />
         <p className="mt-1 text-center text-[11.5px] text-slate">{dsc.answered < ready.disc ? `${dsc.answered} of ${goal.disc} groups. The dot moves towards the words you pick.` : 'Enough for a result. More groups sharpen it.'}</p>
       </Scanner>

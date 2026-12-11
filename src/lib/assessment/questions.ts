@@ -40,12 +40,12 @@ export const HOLLAND: Record<Interest, { letter: HollandLetter; name: string; pl
 }
 export const HOLLAND_ORDER: Interest[] = ['build', 'analyse', 'create', 'help', 'lead', 'organise']
 
-/** Three-letter Holland code from interests listed or scored in order of strength. */
+/** Three-letter Interest Code from interests listed or scored in order of strength. */
 export function hollandCode(interests: Interest[]): string {
   return interests.slice(0, 3).map(i => HOLLAND[i].letter).join('')
 }
 
-/** Activities for the Holland interest check: two per type, rated like / not sure / dislike. */
+/** Activities for the interest check: two per type, rated like / not sure / dislike. */
 export const LIKES_ITEMS: { id: string; label: string; interest: Interest }[] = [
   { id: 'r1', label: 'Repair or put together equipment, furniture or machines', interest: 'build' },
   { id: 'i1', label: 'Investigate why something keeps going wrong', interest: 'analyse' },
@@ -122,9 +122,9 @@ export type SectionId = 'background' | 'style' | 'personality' | 'strengths' | '
 export const SECTIONS: { id: SectionId; title: string; blurb: string; minutes: string; output: string }[] = [
   { id: 'background', title: 'Your background', blurb: 'What you have done so far: jobs, responsibilities, learning and life experience.', minutes: '4-6 min', output: 'Experience analysis and transferable skills map' },
   { id: 'style', title: 'How you like to work', blurb: 'How you prefer to think, decide, collaborate and handle change.', minutes: '3-4 min', output: 'Working-style profile' },
-  { id: 'personality', title: 'Your personality', blurb: 'Short statements about how you generally are. There are no right answers, and no type is better than another.', minutes: '14-19 min', output: 'Four-letter type, Big Five profile, DISC style and Enneagram type' },
+  { id: 'personality', title: 'Your personality', blurb: 'Short statements about how you generally are. There are no right answers, and no type is better than another.', minutes: '14-19 min', output: '16-type personality, Big Five profile, People Style and Enneagram type' },
   { id: 'strengths', title: 'What you can do', blurb: 'Real examples and how often you have done things. This is the heart of your profile.', minutes: '8-10 min', output: 'Evidence-based capability profile' },
-  { id: 'interests', title: 'What drives you', blurb: 'The work that energises you, what you value and what you want more or less of.', minutes: '4-5 min', output: 'Motivation profile and Holland interest code' },
+  { id: 'interests', title: 'What drives you', blurb: 'The work that energises you, what you value and what you want more or less of.', minutes: '4-5 min', output: 'Motivation profile and Interest Code' },
   { id: 'preferences', title: 'Your practical needs', blurb: 'Pay, location, time and retraining, so every suggestion is realistic.', minutes: '2-3 min', output: 'Career boundaries' },
 ]
 
@@ -197,28 +197,28 @@ export const QUESTIONS: Question[] = [
     { id: 'visual', label: 'Drawing or sketching it', effect: { dims: { cr: 75 }, interests: { create: 60 } } }] },
   { id: 'a_own', section: 'style', type: 'scale', prompt: 'How much do you like owning a piece of work from start to finish?', ends: ['Prefer clear instructions', 'Love full ownership'], feeds: { dims: { le: 1, ex: 0.6 }, style: { team: -0.5 } } },
   // ── Personality: Big Five (Mini-IPIP, public domain) + original Enneagram statements ──
-  { id: 'a_mbti', section: 'personality', type: 'chips', max: 1, optional: true, prompt: 'Do you already know your four-letter type?',
-    help: 'If you know it from the official MBTI® or another test, pick it and we’ll skip our test. If not, skip this and take our short test next: it tells you yours.',
+  { id: 'a_mbti', section: 'personality', type: 'chips', max: 1, optional: true, prompt: 'Do you already know your 16-type personality?',
+    help: 'If you know it from a personality test you’ve done before, pick it and we’ll skip our test. If not, skip this and take our short test next: it tells you yours.',
     options: MBTI_TYPES.map(t => ({ id: t, label: t })) },
   ...TYPE_SCREENS_CORE.map((items, i): Question => ({
     id: `p_type${i + 1}`, section: 'personality', type: 'pairs', skipIf: knowsType, items: items.map(t => ({ id: t.id, label: t.a, b: t.b })),
     prompt: i === 0 ? 'Which sounds more like you? Pick one from each pair.' : `Which sounds more like you? (${i + 1} of ${TYPE_SCREENS_CORE.length})`,
-    help: i === 0 ? 'Go with your first instinct about how you usually are, not how you’d like to be. Neither answer is better. This gives your four-letter type.' : 'If both fit, pick the one that’s true more often.',
+    help: i === 0 ? 'Go with your first instinct about how you usually are, not how you’d like to be. Neither answer is better. This gives your 16-type personality.' : 'If both fit, pick the one that’s true more often.',
   })),
   ...TYPE_SCREENS_EXTRA.map((items, i): Question => ({
     id: `p_type${TYPE_SCREENS_CORE.length + i + 1}`, section: 'personality', type: 'pairs', optional: true, skipIf: knowsType, items: items.map(t => ({ id: t.id, label: t.a, b: t.b })),
-    prompt: i === 0 ? 'Optional: 33 more pairs for a more precise four-letter type' : `More pairs (${i + 1} of ${TYPE_SCREENS_EXTRA.length}), optional`,
+    prompt: i === 0 ? 'Optional: 33 more pairs for a more precise 16-type personality' : `More pairs (${i + 1} of ${TYPE_SCREENS_EXTRA.length}), optional`,
     help: i === 0 ? 'Worth doing if any of your letters might be close to 50/50. Skip if you’re short on time.' : 'Same as before: pick the one that’s true more often.',
   })),
   { id: 'p_b5a', section: 'personality', type: 'grid', prompt: 'How accurately does each statement describe you?', help: 'Describe yourself as you generally are now, not as you wish to be. Go with your first reaction.', items: BIG5_ITEMS.slice(0, 10), scale: BIG5_SCALE },
   { id: 'p_b5b', section: 'personality', type: 'grid', prompt: 'And these ones?', help: 'Describe yourself as you generally are now, compared with other people you know of your age.', items: BIG5_ITEMS.slice(10), scale: BIG5_SCALE },
-  { id: 'a_disc', section: 'personality', type: 'chips', max: 1, optional: true, prompt: 'Do you already know your DISC style?',
-    help: 'If you’ve done a DISC profile at work, pick your main style (and second, if you had one) and we’ll skip our check. If not, skip this and take it next: it tells you yours.',
+  { id: 'a_disc', section: 'personality', type: 'chips', max: 1, optional: true, prompt: 'Do you already know your People Style?',
+    help: 'If you’ve done a work-style profile with D, I, S and C styles before, pick your main style (and second, if you had one) and we’ll skip our check. If not, skip this and take it next: it tells you yours.',
     options: DISC_CHOICES },
   ...DISC_SCREENS.map((groups, i): Question => ({
     id: `p_disc${i + 1}`, section: 'personality', type: 'mostleast', skipIf: knowsDisc, groups,
     prompt: i === 0 ? 'In each group, pick the word MOST like you and the word LEAST like you at work.' : `Most and least like you (${i + 1} of ${DISC_SCREENS.length})`,
-    help: i === 0 ? 'Think about how you usually behave with other people at work. All the words are positive, so go with your first reaction. This gives your DISC style.' : 'If two words both fit, pick the one that’s true more often.',
+    help: i === 0 ? 'Think about how you usually behave with other people at work. All the words are positive, so go with your first reaction. This gives your People Style.' : 'If two words both fit, pick the one that’s true more often.',
   })),
   { id: 'a_enneagram', section: 'personality', type: 'chips', max: 1, optional: true, prompt: 'Do you already know your Enneagram type?',
     help: 'Pick it and we’ll skip our Enneagram check. If not, skip this and take the check next.',
@@ -270,7 +270,7 @@ export const QUESTIONS: Question[] = [
     { id: 'organise', label: 'Managing projects and coordinating people', effect: { interests: { organise: 1 } } },
     { id: 'build', label: 'Building, repairing or improving something', effect: { interests: { build: 1 } } },
     { id: 'lead', label: 'Leading, persuading or selling', effect: { interests: { lead: 1 } } }] },
-  { id: 'c_likes', section: 'interests', type: 'likes', prompt: 'How would you feel about doing each of these at work?', help: 'Go with your first reaction. You don’t need to be good at something to like it. This gives you your Holland interest code.' },
+  { id: 'c_likes', section: 'interests', type: 'likes', prompt: 'How would you feel about doing each of these at work?', help: 'Go with your first reaction. You don’t need to be good at something to like it. This gives you your Interest Code.' },
   { id: 'c_subjects', section: 'interests', type: 'chips', max: 5, prompt: 'Which subjects naturally interest you?', optional: true, options: ['Technology', 'People and psychology', 'Health and care', 'Money and business', 'Arts, music and media', 'Nature and environment', 'Education', 'Law and justice', 'Science', 'Sport and fitness', 'Food and hospitality', 'Building and engineering', 'Travel and transport'].map(l => ({ id: l, label: l })) },
   { id: 'c_values', section: 'interests', type: 'rank', max: 3, prompt: 'What matters most to you in your next job? Pick your top 3 in order.', options: ['Creativity', 'Financial security', 'Independence', 'Recognition', 'Making a difference', 'Stability', 'Learning and growth', 'Work-life balance', 'Variety', 'Leading others'].map(l => ({ id: l, label: l })) },
   { id: 'c_more', section: 'interests', type: 'chips', max: 3, prompt: 'What do you want MORE of in your working life?', options: ['Contact with people', 'Creative work', 'Problem solving', 'Responsibility', 'Flexibility', 'Learning', 'Being active or outdoors', 'Purpose', 'Quiet focus time'].map(l => ({ id: l, label: l })) },

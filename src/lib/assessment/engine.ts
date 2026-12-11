@@ -23,7 +23,7 @@ const withoutAssessment = (brain: string) => brain.replace(/FROM THEIR CAREER DI
 
 const SELF_TYPE_IDS = ['a_mbti', 'a_enneagram', 'a_disc']
 
-/** Myers-Briggs / Enneagram types the person chose to share (self-reported, never scored). */
+/** 16-type personality / Enneagram types the person chose to share (self-reported, never scored). */
 export function selfTypes(a: Answers): { mbti?: string; enneagram?: string } {
   const one = (id: string) => (Array.isArray(a[id]) ? (a[id] as string[])[0] : undefined) || undefined
   const out: { mbti?: string; enneagram?: string } = {}
@@ -38,10 +38,10 @@ export function personalityText(p: ReturnType<typeof measurePersonality>): strin
   if (!p) return ''
   const parts: string[] = []
   if (p.bigFive) parts.push(`Big Five ${p.bigFive.map(t => `${t.name} ${t.score} (${t.compared} than most)`.replace('average than most', 'about average')).join(', ')}`)
-  if (p.type?.source === 'self') parts.push(`four-letter type ${p.type.code} (entered by them, letter strengths unknown)`)
-  else if (p.type) parts.push(`four-letter type ${p.type.code} (${Object.values(p.type.percents).map(pc => Object.entries(pc).map(([l, v]) => `${l} ${v}%`).join('/')).join(', ')}; from ${p.type.answered} forced-choice pairs, MBTI-style self-assessment, not the official MBTI)`)
-  else if (p.style) parts.push(`four-letter style ${p.style.code} (${p.style.letters.map(l => `${l.letter} ${l.strength}`).join(', ')}; estimated from the Big Five, not an MBTI result)`)
-  if (p.disc) parts.push(`DISC-style ${discLabel(p.disc)} (${p.disc.source === 'self' ? 'entered by them' : p.disc.source === 'bigfive' ? 'estimated from the Big Five' : `D ${p.disc.scores.D}, I ${p.disc.scores.I}, S ${p.disc.scores.S}, C ${p.disc.scores.C} from 28 most/least word groups`}; not Everything DiSC)`)
+  if (p.type?.source === 'self') parts.push(`16-type personality ${p.type.code} (entered by them, letter strengths unknown)`)
+  else if (p.type) parts.push(`16-type personality ${p.type.code} (${Object.values(p.type.percents).map(pc => Object.entries(pc).map(([l, v]) => `${l} ${v}%`).join('/')).join(', ')}; from ${p.type.answered} forced-choice pairs, Youbility’s own 16-type self-assessment)`)
+  else if (p.style) parts.push(`four-letter style ${p.style.code} (${p.style.letters.map(l => `${l.letter} ${l.strength}`).join(', ')}; estimated from the Big Five)`)
+  if (p.disc) parts.push(`People Style ${discLabel(p.disc)} (${p.disc.source === 'self' ? 'entered by them' : p.disc.source === 'bigfive' ? 'estimated from the Big Five' : `D ${p.disc.scores.D}, I ${p.disc.scores.I}, S ${p.disc.scores.S}, C ${p.disc.scores.C} from 28 most/least word groups`})`)
   if (p.enneagram) parts.push(`Enneagram ${enneagramLabel(p.enneagram)} ${ENNEAGRAM_TYPES[p.enneagram.type].name}${p.enneagram.source === 'self' ? ' (entered by them)' : ''}${p.enneagram.close ? `, close to Type ${p.enneagram.close}` : ''}`)
   return parts.join('; ')
 }
@@ -88,7 +88,7 @@ export async function buildProfile(answers: Answers, ctx: UserContext): Promise<
   const types = selfTypes(answers)
   const pers = measurePersonality(answers)
   const persText = personalityText(pers)
-  const typesText = [types.mbti && `Myers-Briggs ${types.mbti}`, types.enneagram && `Enneagram Type ${types.enneagram}`].filter(Boolean).join(', ')
+  const typesText = [types.mbti && `16-type personality ${types.mbti}`, types.enneagram && `Enneagram Type ${types.enneagram}`].filter(Boolean).join(', ')
 
   const res = await aiJson<Record<string, unknown>>(
     `${baseSystem(k.country === 'Other' ? undefined : k.country)}
@@ -99,8 +99,8 @@ TASK: interpret a Career Discovery Assessment. You INTERPRET EVIDENCE; you never
 3. experienceSummary: 2-3 sentences on what their history actually demonstrates. demonstrates: 4-6 short points.
 4. transferable: 4-6 rows mapping a capability to other industries and 2-3 example roles.
 5. hidden: 2-4 strengths they may be overlooking, with why.
-6. workStyleSummary: 2-3 sentences describing how they prefer to work, consistent with the COMPUTED STYLE given (do not contradict it). This is a working-style profile, never a personality label or type. If SELF-REPORTED TYPES are given, you may refer to them once, in their own words (e.g. "which fits how you describe yourself as an INFJ"), but never treat them as evidence, never infer anything from them that the answers don't show, and never say a type suits or rules out any career. If they don't fit the computed style, trust the computed style and don't comment on the mismatch. MEASURED PERSONALITY (Big Five) is real evidence about how they work: use it in workStyleSummary, bestWhen and watchOut (e.g. high conscientiousness → clear plans and deadlines; low extraversion → focused, quieter work), always kindly, never as a limit. Do not mention emotional sensitivity in the summary. The four-letter type (tested or entered by them) counts as evidence of how they work too. The Enneagram may colour bestWhen and watchOut wording. bestWhen: 3 conditions they work best in. watchOut: 2 things to watch for in their next role.
-7. motivationSummary: 2 sentences on what energises them, consistent with the COMPUTED INTERESTS. You may name their Holland code (given below) once.
+6. workStyleSummary: 2-3 sentences describing how they prefer to work, consistent with the COMPUTED STYLE given (do not contradict it). This is a working-style profile, never a personality label or type. If SELF-REPORTED TYPES are given, you may refer to them once, in their own words (e.g. "which fits how you describe yourself as an INFJ"), but never treat them as evidence, never infer anything from them that the answers don't show, and never say a type suits or rules out any career. If they don't fit the computed style, trust the computed style and don't comment on the mismatch. MEASURED PERSONALITY (Big Five) is real evidence about how they work: use it in workStyleSummary, bestWhen and watchOut (e.g. high conscientiousness → clear plans and deadlines; low extraversion → focused, quieter work), always kindly, never as a limit. Do not mention emotional sensitivity in the summary. The 16-type personality (tested or entered by them) counts as evidence of how they work too. The Enneagram may colour bestWhen and watchOut wording. bestWhen: 3 conditions they work best in. watchOut: 2 things to watch for in their next role.
+7. motivationSummary: 2 sentences on what energises them, consistent with the COMPUTED INTERESTS. You may name their Interest Code (given below) once.
 Use their exact numbers when they gave them. Plain English.`,
     `ASSESSMENT ANSWERS:\n${answersText(answers)}\n\nCOMPUTED STYLE (-1..1): ${styleText}\nCOMPUTED INTERESTS (0-100): ${interestText}\nHOLLAND CODE: ${holland.code} (${holland.types.slice(0, 3).map(t => t.name).join(', ')})\nSELF-REPORTED TYPES: ${typesText || 'none'}\nMEASURED PERSONALITY: ${persText || 'not taken'}\n\nCV (truncated):\n${ctx.cvText.slice(0, 5000) || 'none provided'}\n\nOTHER THINGS THEY HAVE TOLD YOUBILITY:\n${withoutAssessment(ctx.brain).slice(0, 1500) || 'none'}`,
     raw => (raw && typeof raw === 'object' && (raw as Record<string, unknown>).evidence ? (raw as Record<string, unknown>) : null),

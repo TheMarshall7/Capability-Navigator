@@ -10,7 +10,7 @@ ${cvText || 'No CV provided — rely heavily on questionnaire answers.'}
 
 ${input.assessment ? `=== CAREER DISCOVERY ASSESSMENT ===
 ${input.assessment}
-Use the Holland code, working style and values to choose and rank the pathways, and say so in matchReason where it applies.
+Use the Interest Code, working style and values to choose and rank the pathways, and say so in matchReason where it applies.
 
 ` : ''}=== QUESTIONNAIRE ANSWERS ===
 Current/most recent role: ${qa.role || 'Not provided'}

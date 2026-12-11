@@ -1,7 +1,7 @@
 // Generated from O*NET 30.2 (National Center for O*NET Development, U.S. Department of Labor),
 // licensed under CC BY 4.0: https://www.onetcenter.org/license_db.html. Modified: careers were
 // matched to O*NET occupations by title and cross-checked against each career's main interest.
-// Each entry: [O*NET-SOC code, Holland code (O*NET's interest high-points, topped up with letters
+// Each entry: [O*NET-SOC code, Interest Code (O*NET's interest high-points, topped up with letters
 // scoring 3.5+ on 1-7 when it gives only one), work-style demand 0-100 for outgoing, open to ideas, organised, people-focused,
 // steady under pressure (from O*NET work-style importance, relative to all occupations)].
 // Regenerate with scripts/onet (see scripts/onet/README.md). Do not edit by hand.

@@ -10,11 +10,11 @@ import type { TypeCode } from '@/lib/personality/characters'
 
 const SHOWCASE: TypeCode[] = ['INTJ', 'INFJ', 'ESFJ', 'ESFP']
 const TESTS = [
-  { t: 'Four-letter type', d: 'Which of the 16 characters you are, and what it really means at work.' },
+  { t: '16-type personality', d: 'Which of the 16 characters you are, and what it really means at work.' },
   { t: 'Big Five', d: 'The most researched model of personality, as a living radar chart.' },
-  { t: 'DISC style', d: 'How you come across with people: interviews, managers, negotiation.' },
+  { t: 'People Style', d: 'How you come across with people: interviews, managers, negotiation.' },
   { t: 'Enneagram', d: 'What drives you, and what to watch for when things get hard.' },
-  { t: 'Holland interests', d: 'The kinds of work that energise you, matched to 590+ careers.' },
+  { t: 'Interest Code', d: 'The kinds of work that energise you, matched to 590+ careers.' },
 ]
 const NEW = [
   { icon: Zap, t: '10-minute quick assessment', d: 'Every test condensed, all taps, results on screen straight away.' },

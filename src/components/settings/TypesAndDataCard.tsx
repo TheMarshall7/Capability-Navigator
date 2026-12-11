@@ -23,8 +23,8 @@ export function TypesAndDataCard() {
         <div className="font-semibold">Your personality types</div>
         <p className="mt-1 text-xs text-yb-slate">Used for your character, your coach and your matches. Enter types you already know, or let the assessment measure them.</p>
         <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
-          <span className="rounded-full bg-canvas px-3 py-1 ring-1 ring-line">Four-letter type: <b>{code ?? 'not set'}</b></span>
-          <span className="rounded-full bg-canvas px-3 py-1 ring-1 ring-line">DISC: <b>{p?.disc?.code ?? 'not set'}</b></span>
+          <span className="rounded-full bg-canvas px-3 py-1 ring-1 ring-line">16-type personality: <b>{code ?? 'not set'}</b></span>
+          <span className="rounded-full bg-canvas px-3 py-1 ring-1 ring-line">People Style: <b>{p?.disc?.code ?? 'not set'}</b></span>
           <span className="rounded-full bg-canvas px-3 py-1 ring-1 ring-line">Enneagram: <b>{p?.enneagram ? `Type ${p.enneagram.type}` : 'not set'}</b></span>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">

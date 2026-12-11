@@ -49,7 +49,7 @@ export function PreferencesCard() {
           <div className="min-w-[180px] flex-1"><div className="text-[14px] font-medium">Show my character on my home screen</div><div className="text-[12.5px] text-slate">Your personality character greets you on your dashboard and daily welcome. <Link href="/character" className="font-semibold text-brand-600 no-underline hover:underline">Customise it</Link></div></div>
           <Toggle on={showCharacter} onChange={v => setPref({ showCharacter: v })} label="Show my character on my home screen" />
         </div>
-        {showCharacter && !me.loading && !me.def && <p className="-mt-2 ml-8 rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800">You don’t have a character yet: it comes from your four-letter type. Enter it under “Your personality types” below, or <Link href="/assessment/quick" className="font-semibold text-amber-900">take the 10-minute quick assessment</Link>.</p>}
+        {showCharacter && !me.loading && !me.def && <p className="-mt-2 ml-8 rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800">You don’t have a character yet: it comes from your 16-type personality. Enter it under “Your personality types” below, or <Link href="/assessment/quick" className="font-semibold text-amber-900">take the 10-minute quick assessment</Link>.</p>}
         <div className="flex flex-wrap items-center gap-3">
           <Brain className="h-5 w-5 text-brand-600" />
           <div className="min-w-[180px] flex-1"><div className="text-[14px] font-medium">Your AI memory</div><div className="text-[12.5px] text-slate">See, edit or switch off what Youbility remembers about you.</div></div>

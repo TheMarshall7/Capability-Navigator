@@ -1,5 +1,5 @@
 'use client'
-// One page per four-letter type: the character in 3D (drag to turn, play its action), a
+// One page per 16-type personality: the character in 3D (drag to turn, play its action), a
 // letter-by-letter breakdown, strengths, watch-outs, how it works best, growth and careers
 // that suit how this type likes to work.
 import { useEffect, useMemo, useRef, useState } from 'react'

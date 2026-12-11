@@ -21,7 +21,7 @@ export default function PersonalitiesPage() {
             <div>
               <div className="eyebrow">Personality characters</div>
               <h1 className="mt-1 font-display text-[30px] font-extrabold tracking-tight sm:text-[38px]">Meet the 16 Youbility characters</h1>
-              <p className="mt-1 max-w-[620px] text-[15px] text-slate">Each four-letter type has its own character. Hover over one to see it in action, and open any of them to find out what it really means to be that type.</p>
+              <p className="mt-1 max-w-[620px] text-[15px] text-slate">Each of the 16 personality types has its own character. Hover over one to see it in action, and open any of them to find out what it really means to be that type.</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {me.def

@@ -1,4 +1,4 @@
-// DISC-style working-behaviour check for the Career Discovery Assessment. Pure functions:
+// People Style working-behaviour check for the Career Discovery Assessment. Pure functions:
 // safe on client and server.
 //
 // Method: the classic four-factor model (William Moulton Marston, 1928), scored the way
@@ -187,7 +187,7 @@ function fromScores(scores: Record<DiscLetter, number>, source: DiscResult['sour
   return { code, primary, secondary, name: DISC_BLENDS[code], scores, answered: 0, source, ...extra }
 }
 
-/** DISC-style estimate from Big Five extraversion and agreeableness (the interpersonal circle). */
+/** People Style estimate from Big Five extraversion and agreeableness (the interpersonal circle). */
 export function discFromBigFive(b5: TraitScore[] | null | undefined): DiscResult | null {
   if (!b5) return null
   const rel = (t: 'E' | 'A' | 'C') => {
@@ -200,7 +200,7 @@ export function discFromBigFive(b5: TraitScore[] | null | undefined): DiscResult
   return fromScores(scores, 'bigfive')
 }
 
-/** DISC style from the word groups (7 for an early result, 22+ for the full check). A Big Five estimate is blended in lightly. */
+/** People Style from the word groups (7 for an early result, 22+ for the full check). A Big Five estimate is blended in lightly. */
 export function scoreDisc(a: Answers, b5?: TraitScore[] | null): DiscResult | null {
   const picks = discPicks(a)
   const answered = discAnswered(picks)

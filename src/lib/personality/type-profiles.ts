@@ -1,4 +1,4 @@
-// In-depth, work-focused profiles for the 16 four-letter types, written for Youbility.
+// In-depth, work-focused profiles for the 16 16-type personalitys, written for Youbility.
 // Plain UK English, strengths-first and never limiting: a type describes preferences,
 // not ability. Used on /personalities/[code].
 

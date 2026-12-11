@@ -98,7 +98,7 @@ export function Report({ p, careers, at, onRegenerate }: { p: ProfileResults; ca
         {!p.personality && (p.selfTypes?.mbti || p.selfTypes?.enneagram) && (
           <div className="mt-5 rounded-2xl bg-canvas p-4 text-[13px] text-slate">
             <div className="flex flex-wrap gap-2">
-              {p.selfTypes.mbti && <span className="rounded-full bg-white px-3 py-1 font-semibold text-ink ring-1 ring-line">Myers-Briggs: {p.selfTypes.mbti}</span>}
+              {p.selfTypes.mbti && <span className="rounded-full bg-white px-3 py-1 font-semibold text-ink ring-1 ring-line">16-type personality: {p.selfTypes.mbti}</span>}
               {p.selfTypes.enneagram && <span className="rounded-full bg-white px-3 py-1 font-semibold text-ink ring-1 ring-line">Enneagram: Type {p.selfTypes.enneagram}</span>}
             </div>
             <p className="mt-2">Types you told us you already know. We use them only to describe things in familiar words. They don’t affect your scores or career matches.</p>
@@ -179,9 +179,9 @@ export function Report({ p, careers, at, onRegenerate }: { p: ProfileResults; ca
           <div className="mb-2 flex items-center gap-2 font-semibold"><Heart className="h-4 w-4 text-brand-600" /> Motivation profile</div>
           <p className="text-[13.5px] leading-relaxed text-ink">{p.motivation.summary}</p>
           <div className="mt-3 rounded-2xl bg-brand-50 p-3.5">
-            <div className="flex items-baseline gap-2"><span className="text-[12px] font-bold uppercase tracking-wider text-brand-700">Your Holland code</span><span className="font-display text-[22px] font-extrabold tracking-[0.12em] text-brand-700">{hollandCode(p.motivation.interests.map(i => i.key))}</span></div>
+            <div className="flex items-baseline gap-2"><span className="text-[12px] font-bold uppercase tracking-wider text-brand-700">Your Interest Code</span><span className="font-display text-[22px] font-extrabold tracking-[0.12em] text-brand-700">{hollandCode(p.motivation.interests.map(i => i.key))}</span></div>
             <p className="mt-1 text-[12.5px] text-slate">{p.motivation.interests.slice(0, 3).map(i => `${HOLLAND[i.key].name}: ${HOLLAND[i.key].plain}`).join(' · ')}</p>
-            <p className="mt-1 text-[11.5px] text-slate">Holland (RIASEC) interest types are the most widely used way to link interests to careers. Each career below shows its own code.</p>
+            <p className="mt-1 text-[11.5px] text-slate">Interest codes (six types of work interest) are the most widely used way to link interests to careers. Each career below shows its own code.</p>
             <div className="mt-2"><HollandHex interests={p.motivation.interests} size={210} /></div>
           </div>
           <div className="mt-3 space-y-2">
@@ -244,7 +244,7 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
     <div className="mt-5 grid gap-3 lg:grid-cols-2">
       {(r.type || r.bigFive) && (
         <div className="rounded-2xl border border-line p-4">
-          <div className="text-[12px] font-bold uppercase tracking-wider text-brand-700">Your four-letter type</div>
+          <div className="text-[12px] font-bold uppercase tracking-wider text-brand-700">Your 16-type personality</div>
           {fourLetterCode(r) && <div className="mt-2 flex justify-center"><TypeReveal code={fourLetterCode(r)!} caption={r.type?.source === 'self' ? 'The type you told us' : r.type ? 'Measured by your answers' : 'Estimated from your Big Five'} /></div>}
           {r.type?.source === 'self' ? (
             <div className="mt-4 space-y-2.5">
@@ -255,7 +255,7 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
             <div className="mt-4 space-y-2.5">
               <AxisTug percents={r.type.percents} />
               {r.style && r.style.code !== r.type.code && <p className="text-[11.5px] text-slate">Your Big Five answers point to {r.style.code} on some letters, so you may be close to the middle there.</p>}
-              <p className="text-[11.5px] text-slate">From {r.type.answered} “this or that” pairs{r.type.full ? ' (full version)' : r.type.quick ? ': an early result that sharpens as you answer more (daily questions count too)' : ' (short version)'}. A Myers-Briggs-style self-assessment, not the official MBTI®.</p>
+              <p className="text-[11.5px] text-slate">From {r.type.answered} “this or that” pairs{r.type.full ? ' (full version)' : r.type.quick ? ': an early result that sharpens as you answer more (daily questions count too)' : ' (short version)'}. Youbility’s own 16-type personality self-assessment.</p>
             </div>
           ) : r.style && (
           <div className="mt-2 grid grid-cols-2 gap-2">
@@ -278,7 +278,7 @@ function PersonalityCard({ r }: { r: PersonalityResults }) {
               </div>
             ))}
           </div>}
-          {r.bigFive && <p className="mt-3 text-[11.5px] text-slate">Big Five: the most researched model of personality (20-item Mini-IPIP).{r.type ? '' : ' Your four letters are estimated from four of the five traits.'} This is not an official Myers-Briggs (MBTI®) result. No type or trait is better than another.</p>}
+          {r.bigFive && <p className="mt-3 text-[11.5px] text-slate">Big Five: the most researched model of personality (20-item Mini-IPIP).{r.type ? '' : ' Your four letters are estimated from four of the five traits.'} No type or trait is better than another.</p>}
         </div>
       )}
       {r.disc && <DiscCard d={r.disc} />}
@@ -311,7 +311,7 @@ function DiscCard({ d }: { d: DiscResult }) {
   return (
     <div className="rounded-2xl border border-line p-4">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: s.colour }}>Your DISC style</span>
+        <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: s.colour }}>Your People Style</span>
         <span className="font-display text-[26px] font-extrabold" style={{ color: s.colour }}>{d.code}</span>
       </div>
       <div className="mt-2"><DiscCircle scores={d.scores} primary={d.primary} /></div>
@@ -326,7 +326,7 @@ function DiscCard({ d }: { d: DiscResult }) {
       </div>
       {d.source !== 'self' && <div className="mt-3"><DiscBars scores={d.scores} primary={d.primary} /></div>}
       {d.bigFiveCode && <p className="mt-2 text-[11.5px] text-slate">Your Big Five answers lean towards {d.bigFiveCode[0]} ({DISC_STYLES[d.bigFiveCode[0] as keyof typeof DISC_STYLES].name}), so you may flex between the two.</p>}
-      <p className="mt-3 text-[11.5px] text-slate">{d.source === 'self' ? 'The style you told us you already know.' : d.source === 'bigfive' ? 'Estimated from your Big Five answers. Take the 28 word groups for a measured result.' : `From ${d.answered} most/least word groups${d.quick ? ': an early result that sharpens as you answer more' : ''}, scored on the classic four-factor model.`} A DISC-style self-assessment, not Everything DiSC®. It shapes interview, outreach and coaching advice, never which careers we suggest.</p>
+      <p className="mt-3 text-[11.5px] text-slate">{d.source === 'self' ? 'The style you told us you already know.' : d.source === 'bigfive' ? 'Estimated from your Big Five answers. Take the 28 word groups for a measured result.' : `From ${d.answered} most/least word groups${d.quick ? ': an early result that sharpens as you answer more' : ''}, scored on the classic four-factor model.`} Youbility’s own People Style self-assessment. It shapes interview, outreach and coaching advice, never which careers we suggest.</p>
     </div>
   )
 }
@@ -362,7 +362,7 @@ function CareerCard({ c, rank }: { c: CareerRec; rank: number }) {
             <div className="text-[12px] font-bold uppercase tracking-wider text-brand-600">{label}</div>
             <h3 className="font-display text-[20px] font-bold text-ink">{c.title}{HYBRID_TITLES.has(c.title) && <span className="ml-2 align-middle rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700" title="A newer or hybrid role many people don’t know exists">Lesser-known role</span>}</h3>
             <div className="mt-1 flex flex-wrap gap-2 text-[12.5px] text-slate">
-              <span>{c.industry}</span>{CAREER_MAP[c.id] && <span title="Holland interest code for this career">· Interest code {hollandCode(CAREER_MAP[c.id].interests)}</span>}<span>· {c.difficulty} transition</span><span className="inline-flex items-center gap-1">· <Clock className="h-3.5 w-3.5" />{c.months[0]}-{c.months[1]} months</span>{c.refPay && <span title={`UK occupation: ${c.refPay.occupation}. Source: ${c.refPay.source}`}>· Typical pay about £{(Math.round(c.refPay.median / 500) * 500).toLocaleString('en-GB')} a year (UK, ONS 2025{c.refPay.proxy ? ', nearest official occupation: a rough guide for a newer role' : ''})</span>}
+              <span>{c.industry}</span>{CAREER_MAP[c.id] && <span title="Interest Code for this career">· Interest code {hollandCode(CAREER_MAP[c.id].interests)}</span>}<span>· {c.difficulty} transition</span><span className="inline-flex items-center gap-1">· <Clock className="h-3.5 w-3.5" />{c.months[0]}-{c.months[1]} months</span>{c.refPay && <span title={`UK occupation: ${c.refPay.occupation}. Source: ${c.refPay.source}`}>· Typical pay about £{(Math.round(c.refPay.median / 500) * 500).toLocaleString('en-GB')} a year (UK, ONS 2025{c.refPay.proxy ? ', nearest official occupation: a rough guide for a newer role' : ''})</span>}
             </div>
             <p className="mt-2 text-[14px] leading-relaxed text-ink">{c.why}</p>
             {c.adjust && <p className={clsx('mt-1.5 text-[12.5px] font-semibold', c.adjust.delta > 0 ? 'text-emerald-700' : 'text-amber-700')}>{c.adjust.delta > 0 ? '+' : ''}{c.adjust.delta} for you: {c.adjust.why.join('; ')}.</p>}
@@ -442,14 +442,14 @@ function CareerCard({ c, rank }: { c: CareerRec; rank: number }) {
 function toToolResult(p: ProfileResults, careers: CareerRec[]): ToolResult {
   const sections: Section[] = [
     { type: 'text', title: 'How you like to work', body: p.workStyle.summary },
-    ...(p.personality?.bigFive ? [{ type: 'meter' as const, title: `Personality (Big Five)${fourLetterCode(p.personality) ? `, four-letter type ${fourLetterCode(p.personality)}` : ''}`, bars: p.personality.bigFive.map(t => ({ label: t.name, value: t.score, note: COMPARED_WORD[t.compared] })) }] : []),
-    ...(p.personality?.disc ? [{ type: 'meter' as const, title: `DISC style: ${p.personality.disc.code} ${p.personality.disc.name}`, bars: (['D', 'I', 'S', 'C'] as const).map(l => ({ label: `${l} ${DISC_STYLES[l].name}`, value: p.personality!.disc!.scores[l], note: l === p.personality!.disc!.primary ? DISC_STYLES[l].bestAt : undefined })) }] : []),
+    ...(p.personality?.bigFive ? [{ type: 'meter' as const, title: `Personality (Big Five)${fourLetterCode(p.personality) ? `, 16-type personality ${fourLetterCode(p.personality)}` : ''}`, bars: p.personality.bigFive.map(t => ({ label: t.name, value: t.score, note: COMPARED_WORD[t.compared] })) }] : []),
+    ...(p.personality?.disc ? [{ type: 'meter' as const, title: `People Style: ${p.personality.disc.code} ${p.personality.disc.name}`, bars: (['D', 'I', 'S', 'C'] as const).map(l => ({ label: `${l} ${DISC_STYLES[l].name}`, value: p.personality!.disc!.scores[l], note: l === p.personality!.disc!.primary ? DISC_STYLES[l].bestAt : undefined })) }] : []),
     ...(p.personality?.enneagram ? [{ type: 'text' as const, title: `Enneagram: ${enneagramLabel(p.personality.enneagram)} ${ENNEAGRAM_TYPES[p.personality.enneagram.type].name}`, body: `Driven by ${ENNEAGRAM_TYPES[p.personality.enneagram.type].core}. At work: ${ENNEAGRAM_TYPES[p.personality.enneagram.type].atWork}. Watch for: ${ENNEAGRAM_TYPES[p.personality.enneagram.type].watch}.` }] : []),
     { type: 'meter', title: 'Capability map', bars: p.dims.map(d => ({ label: `${d.label} (${d.status})`, value: d.score ?? 0, note: d.why })) },
     { type: 'text', title: 'What your experience shows', body: p.experience.summary },
     { type: 'cards', title: 'Capabilities', cards: p.capabilities.map(c => ({ title: c.name, body: c.description, tag: c.status, meta: c.evidence[0] })) },
     { type: 'cards', title: 'Hidden strengths', cards: p.hidden.map(h => ({ title: h.title, body: h.why })) },
-    { type: 'text', title: 'What drives you', body: `${p.motivation.summary} Holland interest code: ${hollandCode(p.motivation.interests.map(i => i.key))} (${p.motivation.interests.slice(0, 3).map(i => HOLLAND[i.key].name).join(', ')}).` },
+    { type: 'text', title: 'What drives you', body: `${p.motivation.summary} Interest Code: ${hollandCode(p.motivation.interests.map(i => i.key))} (${p.motivation.interests.slice(0, 3).map(i => HOLLAND[i.key].name).join(', ')}).` },
     { type: 'compare', title: 'Career comparison', columns: ['Fit', 'Difficulty', 'Time', 'Qualification needed'], rows: careers.map(c => ({ label: c.title, values: [`${c.score}%`, c.difficulty, `${c.months[0]}-${c.months[1]} months`, c.mandatory || 'No'] })) },
     ...careers.flatMap((c): Section[] => [
       { type: 'text', title: `${c.title}: why it fits`, body: c.why },

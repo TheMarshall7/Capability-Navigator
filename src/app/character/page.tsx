@@ -1,6 +1,6 @@
 'use client'
 // Customise your Youbility character. The type sets who they are; the person picks a few
-// simple things (hat, skin, hair, clothes). The Enneagram and Big Five layers come from the
+// simple things (hat, hair, clothes). The Enneagram and Big Five layers come from the
 // assessment and are explained here so nothing feels random.
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -11,7 +11,7 @@ import { Reveal } from '@/components/motion'
 import { CharacterStage } from '@/components/personality/CharacterStage'
 import { TypeIcon, TypePill } from '@/components/personality/TypeIcon'
 import {
-  ALL_TYPES, CHARACTERS, CLOTHES_COLOURS, GROUPS, HAIR_COLOURS, HATS, HAT_COLOURS, SKIN_TONES, TROUSER_COLOURS,
+  ALL_TYPES, CHARACTERS, CLOTHES_COLOURS, GROUPS, HAIR_COLOURS, HATS, HAT_COLOURS, TROUSER_COLOURS,
   applyCustom, expressionWords, type Customisation, type TypeCode,
 } from '@/lib/personality/characters'
 import { useAnswerStore } from '@/lib/assessment/answer-store'
@@ -107,7 +107,6 @@ export default function CharacterPage() {
               </div>
               {look!.hat !== 'none' && <Swatches className="mt-3" colours={HAT_COLOURS} value={look!.hatColor} onPick={c => set({ hatColor: c })} label="Hat colour" />}
             </Panel>
-            <Panel title="Skin"><Swatches colours={SKIN_TONES} value={look!.skin} onPick={c => set({ skin: c })} label="Skin colour" /></Panel>
             <Panel title="Hair colour"><Swatches colours={HAIR_COLOURS} value={look!.hair} onPick={c => set({ hair: c })} label="Hair colour" /></Panel>
             <Panel title="Clothes">
               <Swatches colours={CLOTHES_COLOURS} value={look!.top} onPick={c => set({ top: c })} label="Top colour" />

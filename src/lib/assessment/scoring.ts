@@ -20,9 +20,9 @@ export interface SelfProfile {
   interests: Record<Interest, number>
   style: Record<StyleAxis, number>
   tags: string[]
-  /** measured or entered personality (Big Five, four-letter type, Enneagram) */
+  /** measured or entered personality (Big Five, 16-type personality, Enneagram) */
   personality: PersonalityResults | null
-  /** whether they answered any interest questions (otherwise the Holland code means little) */
+  /** whether they answered any interest questions (otherwise the Interest Code means little) */
   hasInterests: boolean
   motivation: MotivationInput
 }
@@ -61,7 +61,7 @@ export function selfProfile(answers: Answers): SelfProfile {
     else if (q.type === 'scale' && typeof a === 'number') apply(q.feeds, 1, src, (a - 1) * 25)
     else if (q.type === 'frequency' && typeof a === 'number') apply(q.feeds, 1, src, 20 + a * 20)
     else if (q.type === 'likes' && typeof a === 'object' && !Array.isArray(a)) {
-      // The Holland interest check is the most direct interest measure, so each item weighs 1.5
+      // The interest check is the most direct interest measure, so each item weighs 1.5
       for (const item of LIKES_ITEMS) {
         const v = LIKES_SCALE.find(x => x.id === (a as ExampleAnswer)[item.id])?.value
         if (v != null) push(it[item.interest], v, 1.5, src)
@@ -85,9 +85,9 @@ export function selfProfile(answers: Answers): SelfProfile {
   if (type) {
     // counts for more the more pairs were answered (an early 16-pair result counts least)
     const w = 2 * typeConfidence(type)
-    push(st.team, (type.percents.EI.E - 50) / 50, w, 'Personality: four-letter type')
-    push(st.flexible, (type.percents.JP.P - 50) / 50, w, 'Personality: four-letter type')
-    push(st.abstract, (type.percents.NS.N - 50) / 50, w, 'Personality: four-letter type')
+    push(st.team, (type.percents.EI.E - 50) / 50, w, 'Personality: 16-type personality')
+    push(st.flexible, (type.percents.JP.P - 50) / 50, w, 'Personality: 16-type personality')
+    push(st.abstract, (type.percents.NS.N - 50) / 50, w, 'Personality: 16-type personality')
   }
 
   // Interests that were never chosen sit low but not at zero
@@ -109,7 +109,7 @@ export function selfProfile(answers: Answers): SelfProfile {
   }
 }
 
-/** Holland (RIASEC) profile from interest scores: the three strongest types make the code. */
+/** Interest profile from interest scores: the three strongest types make the code. */
 export function hollandProfile(interests: Record<Interest, number>) {
   const ranked = (Object.entries(interests) as [Interest, number][]).sort((a, b) => b[1] - a[1])
   return {
@@ -180,7 +180,7 @@ export function constraintsFrom(a: Answers): Constraints {
 export const MATCH_WEIGHTS = {
   capabilities: { weight: 0.3, label: 'Transferable capabilities' },
   experience: { weight: 0.2, label: 'Demonstrated experience' },
-  interests: { weight: 0.15, label: 'Interests (Holland code)' },
+  interests: { weight: 0.15, label: 'Interests (Interest Code)' },
   style: { weight: 0.15, label: 'Working style and personality' },
   values: { weight: 0.1, label: 'Values and motivation' },
   constraints: { weight: 0.1, label: 'Practical constraints' },
@@ -208,7 +208,7 @@ export function matchMethod(): string {
   return `Match = ${MATCH_FACTORS.map(pc).join(' + ')}. ${LEARNED ? 'Weights learned from what happened for real Youbility users, and updated as more outcomes come in.' : 'Starting weights, refined with real outcomes as they come in.'}`
 }
 /** @deprecated use matchMethod(): kept for the default wording */
-export const MATCH_METHOD = 'Match = 30% transferable capabilities + 20% demonstrated experience + 15% interests (Holland code) + 15% working style and personality + 10% values and motivation + 10% practical constraints. Starting weights, refined with real outcomes.'
+export const MATCH_METHOD = 'Match = 30% transferable capabilities + 20% demonstrated experience + 15% interests (Interest Code) + 15% working style and personality + 10% values and motivation + 10% practical constraints. Starting weights, refined with real outcomes.'
 
 const INDUSTRY_ALIASES: Record<string, string[]> = {
   Sales: ['Sales'], Finance: ['Finance'], Healthcare: ['Health and care'], Hospitality: ['Hospitality', 'Travel'], Retail: ['Retail and services'],
@@ -261,7 +261,7 @@ export function preMatch(dims: DimResult[], self: SelfProfile, k: Constraints): 
 
     const axisFit = AXES.map(a => 1 - Math.abs(self.style[a] - c.style[a]) / 2)
     const axisScore = clamp(((axisFit.reduce((x, y) => x + y, 0) / AXES.length) - 0.4) / 0.6 * 100)
-    // Personality: the role's expected trait profile vs theirs (Big Five + four-letter type)
+    // Personality: the role's expected trait profile vs theirs (Big Five + 16-type personality)
     const pFit = personalityFit(person, c)
     const style = pFit ? clamp(axisScore * 0.5 + pFit.score * 0.5) : axisScore
 

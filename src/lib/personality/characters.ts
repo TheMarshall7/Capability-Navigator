@@ -1,10 +1,10 @@
 // Youbility personality characters.
 //
-// One recognisable character per four-letter type (the base identity), with layers on top:
+// One recognisable character per 16-type personality (the base identity), with layers on top:
 //   1. MBTI       → base character: face, hairstyle, outfit, signature prop and hover action
 //   2. Enneagram  → one small accessory (a tie, a scarf, a pin…), never a new look
 //   3. Big Five   → expression and movement: smile, posture, energy, sparkle, reflectiveness
-//   4. The person → simple picks: hat, skin, hair and clothes colours
+//   4. The person → simple picks: hat, hair and clothes colours (skin is the same yellow for everyone)
 // Built from the Youbility 16-character reference pack (soft clay style). The 3D figure is
 // assembled in code (see components/personality/Character3D.tsx), so every layer can change live.
 
@@ -62,8 +62,11 @@ export const GROUPS: Record<GroupId, { name: string; traits: string; color: stri
 }
 export const GROUP_ORDER: GroupId[] = ['analysts', 'diplomats', 'sentinels', 'explorers']
 
+/** Every character has the same warm yellow skin, so no character is tied to an ethnicity. */
+export const SKIN = '#F4C542'
+
 const L = (l: Partial<Look> & Pick<Look, 'skin' | 'hair' | 'hairStyle' | 'outfit' | 'top' | 'bottom' | 'prop'>): Look => ({
-  hat: 'none', hatColor: '#E9B949', inner: '#F4EBDD', shoes: '#2E2A3A', extras: [], ...l,
+  hat: 'none', hatColor: '#E9B949', inner: '#F4EBDD', shoes: '#2E2A3A', extras: [], ...l, skin: SKIN,
 })
 
 export const CHARACTERS: Record<TypeCode, CharacterDef> = {
@@ -74,12 +77,12 @@ export const CHARACTERS: Record<TypeCode, CharacterDef> = {
   ENTJ: { code: 'ENTJ', name: 'Commander', group: 'analysts', tagline: 'Sees the goal, rallies the team and drives it home.', action: 'point', actionLabel: 'Points the way',
     look: L({ skin: '#F2D3BA', hair: '#3A2418', hairStyle: 'bun', outfit: 'blazer', top: '#5E4C94', inner: '#F4EEE6', bottom: '#4E3F7E', shoes: '#2E2A33', extras: ['earrings'], prop: 'chart' }) },
   ENTP: { code: 'ENTP', name: 'Debater', group: 'analysts', tagline: 'Sparks ideas, tests every angle, loves a challenge.', action: 'bounce', actionLabel: 'Has a lightning idea',
-    look: L({ skin: '#9C6646', hair: '#1E1A1C', hairStyle: 'curly', outfit: 'jacket', top: '#4E3F86', inner: '#C9BDF0', bottom: '#2F2B3D', shoes: '#F4F1EA', prop: 'bolt' }) },
+    look: L({ skin: '#9C6646', hair: '#1E1A1C', hairStyle: 'curlyLong', outfit: 'jacket', top: '#4E3F86', inner: '#C9BDF0', bottom: '#2F2B3D', shoes: '#F4F1EA', extras: ['earrings'], prop: 'bolt' }) },
 
   INFJ: { code: 'INFJ', name: 'Advocate', group: 'diplomats', tagline: 'Quietly guided by a vision of how things could be better.', action: 'glow', actionLabel: 'Lights the way',
     look: L({ skin: '#B9845E', hair: '#1A1416', hairStyle: 'long', hat: 'hood', hatColor: '#4E9E9A', outfit: 'coat', top: '#4E9E9A', inner: '#F2E7D6', bottom: '#EFE4D2', shoes: '#7A6A5C', prop: 'orb' }) },
   INFP: { code: 'INFP', name: 'Mediator', group: 'diplomats', tagline: 'Kind, imaginative and true to their values.', action: 'read', actionLabel: 'Gets lost in a story',
-    look: L({ skin: '#6E432D', hair: '#1E1A1C', hairStyle: 'curlyLong', outfit: 'sweater', top: '#F2E7D6', bottom: '#5E8C6E', shoes: '#F4F1EA', extras: ['flower'], prop: 'book' }) },
+    look: L({ skin: '#6E432D', hair: '#3D2A20', hairStyle: 'swept', outfit: 'sweater', top: '#F2E7D6', bottom: '#5E8C6E', shoes: '#F4F1EA', extras: ['glasses'], prop: 'book' }) },
   ENFJ: { code: 'ENFJ', name: 'Protagonist', group: 'diplomats', tagline: 'Brings people together and helps them grow.', action: 'wave', actionLabel: 'Welcomes everyone in',
     look: L({ skin: '#5C3A28', hair: '#1E1A1C', hairStyle: 'locs', outfit: 'jacket', top: '#4FA39E', inner: '#F2EBDD', bottom: '#4E5157', shoes: '#F4F1EA', extras: ['beard'], prop: 'sprout' }) },
   ENFP: { code: 'ENFP', name: 'Campaigner', group: 'diplomats', tagline: 'Curious, warm and always finding a new adventure.', action: 'hop', actionLabel: 'Sets off on an adventure',
@@ -92,10 +95,10 @@ export const CHARACTERS: Record<TypeCode, CharacterDef> = {
   ESTJ: { code: 'ESTJ', name: 'Executive', group: 'sentinels', tagline: 'Organises people and plans so things run smoothly.', action: 'nod', actionLabel: 'Means business',
     look: L({ skin: '#7B4C34', hair: '#1E1A1C', hairStyle: 'bun', outfit: 'blazer', top: '#36457E', inner: '#F4F1EA', bottom: '#36457E', shoes: '#2B3560', extras: ['earrings'], prop: 'briefcase' }) },
   ESFJ: { code: 'ESFJ', name: 'Consul', group: 'sentinels', tagline: 'Warm host who makes everyone feel looked after.', action: 'sip', actionLabel: 'Pours a warm drink',
-    look: L({ skin: '#CF9E78', hair: '#2A1E1A', hairStyle: 'curly', outfit: 'apron', top: '#4A4F8C', inner: '#F3ECDF', bottom: '#EAD9C2', shoes: '#2E2A33', prop: 'cup' }) },
+    look: L({ skin: '#CF9E78', hair: '#2A1E1A', hairStyle: 'short', outfit: 'apron', top: '#4A4F8C', inner: '#F3ECDF', bottom: '#EAD9C2', shoes: '#2E2A33', prop: 'cup' }) },
 
   ISTP: { code: 'ISTP', name: 'Virtuoso', group: 'explorers', tagline: 'Hands-on problem solver who notices what others miss.', action: 'photo', actionLabel: 'Snaps a photo',
-    look: L({ skin: '#D6A07A', hair: '#2A1E18', hairStyle: 'short', hat: 'beanie', hatColor: '#E9A93A', outfit: 'hoodie', top: '#EFB445', bottom: '#3C4A44', shoes: '#F4F1EA', extras: ['goggles'], prop: 'camera' }) },
+    look: L({ skin: '#D6A07A', hair: '#2A1E18', hairStyle: 'long', hat: 'beanie', hatColor: '#E9A93A', outfit: 'hoodie', top: '#EFB445', bottom: '#3C4A44', shoes: '#F4F1EA', extras: ['earrings'], prop: 'camera' }) },
   ISFP: { code: 'ISFP', name: 'Adventurer', group: 'explorers', tagline: 'Gentle creative who lives in the moment.', action: 'paint', actionLabel: 'Adds a splash of colour',
     look: L({ skin: '#8A5A3E', hair: '#1E1A1C', hairStyle: 'curlyLong', outfit: 'vest', top: '#F0B53C', inner: '#F2E7D6', bottom: '#5A4C9C', shoes: '#F4F1EA', extras: ['headphones'], prop: 'palette' }) },
   ESTP: { code: 'ESTP', name: 'Entrepreneur', group: 'explorers', tagline: 'Bold, quick and loves to be where the action is.', action: 'cool', actionLabel: 'Plays it cool',
@@ -190,7 +193,7 @@ export function applyCustom(base: Look, c: Customisation | undefined): Look {
   if (!c) return base
   return {
     ...base,
-    skin: c.skin ?? base.skin,
+    skin: base.skin, // always the shared yellow, even if an older saved pick says otherwise
     hair: c.hair ?? base.hair,
     hat: c.hat ?? base.hat,
     hatColor: c.hatColor ?? base.hatColor,

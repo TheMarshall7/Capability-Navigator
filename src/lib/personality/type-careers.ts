@@ -1,4 +1,4 @@
-// Careers whose working personality is closest to a typical person of each four-letter type.
+// Careers whose working personality is closest to a typical person of each 16-type personality.
 // Two-way closeness (a role that needs lots of people contact suits an outgoing type better
 // than a quiet one, and the other way round), not just "nothing clashes". Pure.
 import { CAREERS, type Career } from '@/lib/assessment/careers'

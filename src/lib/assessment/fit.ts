@@ -8,7 +8,7 @@
 //   best match among the person's top three (1st counts most).
 // - Personality fit: each career gets an expected profile on five traits, derived from
 //   what it needs (capabilities, working style, interests). The person's profile blends
-//   the Big Five and the four-letter type. Too little of a trait the role leans on costs
+//   the Big Five and the 16-type personality. Too little of a trait the role leans on costs
 //   more than too much; outgoing/structured mismatches cost in both directions.
 // - Motivation fit: their ranked values, what they want more and less of, and (lightly)
 //   their Enneagram motivation, each mapped to features of the career.

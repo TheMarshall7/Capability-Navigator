@@ -1,6 +1,6 @@
 'use client'
 // The quick assessment: about 10 minutes, all taps, no typing. A condensed version of every
-// part of the full assessment (four-letter type, Big Five, DISC, Enneagram, Holland interests,
+// part of the full assessment (16-type personality, Big Five, People Style, Enneagram, Interest Code,
 // values, working style, strengths and practical needs), using the same questions and the
 // same scoring. Answers go into the same store as the full assessment and the daily
 // questions, so nothing is ever asked twice and every answer keeps sharpening the results.
@@ -46,7 +46,7 @@ const pairsScreen = (n: number): Screen => {
   const items = [0, 1, 2, 3].flatMap(ax => QUICK_PAIRS.slice(ax * 4 + n * 2, ax * 4 + n * 2 + 2))
   return {
     kind: 'q', id: `p_type_quick${n + 1}`, gridOf: Object.fromEntries(items.map(t => [t.id, TYPE_GRID[t.id]])),
-    q: { ...Q('p_type1'), id: `p_type_quick${n + 1}`, items: items.map(t => ({ id: t.id, label: t.a, b: t.b })), prompt: n ? 'And these? Pick the one more like you.' : 'Which sounds more like you? Pick one from each pair.', help: n ? 'Go with your first instinct.' : 'Neither answer is better. This gives your four-letter type.' },
+    q: { ...Q('p_type1'), id: `p_type_quick${n + 1}`, items: items.map(t => ({ id: t.id, label: t.a, b: t.b })), prompt: n ? 'And these? Pick the one more like you.' : 'Which sounds more like you? Pick one from each pair.', help: n ? 'Go with your first instinct.' : 'Neither answer is better. This gives your 16-type personality.' },
   }
 }
 // 18 Enneagram statements, 2 per type, in two screens
@@ -199,7 +199,7 @@ export default function QuickAssessmentPage() {
 }
 
 function Intro({ already, onStart }: { already: number; onStart: () => void }) {
-  const items = ['Your four-letter type', 'Big Five personality', 'DISC style', 'Enneagram type', 'Holland interest code', 'Careers worth a closer look']
+  const items = ['Your 16-type personality', 'Big Five personality', 'People Style', 'Enneagram type', 'Interest Code', 'Careers worth a closer look']
   return (
     <div className="mx-auto max-w-[760px] px-4 py-8">
       <div className="relative overflow-clip rounded-3xl bg-ink-gradient p-7 text-white sm:p-9">
@@ -240,7 +240,7 @@ function KnownTypes({ answers, onChange }: { answers: Answers; onChange: (id: st
           const q = Q(id)
           return (
             <div key={id}>
-              <div className="mb-2 text-[13.5px] font-semibold text-ink">{id === 'a_mbti' ? 'Four-letter type (Myers-Briggs style)' : id === 'a_disc' ? 'DISC style' : 'Enneagram type'}</div>
+              <div className="mb-2 text-[13.5px] font-semibold text-ink">{id === 'a_mbti' ? '16-type personality (four letters)' : id === 'a_disc' ? 'People Style' : 'Enneagram type'}</div>
               <QuestionInput q={q} value={answers[id]} onChange={v => onChange(id, v)} />
             </div>
           )
@@ -281,7 +281,7 @@ function Results({ answers, local, onFull }: { answers: Answers; local: boolean;
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {code && (
-          <Card title="Your four-letter type" tone="brand">
+          <Card title="Your 16-type personality" tone="brand">
             <div className="flex justify-center"><TypeReveal code={code} caption={r.p?.type?.source === 'self' ? 'The type you told us' : 'From your answers'} /></div>
             {r.p?.type && <div className="mt-4"><AxisTug percents={r.p.type.percents} estimated={r.p.type.source === 'self'} /></div>}
           </Card>
@@ -292,7 +292,7 @@ function Results({ answers, local, onFull }: { answers: Answers; local: boolean;
           </Card>
         )}
         {d && (
-          <Card title={`DISC style · ${d.code} ${d.name}`} colour={DISC_STYLES[d.primary].colour}>
+          <Card title={`People Style · ${d.code} ${d.name}`} colour={DISC_STYLES[d.primary].colour}>
             <DiscCircle scores={d.scores} primary={d.primary} />
           </Card>
         )}
@@ -301,7 +301,7 @@ function Results({ answers, local, onFull }: { answers: Answers; local: boolean;
             <EnneagramWheel type={e.type} wing={e.wing} scores={e.scores.length ? e.scores : undefined} />
           </Card>
         )}
-        <Card title={`Holland interest code · ${r.holland.code}`} tone="brand">
+        <Card title={`Interest Code · ${r.holland.code}`} tone="brand">
           <HollandHex interests={(Object.keys(HOLLAND) as (keyof typeof HOLLAND)[]).map(k => ({ key: k, score: r.interests[k] }))} />
         </Card>
         <Card title="Careers worth a closer look" tone="brand">
@@ -343,7 +343,7 @@ function Results({ answers, local, onFull }: { answers: Answers; local: boolean;
       </motion.div>
 
       {local && <LeadCapture top={r.top.map(m => m.career.title)} />}
-      <p className="mt-4 flex items-start gap-2 text-[12px] text-slate"><Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" /> A career discovery assessment, not a validated psychometric test. Four-letter, DISC-style and Enneagram results are self-assessments, not the official MBTI®, Everything DiSC® or RHETI.</p>
+      <p className="mt-4 flex items-start gap-2 text-[12px] text-slate"><Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" /> A career discovery assessment, not a validated psychometric test. The 16-type personality, People Style and Enneagram results are Youbility’s own self-assessments.</p>
     </div>
   )
 }

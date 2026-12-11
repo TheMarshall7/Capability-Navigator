@@ -9,7 +9,7 @@
 //    It is NOT a Myers-Briggs (MBTI®) result and is never presented as one.
 // 3. Enneagram: original Youbility statements (5 per type), written for this app. Weak
 //    research base, so it is for reflection and coaching only, never career matching.
-// 4. DISC-style: original 28 most/least word groups (see disc.ts). How someone behaves
+// 4. People Style: original 28 most/least word groups (see disc.ts). How someone behaves
 //    with others at work; shapes how advice is given, never which careers are suggested.
 
 import type { Answers, ExampleAnswer } from './questions'
@@ -201,12 +201,12 @@ export function enneagramLabel(r: EnneagramResult): string {
 // ── All together ────────────────────────────────────────────────────────────
 
 export interface PersonalityResults {
-  /** four-letter type from the 60/93 forced-choice pairs (mbti-lab scoring) */
+  /** 16-type personality from the 60/93 forced-choice pairs (mbti-lab scoring) */
   type?: TypeResult | null
   bigFive: TraitScore[] | null
   style: { code: string; letters: LetterResult[] } | null
   enneagram: EnneagramResult | null
-  /** DISC-style: test, entered, or estimated from the Big Five */
+  /** People Style: test, entered, or estimated from the Big Five */
   disc?: DiscResult | null
 }
 

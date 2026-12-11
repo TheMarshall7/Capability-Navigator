@@ -1,6 +1,6 @@
 'use client'
 // A few personality questions a day. They come from the assessment's own question bank
-// (four-letter type pairs, Enneagram and Big Five statements, DISC word groups and the
+// (16-type personality pairs, Enneagram and Big Five statements, People Style word groups and the
 // Holland interest activities) and only ones not yet answered anywhere. Every answer is
 // saved straight into the person's assessment answers, so their results, the AI's notes
 // and their pathway scores update with each one.

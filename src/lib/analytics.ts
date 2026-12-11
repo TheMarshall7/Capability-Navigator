@@ -4,7 +4,7 @@
 // - No names, emails, user ids, typed text or anything else that identifies a person.
 // - A random id per browser tab session only (forgotten when the tab closes), so events
 //   from one visit can be grouped without following anyone across visits.
-// - Optional coarse "segment" fields (four-letter type, Holland code, DISC, country) so
+// - Optional coarse "segment" fields (16-type personality, Interest Code, People Style, country) so
 //   patterns can be compared between groups, e.g. "which careers do INFJs save?".
 // - People can switch it off in Settings; then nothing is sent.
 // Pooled results (never individual events) feed the learning job and anonymous insights.
