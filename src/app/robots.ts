@@ -1,0 +1,17 @@
+import type { MetadataRoute } from 'next'
+import { siteUrl } from '@/lib/site'
+import { PROTECTED_ROUTES } from '@/lib/routes'
+
+/** Search engines may read the public pages; private app pages, APIs and personal links are off limits. */
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: [{
+      userAgent: '*',
+      allow: ['/', '/assessment/quick', '/personalities', '/toolkit', '/transitions'],
+      // the more specific allow ('/assessment/quick') wins over the '/assessment' disallow
+      disallow: ['/api/', '/auth', '/p/', '/endorse/', '/badge/', ...PROTECTED_ROUTES],
+    }],
+    sitemap: `${siteUrl()}/sitemap.xml`,
+    host: siteUrl(),
+  }
+}

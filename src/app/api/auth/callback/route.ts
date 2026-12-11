@@ -5,7 +5,9 @@ import { createClient } from '@/lib/supabase-server'
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/dashboard'
+  // only follow this site's own pages, never another site
+  const asked = searchParams.get('next') ?? ''
+  const next = /^\/(?!\/)[\w\-/?=&%.]*$/.test(asked) ? asked : '/dashboard'
 
   if (code) {
     const supabase = createClient()

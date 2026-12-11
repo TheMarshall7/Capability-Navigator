@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { motion, useScroll, useSpring } from 'framer-motion'
-import { Compass, Drama, KanbanSquare, LayoutDashboard, LayoutGrid, LogOut, Menu, MessageCircle, Settings, Users, X } from 'lucide-react'
+import { Compass, Drama, KanbanSquare, LayoutDashboard, LayoutGrid, LogOut, Menu, MessageCircle, Settings, Sparkles, Users, X } from 'lucide-react'
 import { clsx } from 'clsx'
 import type { User } from '@supabase/supabase-js'
 import type { ReactNode } from 'react'
@@ -108,7 +108,9 @@ export default function Nav() {
     </>
   ) : (
     <>
+      <NavLink href="/assessment/quick" icon={<Sparkles />} onNavigate={closeMenu}>Career test</NavLink>
       <NavLink href="/personalities" icon={<Drama />} onNavigate={closeMenu}>Characters</NavLink>
+      <NavLink href="/toolkit" icon={<LayoutGrid />} onNavigate={closeMenu}>Toolkit</NavLink>
       <NavLink href="/transitions" icon={<Users />} onNavigate={closeMenu}>Transition stories</NavLink>
       <div className="flex flex-col lg:flex-row gap-2 w-full lg:w-auto px-3 lg:px-0 lg:ml-2">
         <button

@@ -19,6 +19,8 @@ export default function AuthPage() {
   const [error, setError] = useState('')
   const [confirmed, setConfirmed] = useState(false)
   const router = useRouter()
+  // where to go after signing in (e.g. a toolkit page's "Try it"); only this site's own pages
+  const nextPath = () => { try { const n = new URLSearchParams(window.location.search).get('next') || ''; return /^\/(?!\/)[\w\-/?=&%.]*$/.test(n) ? n : '/dashboard' } catch { return '/dashboard' } }
   const supabase = createClient()
   // Carry over the name and email left on the quick start (same device only)
   useEffect(() => {
@@ -40,7 +42,7 @@ export default function AuthPage() {
           email, password,
           options: {
             data: { name },
-            emailRedirectTo: `${window.location.origin}/api/auth/callback`,
+            emailRedirectTo: `${window.location.origin}/api/auth/callback${nextPath() !== '/dashboard' ? `?next=${encodeURIComponent(nextPath())}` : ''}`,
           },
         })
         if (signUpError) throw signUpError
@@ -48,14 +50,14 @@ export default function AuthPage() {
         // If email confirmation is disabled in Supabase dashboard, session is
         // returned immediately. Otherwise show the "check your email" screen.
         if (data.session) {
-          router.push('/dashboard')
+          router.push(nextPath())
         } else {
           setConfirmed(true)
         }
       } else {
         const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
         if (signInError) throw signInError
-        router.push('/dashboard')
+        router.push(nextPath())
       }
     } catch (err: any) {
       setError(err.message || 'Something went wrong. Please try again.')
