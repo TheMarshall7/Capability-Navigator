@@ -24,6 +24,8 @@ export interface Character3DProps {
   baseYaw?: number
   /** reduced motion: one still pose, no animation loop */
   still?: boolean
+  /** keep the drawing buffer so the picture can be copied (share card) */
+  preserve?: boolean
   /** seed so a row of characters doesn't blink in sync */
   seed?: number
   className?: string
@@ -33,7 +35,7 @@ export default function Character3D(p: Character3DProps) {
   return (
     <Canvas className={p.className} dpr={[1, 2]} frameloop={p.still ? 'demand' : 'always'}
       camera={{ position: [0, 1.1, 4.75], fov: 26 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'low-power', toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 0.95 }}
+      gl={{ antialias: true, alpha: true, powerPreference: 'low-power', preserveDrawingBuffer: !!p.preserve, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 0.95 }}
       style={{ touchAction: 'pan-y' }}>
       <LookAt y={1.03} />
       <hemisphereLight args={['#ffffff', '#d9cdf2', 0.95]} />

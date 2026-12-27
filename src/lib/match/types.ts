@@ -1,19 +1,18 @@
-// Shared (client + server) types and scoring for the Youbility match engine.
-// The AI rates each part with a reason; the app does the arithmetic, so every
-// number on screen can be explained and re-checked by the user.
+// Shared (client + server) types for the Youbility match engine.
+// There is ONE engine (lib/assessment/scoring.ts: weights + combineFactors). The AI only finds and
+// quotes evidence; fixed rules decide what counts and do all the arithmetic. People see a band and
+// the evidence, never a percentage.
 
-export type ComponentKey = 'skills' | 'experience' | 'qualifications' | 'fit'
+import type { MatchBand } from './band'
+import type { Coverage } from './evidence'
 
-export const WEIGHTS: Record<ComponentKey, { label: string; weight: number; help: string }> = {
-  skills: { label: 'Skills you already have', weight: 0.35, help: 'How many of the role’s core skills (from the official ESCO list) your experience shows.' },
-  experience: { label: 'Relevant experience', weight: 0.3, help: 'How closely what you actually did matches the day-to-day work, regardless of job titles.' },
-  qualifications: { label: 'Qualifications', weight: 0.15, help: 'Whether formal requirements are met, or can be bridged with equivalent experience.' },
-  fit: { label: 'Fit with who you are', weight: 0.2, help: 'Half from your assessment (Interest Code, working style, personality and values, scored by fixed rules), half from your goals and constraints in your memory.' },
-}
-
+/** One part of the comparison, from the single set of weights. score null = we did not have the information. */
 export interface MatchComponent {
-  key: ComponentKey
-  score: number
+  key: string
+  label: string
+  /** share of the comparison this part carries (before unknown parts are left out) */
+  weight: number
+  score: number | null
   reason: string
 }
 
@@ -23,6 +22,8 @@ export interface EvidenceLine {
   /** what the role needs */
   role: string
   strength: 'strong' | 'partial' | 'gap'
+  /** whether the "you" wording was found in the person's own CV, answers or memory */
+  verified?: boolean
 }
 
 export type CostBand = 'none' | 'low' | 'medium' | 'high'
@@ -43,8 +44,14 @@ export interface Distance {
 export interface PathwayMatch {
   pathwayId: string
   title: string
+  /** INTERNAL ordering value only (0-100). Never show it as a percentage: show `band`. */
   fit: number
   previousFit: number
+  band: MatchBand
+  /** how many of the comparison parts had real information */
+  assessed: number
+  /** requirement counts from the evidence */
+  requirements: Coverage
   components: MatchComponent[]
   evidence: EvidenceLine[]
   distance: Distance
@@ -60,10 +67,6 @@ export interface MatchReport {
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)))
-
-export function fitScore(components: MatchComponent[]): number {
-  return clamp(components.reduce((sum, c) => sum + c.score * (WEIGHTS[c.key]?.weight ?? 0), 0))
-}
 
 const COST_VALUE: Record<CostBand, number> = { none: 0, low: 25, medium: 60, high: 100 }
 export const COST_LABEL: Record<CostBand, string> = { none: 'Free', low: 'Low cost', medium: 'Some cost', high: 'Significant cost' }
@@ -88,8 +91,7 @@ export function distanceScore(d: Omit<Distance, 'score' | 'label' | 'parts'>): P
   }
 }
 
-export const DISTANCE_METHOD = 'Distance = 35% skills to build + 30% time to job-ready + 20% pay drop + 15% retraining cost.'
-export const FIT_METHOD = 'Match = 40% skills + 30% relevant experience + 15% qualifications + 15% fit with what you want.'
+export const DISTANCE_METHOD = 'Distance = 35% skills to build + 30% time to prepare + 20% pay drop + 15% retraining cost. Time, cost and pay change are estimates, not guarantees.'
 
 // ── Job-ready check (#20): computed from real activity in the app ───────────
 
@@ -106,7 +108,7 @@ export interface ReadinessSignals {
 
 export function readiness(s: ReadinessSignals) {
   const items = [
-    { key: 'fit', label: 'Strong match (60%+)', done: s.fit >= 60, weight: 25, href: '/pathways' },
+    { key: 'fit', label: 'Good overlap with this role', done: s.fit >= 60, weight: 25, href: '/pathways' },
     { key: 'stories', label: '3+ STAR stories ready', done: s.stories >= 3, weight: 15, href: '/stories' },
     { key: 'cv', label: 'CV tailored to this role', done: s.hasCv, weight: 15, href: '/cv-builder' },
     { key: 'practice', label: 'Practice score 70+', done: (s.practiceAvg ?? 0) >= 70, weight: 15, href: '/practice' },
@@ -115,6 +117,6 @@ export function readiness(s: ReadinessSignals) {
     { key: 'apps', label: 'Applying (1+ application)', done: s.applications > 0, weight: 10, href: '/jobs' },
   ]
   const score = items.reduce((a, i) => a + (i.done ? i.weight : 0), 0)
-  const label = score >= 80 ? 'Job-ready' : score >= 55 ? 'Nearly there' : score >= 30 ? 'Building up' : 'Getting started'
+  const label = score >= 80 ? 'Well prepared' : score >= 55 ? 'Nearly there' : score >= 30 ? 'Building up' : 'Getting started'
   return { score, label, items }
 }

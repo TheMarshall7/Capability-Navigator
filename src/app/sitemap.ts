@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { siteUrl } from '@/lib/site'
 import { ALL_TYPES } from '@/lib/personality/characters'
+import { PERSONALITY_TYPES_ENABLED } from '@/lib/personality/enabled'
 import { TOOLKIT_PAGES } from '@/lib/toolkit-pages'
 
 /** Every public page, so search engines can find them. Private app pages are left out. */
@@ -12,8 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     page('/', 1, 'weekly'),
     page('/assessment/quick', 0.9),
-    page('/personalities', 0.9),
-    ...ALL_TYPES.map(t => page(`/personalities/${t.toLowerCase()}`, 0.8, 'monthly')),
+    ...(PERSONALITY_TYPES_ENABLED ? [page('/personalities', 0.9), ...ALL_TYPES.map(t => page(`/personalities/${t.toLowerCase()}`, 0.8, 'monthly'))] : []),
     page('/toolkit', 0.8),
     ...TOOLKIT_PAGES.map(t => page(`/toolkit/${t.slug}`, 0.6, 'monthly')),
     page('/transitions', 0.6),

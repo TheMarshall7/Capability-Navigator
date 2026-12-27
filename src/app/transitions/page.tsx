@@ -9,7 +9,6 @@ import {
   getTransitionStats,
   getStatForRolePair,
 } from '@/lib/transitions'
-import { EXAMPLE_TRANSITIONS } from '@/lib/example-transitions'
 import TransitionFilters from '@/components/transitions/TransitionFilters'
 import TransitionStoryCard from '@/components/transitions/TransitionStoryCard'
 
@@ -41,9 +40,9 @@ export default async function TransitionsPage({ searchParams }: PageProps) {
   const showStatsBanner = pairStat != null && pairStat.transition_count >= 3
   const medianMonths = pairStat?.median_months != null ? Math.round(pairStat.median_months) : null
 
+  // Only real, opted-in moves are shown: no example or placeholder stories.
   const noPublicData = transitions.length === 0 && !hasFilters
-  const showExamples = noPublicData
-  const displayTransitions = showExamples ? EXAMPLE_TRANSITIONS : transitions
+  const displayTransitions = transitions
   const filteredEmpty = hasFilters && transitions.length === 0
 
   return (
@@ -73,16 +72,19 @@ export default async function TransitionsPage({ searchParams }: PageProps) {
         </div>
       )}
 
-      {showExamples && (
-        <div className="mb-6 px-5 py-4 rounded-xl bg-yb-50 border border-[#E07A5F30]">
-          <div className="text-xs font-bold tracking-widest text-yb-600 mb-1">EXAMPLE TRANSITIONS</div>
-          <p className="text-sm text-yb-slate leading-relaxed">
-            Real user stories appear here as people log their moves.
+      {noPublicData ? (
+        <div className="text-center py-16 px-6">
+          <p className="text-yb-slate mb-6 leading-relaxed max-w-md mx-auto">
+            No transition stories have been shared yet. When people choose to share their move, it will appear here.
           </p>
+          <Link
+            href={user ? '/outcome' : '/auth'}
+            className="inline-flex px-6 py-3 bg-yb-600 text-white rounded-xl text-sm font-semibold no-underline hover:bg-yb-700 transition-colors"
+          >
+            {user ? 'Log your outcome →' : 'Sign up and log your move →'}
+          </Link>
         </div>
-      )}
-
-      {filteredEmpty ? (
+      ) : filteredEmpty ? (
         <div className="text-center py-16 px-6">
           <p className="text-yb-slate mb-6 leading-relaxed max-w-md mx-auto">
             No one has logged this exact move yet. Be the first.

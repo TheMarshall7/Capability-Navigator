@@ -4,6 +4,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { getGeminiClient, getGeminiModel } from '@/lib/gemini-client'
 import { callGeminiJson, geminiJsonFailureMessage } from '@/lib/gemini-json'
 import { loadBrainDigest } from '@/lib/brain'
+import { reportError as raiseAlert } from '@/lib/report-error'
 import {
   CV_BUILDER_CORE_PROMPT,
   CV_BUILDER_LETTER_PROMPT,
@@ -638,6 +639,7 @@ You may use achievements and STAR stories above as CV evidence when they fit the
 
     if (upsertError) {
       console.error('[cv-builder] Upsert failed:', upsertError)
+      await raiseAlert('saving a CV')
       const isMissingTable = upsertError.code === '42P01' || upsertError.message?.includes('cv_drafts')
       return NextResponse.json({
         draft,

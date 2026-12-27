@@ -6,7 +6,9 @@ import { aiJson, contextBlock, getUserContext, baseSystem, type UserContext } fr
 import { escoSkillsForRole } from '@/lib/grounding'
 import { QUALITY_RUBRIC } from '@/lib/ai/quality'
 import { careerForTitle } from '@/lib/assessment/career-pay'
-import { combineDims, constraintsFrom, preMatch, selfProfile } from '@/lib/assessment/scoring'
+import { combineDims, constraintsFrom, finalScore, preMatch, selfProfile, MATCH_FACTORS, MATCH_WEIGHTS, matchWeight, type MatchFactor } from '@/lib/assessment/scoring'
+import { bandOf } from './band'
+import { checkEvidence, coverageOf, type RawEvidence } from './evidence'
 import type { AssessmentRecord } from '@/lib/assessment/report-types'
 import { assessmentFingerprint } from '@/lib/assessment/digest'
 import { personalAdjust, type SignalsRecord } from '@/lib/assessment/learning'
@@ -14,7 +16,7 @@ import { loadModel } from '@/lib/assessment/model-server'
 import { CAREERS } from '@/lib/assessment/careers'
 
 const CAREER_BY_ID = new Map(CAREERS.map(c => [c.id, c]))
-import { distanceScore, fitScore, type ComponentKey, type CostBand, type MatchReport, type PathwayMatch } from './types'
+import { distanceScore, type CostBand, type MatchComponent, type MatchReport, type PathwayMatch } from './types'
 
 export interface PathwayRow {
   id: string
@@ -67,7 +69,6 @@ export async function loadReport(supabase: SupabaseClient, userId: string) {
 
 const S = { type: 'string' }
 const N = { type: 'number' }
-const comp = { type: 'object', properties: { score: N, reason: S }, required: ['score', 'reason'], additionalProperties: false }
 const SCHEMA = {
   type: 'object',
   additionalProperties: false,
@@ -78,10 +79,9 @@ const SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['index', 'skills', 'experience', 'qualifications', 'fit', 'evidence', 'skillsGap', 'monthsLow', 'monthsHigh', 'costBand', 'costNote', 'payChangePct', 'payNote', 'summary'],
+        required: ['index', 'evidence', 'skillsGap', 'monthsLow', 'monthsHigh', 'costBand', 'costNote', 'payChangePct', 'payNote', 'summary'],
         properties: {
           index: N,
-          skills: comp, experience: comp, qualifications: comp, fit: comp,
           evidence: {
             type: 'array',
             items: { type: 'object', additionalProperties: false, required: ['you', 'role', 'strength'], properties: { you: S, role: S, strength: { type: 'string', enum: ['strong', 'partial', 'gap'] } } },
@@ -99,21 +99,15 @@ const SCHEMA = {
   },
 }
 
-const SYSTEM_TASK = `TASK, explainable career matching.
-For each numbered pathway, score how well THIS person matches it and SHOW THE EVIDENCE. Judge by what they actually did (responsibilities, results), never by job titles.
+const SYSTEM_TASK = `TASK, explainable career comparison.
+For each numbered pathway, compare what THIS person has actually done with what the role needs, and SHOW THE EVIDENCE. Judge by what they actually did (responsibilities, results), never by job titles. You do NOT give a score, a percentage or a probability: the app works those out from your evidence with fixed rules. Personality types and tests are never evidence.
 For each pathway return:
-- skills / experience / qualifications / fit: score 0-100 each with a one-sentence reason naming specifics.
-  skills = share of the role's core skills (use the OFFICIAL SKILLS list when given) their experience demonstrates.
-  experience = how close their real day-to-day work is to this role's day-to-day work.
-  qualifications = 100 if no formal requirement or already met; lower if a credential is usually REQUIRED (not just preferred) and missing.
-  fit = match with their values, energy, constraints and goals from memory, AND with their Career Discovery Assessment when given: roles whose Interest Code shares their top letters, and whose working conditions suit their measured working style, fit better; say which in the reason (50 if nothing is known). Measured personality (Big Five traits and the 16-type personality test) may inform fit (e.g. a very reserved person and a role that is all cold-calling). Enneagram results and self-reported 16-type personality types must NOT change any score.
-- evidence: 4-6 lines. "you" = something they actually did, quoted or closely paraphrased from their CV, answers or memory (never invented), written as an action without starting with "You" (e.g. "Taught audio production classes at Western University"). "role" = the matching requirement of the role. strength = strong / partial / gap. Include at least one "gap" line if any real gap exists.
+- evidence: 5-8 lines covering the role's core skills (use the OFFICIAL SKILLS list when given), its day-to-day work, and any qualification that is REQUIRED (not just preferred). "you" = something they actually did, quoted or closely paraphrased from their CV, answers or memory (never invented; the app checks that your wording can be found in their own text, and discards lines it cannot find), written as an action without starting with "You" (e.g. "Taught audio production classes at Western University"). For a gap, "you" says what is missing. "role" = the matching requirement of the role. strength = strong / partial / gap. Include at least one "gap" line if any real gap exists.
 - skillsGap: the specific skills still to build (0-6 short items).
-- monthsLow/monthsHigh: realistic months until job-ready if they work on it part-time.
+- monthsLow/monthsHigh: your rough estimate of months to prepare for applying if they work on it part-time. It is an estimate, not a promise.
 - costBand + costNote: retraining cost (none/low/medium/high) with what it is for, e.g. "Optional £300 certificate".
 - payChangePct: typical change from their current/most recent pay to entry pay in this role, as a whole-number percent (negative = pay cut). null if their pay is unknown. payNote: one line, labelled "estimate" unless live data was given.
-- summary: one plain-English sentence: the honest verdict.
-Be calibrated: most career changers score 35-75. Do not inflate.`
+- summary: one plain-English sentence: the honest verdict, built only from the evidence. No percentages, no promises about getting hired, pay or success.`
 
 /**
  * Deterministic person fit for each pathway that maps to a library career: interests

@@ -18,6 +18,7 @@ import { useUserBasics } from '@/lib/use-user-basics'
 import { useItems } from '@/lib/use-items'
 import { dayKey, useDaily } from '@/lib/daily'
 import { isProtected } from '@/lib/routes'
+import { PERSONALITY_TYPES_ENABLED } from '@/lib/personality/enabled'
 
 const SEEN_KEY = 'yb-welcome-day'
 const SKIP_ROUTES = ['/generating', '/questionnaire', '/assessment']
@@ -94,7 +95,7 @@ function Welcome({ onClose }: { onClose: (href?: string) => void }) {
   const nextHref = useRef<string | undefined>(undefined)
 
   const ready = basics.ready && !daily.loading && !prefs.loading
-  const showCharacter = prefs.items[0]?.data.showCharacter === true && !!me.def && !!me.look
+  const showCharacter = PERSONALITY_TYPES_ENABLED && prefs.items[0]?.data.showCharacter === true && !!me.def && !!me.look
   const goal = basics.topPathway || ''
   const overlap = basics.pathways[0]?.overlap ?? 0
   const prevOverlap = daily.record?.lastOverlap
@@ -196,7 +197,7 @@ function Welcome({ onClose }: { onClose: (href?: string) => void }) {
                 </div>
               </div>
 
-              <div className="mt-6 grid gap-4 md:grid-cols-[1fr_1.25fr]">
+              <div className={PERSONALITY_TYPES_ENABLED ? "mt-6 grid gap-4 md:grid-cols-[1fr_1.25fr]" : "mt-6 grid gap-4"}>
                 {/* left: becoming + streak */}
                 <div className="grid content-start gap-3">
                   <motion.div className="rounded-2xl bg-white/[0.1] p-4 ring-1 ring-white/20" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={t(0.85)}>
@@ -238,10 +239,10 @@ function Welcome({ onClose }: { onClose: (href?: string) => void }) {
                   </motion.div>
                 </div>
 
-                {/* right: today's personality questions */}
-                <motion.div className="rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={t(1.15)}>
+                {/* right: today's personality questions (archived with the 16 types) */}
+                {PERSONALITY_TYPES_ENABLED && <motion.div className="rounded-2xl bg-white/[0.07] p-4 ring-1 ring-white/15" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={t(1.15)}>
                   <DailyQuestions tone="dark" />
-                </motion.div>
+                </motion.div>}
               </div>
 
               <motion.div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={t(1.35)}>

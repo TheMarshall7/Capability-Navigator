@@ -20,7 +20,7 @@ const PAGE_INTRO: TourStep[] = [
 const EXTRAS: { prefix: string; steps: TourStep[] }[] = [
   { prefix: '/assessment/report', steps: [] },
   { prefix: '/assessment', steps: [
-    { target: '[data-tour="assessment-start"]', title: 'Start when you’re ready', body: 'It takes 20 to 30 minutes, but it saves after every answer. Stop any time and continue later from your dashboard.' },
+    { target: '[data-tour="assessment-start"]', title: 'Start when you’re ready', body: 'It takes 30 to 40 minutes, but it saves after every answer. Stop any time and continue later from your dashboard.' },
   ] },
   { prefix: '/discover', steps: [
     { target: '[data-tour="discover-did"]', title: 'Check what you did', body: 'These are the real things you did, written without job titles. Edit any line, delete what’s wrong, add anything missing.' },

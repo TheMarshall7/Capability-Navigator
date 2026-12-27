@@ -3,17 +3,18 @@ import { CHARACTERS, ALL_TYPES, GROUPS, isTypeCode, type TypeCode } from '@/lib/
 import { TYPE_PROFILES } from '@/lib/personality/type-profiles'
 import { careersForType } from '@/lib/personality/type-careers'
 import { jsonLd, siteUrl } from '@/lib/site'
+import { PERSONALITY_TYPES_ENABLED } from '@/lib/personality/enabled'
 
 /** only the 16 real types exist: anything else is a proper 404 */
 export const dynamicParams = false
 
 export function generateStaticParams() {
-  return ALL_TYPES.map(t => ({ code: t.toLowerCase() }))
+  return PERSONALITY_TYPES_ENABLED ? ALL_TYPES.map(t => ({ code: t.toLowerCase() })) : [] // archived: no pages are built
 }
 
 export function generateMetadata({ params }: { params: { code: string } }): Metadata {
   const code = params.code.toUpperCase()
-  if (!isTypeCode(code)) return {}
+  if (!PERSONALITY_TYPES_ENABLED || !isTypeCode(code)) return {}
   const c = CHARACTERS[code], p = TYPE_PROFILES[code]
   const top = careersForType(code, 3).map(x => x.career.title).join(', ')
   const title = `${code} personality: the ${c.name} at work, strengths and careers | Youbility`
@@ -30,7 +31,7 @@ export function generateMetadata({ params }: { params: { code: string } }): Meta
 
 export default function Layout({ children, params }: { children: React.ReactNode; params: { code: string } }) {
   const code = params.code.toUpperCase()
-  if (!isTypeCode(code)) return children
+  if (!PERSONALITY_TYPES_ENABLED || !isTypeCode(code)) return children
   const t = code as TypeCode
   const c = CHARACTERS[t], p = TYPE_PROFILES[t], g = GROUPS[c.group]
   const url = `${siteUrl()}/personalities/${params.code.toLowerCase()}`

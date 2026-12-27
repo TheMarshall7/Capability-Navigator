@@ -2,6 +2,7 @@ import 'server-only'
 import { ThinkingLevel } from '@google/genai'
 import { getGeminiModelCandidates } from '@/lib/gemini-client'
 import { recordAiCall } from '@/lib/ai-usage'
+import { reportError } from '@/lib/report-error'
 
 /** Parse JSON from Gemini — handles fences and leading/trailing prose. */
 export function parseGeminiJsonContent(content: string): unknown {
@@ -198,7 +199,14 @@ function tryParse<T>(
 let proBlockedUntil = 0
 const PRO_COOLDOWN_MS = 30 * 60 * 1000
 
-export async function callGeminiJson<T>(
+/** Asks the AI for JSON, and raises an alert when every attempt fails. */
+export async function callGeminiJson<T>(...args: Parameters<typeof runGeminiJson<T>>): Promise<GeminiJsonResult<T>> {
+  const result = await runGeminiJson<T>(...args)
+  if (!result.ok) await reportError('AI generation', result.failure)
+  return result
+}
+
+async function runGeminiJson<T>(
   client: import('@google/genai').GoogleGenAI,
   _model: string,
   config: GeminiJsonConfig,

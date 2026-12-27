@@ -13,6 +13,7 @@ import { PageGuide } from '@/components/motion/PageGuide'
 import { ProfileCharacter } from '@/components/personality/ProfileCharacter'
 import { CapabilityProof, EvidenceProvider, EvidenceSummary } from '@/components/evidence/Evidence'
 import { ArrowRight, Brain, Compass, Eye, Quote, RefreshCw, Share2, Sparkles, Workflow } from 'lucide-react'
+import { PERSONALITY_TYPES_ENABLED } from '@/lib/personality/enabled'
 
 export default async function ProfilePage() {
   const supabase = createClient()
@@ -96,7 +97,7 @@ export default async function ProfilePage() {
               ))}
             </div>
           </div>
-          <div className="mx-auto flex-shrink-0 sm:mx-0"><ProfileCharacter /></div>
+          {PERSONALITY_TYPES_ENABLED && <div className="mx-auto flex-shrink-0 sm:mx-0"><ProfileCharacter /></div>}
           </div>
         </div>
       </Reveal>

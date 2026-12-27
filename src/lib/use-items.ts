@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase-browser'
+import { SAVE_FAILED } from '@/lib/track-error'
 
 export interface Item<T> {
   id: string
@@ -48,6 +49,8 @@ const syncEvent = (kind: string) => `yb-items-sync:${kind}`
 function broadcast<T>(kind: string, msg: Sync<T>) {
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(syncEvent(kind), { detail: msg }))
 }
+
+const saveFailed = () => window.dispatchEvent(new Event(SAVE_FAILED))
 
 const uid = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -126,6 +129,7 @@ export function useItems<T extends object>(kind: string) {
           broadcast(kind, { op: 'upsert', item: row as Item<T>, from: self })
           return row as Item<T>
         }
+        saveFailed() // kept for this visit only: say so rather than lose it quietly
       }
       const item: Item<T> = { id: uid(), kind, data, created_at: now, updated_at: now }
       setItems(prev => {
@@ -155,7 +159,8 @@ export function useItems<T extends object>(kind: string) {
       itemsRef.current = itemsRef.current.map(it => (it.id === id ? { ...it, data: merged, updated_at: now } : it))
       broadcast(kind, { op: 'upsert', item: { ...current, data: merged, updated_at: now }, from: self })
       if (mode === 'cloud') {
-        await supabase.from('user_items').update({ data: merged, updated_at: now }).eq('id', id)
+        const { error } = await supabase.from('user_items').update({ data: merged, updated_at: now }).eq('id', id)
+        if (error) saveFailed()
       }
     },
     [kind, mode, supabase, self],
@@ -169,7 +174,10 @@ export function useItems<T extends object>(kind: string) {
         return next
       })
       broadcast(kind, { op: 'remove', id, from: self })
-      if (mode === 'cloud') await supabase.from('user_items').delete().eq('id', id)
+      if (mode === 'cloud') {
+        const { error } = await supabase.from('user_items').delete().eq('id', id)
+        if (error) saveFailed()
+      }
     },
     [kind, mode, supabase, self],
   )

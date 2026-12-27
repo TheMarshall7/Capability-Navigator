@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase-server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
+import { reportError } from '@/lib/report-error'
 
 export async function DELETE() {
   try {
@@ -44,6 +45,7 @@ export async function DELETE() {
       const { error: deleteError } = await admin.auth.admin.deleteUser(user.id)
       if (deleteError) {
         console.error('[delete-account] Auth delete failed:', deleteError)
+        await reportError('deleting an account')
         // Still return success — public data is gone, auth record will be orphaned
         // but can be cleaned up manually via Supabase dashboard
       }

@@ -10,6 +10,7 @@ import type { CareerRec, ProfileResults } from './report-types'
 import { ENNEAGRAM_TYPES, enneagramLabel, personality as measurePersonality } from './personality'
 import { CAREERS } from './careers'
 import { dismissedIds, personalAdjust, type CareerSignal } from './learning'
+import { checkEvidence, coverageOf, type RawEvidence } from '@/lib/match/evidence'
 
 const CAREER_BY_ID = new Map(CAREERS.map(c => [c.id, c]))
 import { discLabel } from './disc'
@@ -169,14 +170,14 @@ Use their exact numbers when they gave them. Plain English.`,
 // ── Careers ──────────────────────────────────────────────────────────────────
 
 const CAREER_SCHEMA = obj({
-  experience: obj({ score: { type: 'number' }, reason: S }, ['score', 'reason']),
+  evidence: { type: 'array', items: obj({ you: S, role: S, strength: { type: 'string', enum: ['strong', 'partial', 'gap'] } }, ['you', 'role', 'strength']) },
   why: S,
   have: SA,
   develop: { type: 'array', items: obj({ skill: S, kind: { type: 'string', enum: ['quick', 'formal'] } }, ['skill', 'kind']) },
   mandatory: S,
   entry: S,
   d30: SA, d60: SA, d90: SA,
-}, ['experience', 'why', 'have', 'develop', 'mandatory', 'entry', 'd30', 'd60', 'd90'])
+}, ['evidence', 'why', 'have', 'develop', 'mandatory', 'entry', 'd30', 'd60', 'd90'])
 
 export async function buildCareers(answers: Answers, dims: DimResult[], capabilities: string[], ctx: UserContext, signals: CareerSignal[] = []): Promise<{ ok: true; careers: CareerRec[] } | { ok: false; error: string }> {
   const self = selfProfile(answers)
@@ -197,7 +198,7 @@ export async function buildCareers(answers: Answers, dims: DimResult[], capabili
       `${baseSystem(k.country === 'Other' ? undefined : k.country)}
 
 TASK: explain one career recommendation from a Career Discovery Assessment. Interpret their real evidence; never invent qualifications, salaries, demand or employment chances.
-- experience.score 0-100: how much of this role's day-to-day work their actual experience already demonstrates (calibrated: most career changers 30-70). reason: one specific sentence.
+- evidence: 4-6 lines comparing what the role needs with what they actually did. "you" = something they did, quoted or closely paraphrased from WHAT THEY DID, CAPABILITIES FOUND or the CV below (never invented; for a gap, say what is missing). "role" = the matching requirement of the role. strength = strong / partial / gap. Include at least one gap if any real gap exists. Do NOT give a score: the app works the numbers out.
 - why: 2 sentences: how THEIR experience (name it) translates into this role.
 - have: 3-5 capabilities they already have that the role needs, in plain words.
 - develop: 3-5 gaps; kind "quick" if learnable in weeks (short course, practice), "formal" if it needs a qualification or long training.
@@ -205,7 +206,7 @@ TASK: explain one career recommendation from a Career Discovery Assessment. Inte
 - entry: one realistic entry route for them.
 - d30, d60, d90: 3 concrete actions each for days 1-30, 31-60, 61-90, adapted to their constraints (if they must keep their income, plan around their current job; if they can study, include it).`,
       `CAREER: ${m.career.title} (${m.career.industry}). Typical route: ${m.career.entry}${esco?.essential.length ? `\nOFFICIAL SKILLS (ESCO "${esco.occupation}"): ${esco.essential.slice(0, 15).join('; ')}` : ''}\n\n${plight}\n\n${evidenceText}`,
-      raw => (raw && typeof raw === 'object' && (raw as Record<string, unknown>).experience ? (raw as Record<string, unknown>) : null),
+      raw => (raw && typeof raw === 'object' && Array.isArray((raw as Record<string, unknown>).evidence) ? (raw as Record<string, unknown>) : null),
       { tier: 'fast', responseSchema: CAREER_SCHEMA, temperature: 0.3, maxOutputTokens: 2500, timeoutMs: 22_000, totalTimeoutMs: 40_000, maxAttempts: 2 },
     )
     return { m, r: r.ok ? r.data : null, esco }
@@ -214,15 +215,22 @@ TASK: explain one career recommendation from a Career Discovery Assessment. Inte
   const str = (v: unknown) => (typeof v === 'string' ? v : '')
   const arr = (v: unknown) => (Array.isArray(v) ? v.map(str).filter(Boolean) : [])
   const recs: CareerRec[] = scored.filter(s => s.r).map(({ m, r, esco }) => {
-    const exp = (r!.experience ?? {}) as Record<string, unknown>
-    const experience = Math.max(0, Math.min(100, Math.round(Number(exp.score) || 0)))
+    // The AI quotes evidence; fixed rules decide what counts (it must be findable in their own text)
+    const rawEv = (Array.isArray(r!.evidence) ? (r!.evidence as Record<string, unknown>[]) : [])
+      .map(e => ({ you: str(e.you), role: str(e.role), strength: (['strong', 'partial', 'gap'].includes(str(e.strength)) ? str(e.strength) : 'partial') as RawEvidence['strength'] }))
+      .filter(e => e.you && e.role).slice(0, 7)
+    const checked = checkEvidence(rawEv, evidenceText)
+    const cov = coverageOf(checked)
+    const experience = cov.score ?? 0
+    const unknown = [...m.unknown, ...(cov.score == null ? ['experience' as MatchFactor] : [])]
     const factors = { ...m.factors, experience } as Record<MatchFactor, number>
     const adj = adjustOf.get(m.career.id)
-    const score = Math.max(0, Math.min(100, finalScore(factors) + (adj?.delta ?? 0)))
+    const score = Math.max(0, Math.min(100, finalScore(factors, unknown) + (adj?.delta ?? 0)))
     return {
       ...(adj?.delta ? { adjust: adj } : {}),
       id: m.career.id, title: m.career.title, industry: m.career.industry, score, factors,
-      notes: { ...m.notes, experience: str(exp.reason) },
+      unknown, evidence: checked,
+      notes: { ...m.notes, experience: cov.score == null ? 'Not enough examples from your experience to compare yet.' : `${cov.strong} requirement${cov.strong === 1 ? '' : 's'} clearly shown, ${cov.partial} partly shown, ${cov.gap} not shown${cov.unverified ? `, ${cov.unverified} we could not find in your own words` : ''} (of ${cov.total} compared).` },
       why: str(r!.why), have: arr(r!.have).slice(0, 5),
       develop: (Array.isArray(r!.develop) ? r!.develop : []).map(d => ({ skill: str((d as Record<string, unknown>).skill), kind: (str((d as Record<string, unknown>).kind) === 'formal' ? 'formal' : 'quick') as 'quick' })).filter(d => d.skill).slice(0, 5),
       mandatory: m.career.regulated ? str(r!.mandatory) || 'A formal qualification or licence is usually required.' : str(r!.mandatory),

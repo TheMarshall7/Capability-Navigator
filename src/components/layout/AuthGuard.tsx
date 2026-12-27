@@ -2,7 +2,7 @@
 import { useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
-import { isProtected as isProtectedRoute } from '@/lib/routes'
+import { needsSignIn } from '@/lib/routes'
 
 
 export default function AuthGuard() {
@@ -19,8 +19,7 @@ export default function AuthGuard() {
       return
     }
 
-    const isProtected = isProtectedRoute(pathname)
-    if (!isProtected) return
+    if (!needsSignIn(pathname)) return
 
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) router.replace('/auth')

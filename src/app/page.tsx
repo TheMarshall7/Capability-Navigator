@@ -5,11 +5,9 @@ import HeroVisual from './_components/HeroVisual'
 import { Logo } from '@/components/brand/Logo'
 import { CountUp, Reveal, Stagger, StaggerItem } from '@/components/motion'
 
-const BecomeSection = dynamic(() => import('./_components/BecomeSection'))
 const SalaryBridgeSection = dynamic(() => import('./_components/SalaryBridgeSection'))
 const TransitionsTeaserSection = dynamic(() => import('./_components/TransitionsTeaserSection'))
 const OutcomesSection = dynamic(() => import('./_components/OutcomesSection'))
-const PersonalitySection = dynamic(() => import('./_components/PersonalitySection'), { ssr: false })
 
 const STEPS = [
   { icon: Upload, t: 'Upload your CV', d: 'PDF, Word or pasted text. We pull out what matters in seconds.' },
@@ -38,12 +36,12 @@ export default function HomePage() {
             </Reveal>
             <Reveal delay={0.15}>
               <div className="mt-8 flex flex-wrap justify-center gap-3 xl:justify-start">
-                <Link href="/auth" className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-yb-500 to-yb-600 px-7 py-4 text-[16px] font-semibold text-white no-underline shadow-[0_10px_24px_-10px_rgb(var(--yb-600)/.8)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-12px_rgb(var(--yb-600)/.8)]">
-                  Discover my abilities
+                <Link href="/assessment/quick" className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-yb-500 to-yb-600 px-7 py-4 text-[16px] font-semibold text-white no-underline shadow-[0_10px_24px_-10px_rgb(var(--yb-600)/.8)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-12px_rgb(var(--yb-600)/.8)]">
+                  Start the 10-minute quiz
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
-                <Link href="/assessment/quick" className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-7 py-4 text-[16px] font-semibold text-ink no-underline transition-colors hover:border-brand-200 hover:text-brand-700">
-                  Find my type in 10 minutes
+                <Link href="/auth" className="inline-flex items-center gap-2 rounded-xl border border-line bg-white px-7 py-4 text-[16px] font-semibold text-ink no-underline transition-colors hover:border-brand-200 hover:text-brand-700">
+                  Discover my abilities
                 </Link>
               </div>
             </Reveal>
@@ -82,7 +80,7 @@ export default function HomePage() {
       <section id="how" className="mx-auto max-w-[1040px] scroll-mt-20 px-4 py-16 sm:py-24">
         <Reveal className="text-center">
           <span className="eyebrow">How it works</span>
-          <h2 className="mt-2 font-display text-[30px] font-bold text-ink sm:text-[38px]">Four steps. About 20 minutes.</h2>
+          <h2 className="mt-2 font-display text-[30px] font-bold text-ink sm:text-[38px]">Four steps. Start in about 10 minutes.</h2>
           <p className="mx-auto mt-3 max-w-[480px] text-slate">No recruiters, no scoring, no pressure. Just a clearer picture of what you can do next.</p>
         </Reveal>
         <Stagger className="relative mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -101,8 +99,6 @@ export default function HomePage() {
           ))}
         </Stagger>
       </section>
-
-      <PersonalitySection />
 
       <OutcomesSection />
 
@@ -127,7 +123,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <BecomeSection />
       <SalaryBridgeSection />
       <TransitionsTeaserSection />
 
@@ -153,7 +148,7 @@ export default function HomePage() {
       <footer className="border-t border-line bg-white">
         <div className="mx-auto flex max-w-[1120px] flex-col items-center justify-between gap-3 px-4 py-8 text-[13px] text-slate sm:flex-row">
           <Logo size={28} />
-          <span>© {new Date().getFullYear()} Youbility · Your ability, mapped.</span>
+          <span>© {new Date().getFullYear()} Youbility · Your ability, mapped. · <Link href="/privacy" className="text-slate underline">Privacy</Link></span>
         </div>
       </footer>
     </div>

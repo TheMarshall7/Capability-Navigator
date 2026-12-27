@@ -9,3 +9,9 @@ export const PROTECTED_ROUTES = [
 
 export const isProtected = (pathname?: string | null) =>
   !!pathname && PROTECTED_ROUTES.some(p => pathname === p || pathname.startsWith(p + '/'))
+
+/** App pages that also work without an account (answers stay on the device). */
+const OPEN_TO_VISITORS = ['/assessment/quick']
+
+export const needsSignIn = (pathname?: string | null) =>
+  isProtected(pathname) && !OPEN_TO_VISITORS.includes(pathname!)

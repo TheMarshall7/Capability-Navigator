@@ -23,6 +23,8 @@ import { QUESTIONS } from '@/lib/assessment/questions'
 import { useSignals } from '@/lib/assessment/signals-client'
 import { useModel } from '@/lib/assessment/model-client'
 import { trackEvent } from '@/lib/analytics'
+import { ShareCard } from '@/components/share/ShareCard'
+import { fourLetterCode, personality } from '@/lib/assessment/personality'
 
 const STAGES = ['Reading your CV and examples', 'Rating the evidence for each capability', 'Building your working-style profile', 'Matching you against nearly 600 careers', 'Explaining each match and planning your next 90 days']
 
@@ -80,7 +82,7 @@ export default function AssessmentReportPage() {
         <div className="card p-8 text-center">
           <Compass className="mx-auto h-10 w-10 text-brand-600" />
           <h1 className="mt-3 font-display text-[24px] font-extrabold">Your report appears after the assessment</h1>
-          <p className="mt-2 text-slate">It takes 20 to 30 minutes and saves as you go.</p>
+          <p className="mt-2 text-slate">It takes 30 to 40 minutes and saves as you go.</p>
           <Link href="/assessment"><Btn className="mt-5">{rec ? 'Continue the assessment' : 'Start the assessment'} <ArrowRight className="h-4 w-4" /></Btn></Link>
         </div>
       </div>
@@ -150,6 +152,7 @@ function LiveReport({ p, careers, answers, at, updatedAt, onRegenerate }: { p: P
           </div>
         </div>
       )}
+      <div className="page-shell-medium !pb-0"><ShareCard type={fourLetterCode(personality(answers))} careers={live.careers.map(c => c.title)} from="report" /></div>
       <Report p={live.p} careers={live.careers} at={at} onRegenerate={onRegenerate} />
     </>
   )

@@ -9,6 +9,7 @@ import { KnowYourType } from '@/components/personality/KnowYourType'
 import { useAnswerStore } from '@/lib/assessment/answer-store'
 import { fourLetterCode, personality } from '@/lib/assessment/personality'
 import { analyticsEnabled, setAnalyticsEnabled } from '@/lib/analytics'
+import { PERSONALITY_TYPES_ENABLED } from '@/lib/personality/enabled'
 
 export function TypesAndDataCard() {
   const store = useAnswerStore()
@@ -21,7 +22,7 @@ export function TypesAndDataCard() {
     <>
       <Card className="mb-5">
         <div className="font-semibold">Your personality types</div>
-        <p className="mt-1 text-xs text-yb-slate">Used for your character, your coach and your matches. Enter types you already know, or let the assessment measure them.</p>
+        <p className="mt-1 text-xs text-yb-slate">Used for your coach and your matches. Enter types you already know, or let the assessment measure them.</p>
         <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
           <span className="rounded-full bg-canvas px-3 py-1 ring-1 ring-line">16-type personality: <b>{code ?? 'not set'}</b></span>
           <span className="rounded-full bg-canvas px-3 py-1 ring-1 ring-line">People Style: <b>{p?.disc?.code ?? 'not set'}</b></span>
@@ -30,7 +31,7 @@ export function TypesAndDataCard() {
         <div className="mt-4 flex flex-wrap gap-2">
           <Btn size="sm" onClick={() => setOpen(true)}>{code ? 'Change my types' : 'Know your type? Enter it'}</Btn>
           <Link href="/assessment/quick"><Btn size="sm" variant="outline">Take the quick assessment</Btn></Link>
-          {code && <Link href={`/personalities/${code.toLowerCase()}`}><Btn size="sm" variant="ghost">Read about {code}</Btn></Link>}
+          {PERSONALITY_TYPES_ENABLED && code && <Link href={`/personalities/${code.toLowerCase()}`}><Btn size="sm" variant="ghost">Read about {code}</Btn></Link>}
         </div>
       </Card>
       <Card className="mb-5">

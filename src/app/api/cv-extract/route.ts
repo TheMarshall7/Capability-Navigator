@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { reportError } from '@/lib/report-error'
 
 export async function POST(req: NextRequest) {
   try {
@@ -35,6 +36,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ text: `[${file.name} uploaded]` })
   } catch (err) {
     console.error('[cv-extract]', err)
+    await reportError('reading an uploaded CV')
     return NextResponse.json({ text: '' }, { status: 500 })
   }
 }

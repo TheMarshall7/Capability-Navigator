@@ -1,4 +1,4 @@
-// Person-to-career fit beyond skills: interests (Holland), personality and motivation.
+// Person-to-career fit beyond skills: interests (Holland) and motivation.
 // Deterministic and explainable: every number comes from the person's answers and the
 // career's profile in careers*.ts, never from the AI. Pure: safe on client and server.
 //
@@ -6,16 +6,15 @@
 // - Interest congruence: Holland hexagon (R-I-A-S-E-C). Same letter = full match, next
 //   to it = 0.6, two steps = 0.25, opposite = 0. Each of the career's letters takes its
 //   best match among the person's top three (1st counts most).
-// - Personality fit: each career gets an expected profile on five traits, derived from
-//   what it needs (capabilities, working style, interests). The person's profile blends
-//   the Big Five and the 16-type personality. Too little of a trait the role leans on costs
-//   more than too much; outgoing/structured mismatches cost in both directions.
-// - Motivation fit: their ranked values, what they want more and less of, and (lightly)
-//   their Enneagram motivation, each mapped to features of the career.
+// - Motivation fit: their ranked values and what they want more and less of, each mapped
+//   to features of the career.
+//
+// Personality tests (Big Five, four-letter type, Enneagram) are NOT used here or anywhere
+// else in matching. The career "demand" profile below is kept only for the archived
+// personality pages.
 
 import type { Career } from './careers'
 import { HOLLAND, type Interest } from './questions'
-import { B5_NORMS, ENNEAGRAM_TYPES, typeConfidence, type PersonalityResults } from './personality'
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)))
 const unit = (n: number) => Math.max(0, Math.min(1, n))
@@ -47,7 +46,6 @@ export function hollandCongruence(personCode: string, careerInterests: Interest[
 // ── Personality ─────────────────────────────────────────────────────────────
 
 type P5 = 'E' | 'O' | 'C' | 'A' | 'S' // S = steadiness under pressure (low emotional sensitivity)
-const P5_NAMES: Record<P5, string> = { E: 'outgoing', O: 'open to ideas', C: 'organised', A: 'people-focused', S: 'steady under pressure' }
 
 /** What the career leans on, 0-100 per trait, from its existing profile. */
 /** A career's expected working personality, 0-100 per trait (E, O, C, A, S). */
@@ -72,58 +70,7 @@ function ownDemand(c: Career): Record<P5, number> {
   }
 }
 
-/** The person on the same five traits, 0-100 with 50 = typical. Null when there is no personality data. */
-export function personProfile(p: PersonalityResults | null | undefined): Partial<Record<P5, number>> | null {
-  if (!p) return null
-  // weighted by how much each test was answered: the Big Five counts 1, the type 0.3-1.5
-  const out: Partial<Record<P5, [number, number][]>> = {}
-  const add = (k: P5, v: number, w = 1) => (out[k] ??= []).push([v, w])
-  for (const t of p.bigFive ?? []) {
-    const rel = 50 + ((t.mean - B5_NORMS[t.trait]) / 2) * 50 // ±2 scale points ≈ full range
-    if (t.trait === 'E') add('E', rel)
-    if (t.trait === 'O') add('O', rel)
-    if (t.trait === 'C') add('C', rel)
-    if (t.trait === 'A') add('A', rel)
-    if (t.trait === 'N') add('S', 100 - rel)
-  }
-  if (p.type) {
-    const w = typeConfidence(p.type)
-    add('E', p.type.percents.EI.E, w)
-    add('O', p.type.percents.NS.N, w)
-    add('A', p.type.percents.FT.F, w)
-    add('C', p.type.percents.JP.J, w)
-  }
-  const keys = Object.keys(out) as P5[]
-  if (!keys.length) return null
-  return Object.fromEntries(keys.map(k => [k, clamp(out[k]!.reduce((x, [v, w]) => x + v * w, 0) / out[k]!.reduce((x, [, w]) => x + w, 0))]))
-}
-
-const TWO_WAY: P5[] = ['E', 'C'] // too much of these can also be a poor fit
-
-/** 0-100 personality fit, plus the traits that fit best and the biggest stretch. */
-export function personalityFit(person: Partial<Record<P5, number>> | null, c: Career): { score: number; good: string[]; stretch: string[] } | null {
-  if (!person) return null
-  const demand = careerDemand(c)
-  let num = 0, den = 0
-  const scored: { k: P5; fit: number; weight: number }[] = []
-  for (const k of Object.keys(person) as P5[]) {
-    const have = person[k]!, need = demand[k]
-    const gap = need - have
-    const fit = gap > 0 ? 100 - gap * 1.6 : 100 - (TWO_WAY.includes(k) ? -gap * 0.8 : -gap * 0.2)
-    const weight = Math.abs(need - 50) + 15 // traits the role leans on hard matter most
-    num += clamp(fit) * weight; den += weight
-    scored.push({ k, fit: clamp(fit), weight })
-  }
-  const byImpact = scored.sort((a, b) => b.weight - a.weight)
-  return {
-    score: clamp(num / den),
-    // only name a trait as a good fit when the person actually has it (not just when both are low)
-    good: byImpact.filter(s => s.fit >= 85 && (person[s.k] ?? 0) >= 55).slice(0, 2).map(s => P5_NAMES[s.k]),
-    stretch: byImpact.filter(s => s.fit < 60).slice(0, 2).map(s => P5_NAMES[s.k]),
-  }
-}
-
-// ── Motivation: values, more/less, Enneagram ───────────────────────────────
+// ── Motivation: values and what they want more and less of ───────────────────────────────
 
 const remoteScore = (c: Career) => (c.remote === 'high' ? 1 : c.remote === 'some' ? 0.6 : 0.25)
 
@@ -160,20 +107,7 @@ const LESS_HAS: Record<string, (c: Career) => number> = {
   'Physical strain': c => (c.interests[0] === 'build' && c.remote === 'low' ? 0.85 : 0.15),
   'Customer complaints': c => (/customer|retail|hospitality/i.test(c.industry) ? 0.85 : c.interests[0] === 'help' ? 0.35 : 0.15),
 }
-/** Enneagram motivations as career features, 0..1. Light weight: little research behind it. */
-const ENNEAGRAM_OFFER: Record<number, (c: Career) => number> = {
-  1: c => c.needs.ex / 100,
-  2: c => (c.interests.includes('help') ? 0.9 : 0.3),
-  3: c => unit(c.needs.le / 100 * 0.5 + (c.interests.includes('lead') ? 0.5 : 0.1)),
-  4: c => Math.max(c.needs.cr / 100, c.interests.includes('create') ? 0.9 : 0),
-  5: c => unit(c.needs.an / 100 * 0.6 + (1 - c.style.team) / 2 * 0.4),
-  6: c => unit((1 - c.style.change) / 2 * 0.6 + (c.regulated ? 0.4 : 0.15)),
-  7: c => unit((1 + c.style.change) / 4 + (1 + c.style.flexible) / 4),
-  8: c => c.needs.le / 100,
-  9: c => unit((1 + c.style.team) / 2 * 0.5 + (c.interests.includes('lead') ? 0.1 : 0.5)),
-}
-
-export interface MotivationInput { values: string[]; more: string[]; less: string[]; enneagram?: number | null; /** 0-1: how much the Enneagram result is trusted */ enneagramWeight?: number }
+export interface MotivationInput { values: string[]; more: string[]; less: string[]; /** unused: personality is never part of matching */ enneagram?: null; enneagramWeight?: number }
 
 /** 0-100 motivation fit with a short reason, or null when nothing is known. */
 export function motivationFit(m: MotivationInput, c: Career): { score: number; good: string[]; poor: string[] } | null {
@@ -181,7 +115,6 @@ export function motivationFit(m: MotivationInput, c: Career): { score: number; g
   m.values.slice(0, 3).forEach((v, i) => { const f = VALUE_OFFER[v]; if (f) parts.push({ w: [1, 0.75, 0.55][i], v: unit(f(c)), label: v.toLowerCase() }) })
   m.more.forEach(v => { const f = MORE_OFFER[v]; if (f) parts.push({ w: 0.45, v: unit(f(c)), label: `more ${v.toLowerCase()}` }) })
   m.less.forEach(v => { const f = LESS_HAS[v]; if (f) parts.push({ w: 0.5, v: 1 - unit(f(c)), label: `less ${v.toLowerCase()}` }) })
-  if (m.enneagram && ENNEAGRAM_OFFER[m.enneagram]) parts.push({ w: 0.3 * (m.enneagramWeight ?? 1), v: unit(ENNEAGRAM_OFFER[m.enneagram](c)), label: `what drives a Type ${m.enneagram} (${ENNEAGRAM_TYPES[m.enneagram].core})` })
   if (!parts.length) return null
   const raw = parts.reduce((s, p) => s + p.w * p.v, 0) / parts.reduce((s, p) => s + p.w, 0)
   const sorted = [...parts].sort((a, b) => b.w * b.v - a.w * a.v)

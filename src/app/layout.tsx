@@ -7,6 +7,7 @@ import { InteractionLayer } from '@/components/motion/InteractionLayer'
 import { HelpCenter } from '@/components/help/HelpCenter'
 import { DailyWelcome } from '@/components/welcome/DailyWelcome'
 import { THEME_BOOTSTRAP, allThemesCss } from '@/lib/theme/themes'
+import { ErrorWatch } from '@/components/errors/ErrorWatch'
 import { ThemeSync } from '@/lib/theme/use-theme'
 import './globals.css'
 
@@ -15,6 +16,7 @@ const nunito = Nunito({ subsets: ['latin'], variable: '--font-logo', display: 's
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-display', display: 'swap', weight: ['500', '600', '700', '800'] })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
   title: 'Youbility: Discover what you’re capable of becoming',
   description: 'Youbility reads what your CV can’t say for itself. Upload your CV, answer a few questions, and get an AI capability profile, career pathways and a step-by-step transition plan.',
 }
@@ -41,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main>{children}</main>
         <HelpCenter />
         <ThemeSync />
+        <ErrorWatch />
         <DailyWelcome />
       </body>
     </html>

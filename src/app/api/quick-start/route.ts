@@ -3,6 +3,10 @@ import { createClient } from '@supabase/supabase-js'
 import { promises as fs } from 'fs'
 import path from 'path'
 import { getSupabaseUrl } from '@/lib/supabase-env'
+import { sendEmail } from '@/lib/email'
+import { reportError } from '@/lib/report-error'
+import { resultsEmail } from '@/lib/results-email'
+import { rateLimit } from '@/lib/rate-limit'
 
 /**
  * Saves the name and email someone leaves after the quick start. No sign-in needed.
@@ -32,19 +36,27 @@ export async function POST(req: NextRequest) {
 
   const row = { name, email, job_title: role || null, consent: true, top_careers: strs(body.topCareers, 5, 80), style: strs(body.style, 6, 40) }
 
+  // Their results by email, once saved. At most two a day to any address, so the form can't be used to pester someone.
+  const saved = async () => {
+    const msg = resultsEmail({ name, careers: row.top_careers, type: clean(body.type, 4), appUrl: process.env.NEXT_PUBLIC_APP_URL || '' })
+    const emailed = !!msg && rateLimit(`results-email:${email}`, 2, 86_400_000).allowed && await sendEmail({ to: email, ...msg })
+    return NextResponse.json({ ok: true, emailed })
+  }
+
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (key) {
     const admin = createClient(getSupabaseUrl(), key, { auth: { persistSession: false } })
     const { error } = await admin.from('quick_start_leads').upsert(row, { onConflict: 'email' })
-    if (!error) return NextResponse.json({ ok: true })
+    if (!error) return saved()
     console.error('quick-start save failed:', error.message)
+    await reportError('saving quick results')
   }
   if (process.env.NODE_ENV !== 'production') {
     try {
       const file = path.join(process.cwd(), '.quick-start-leads.json')
       const cur = JSON.parse(await fs.readFile(file, 'utf8').catch(() => '[]')) as typeof row[]
       await fs.writeFile(file, JSON.stringify([...cur.filter(x => x.email !== email), { ...row, at: new Date().toISOString() }], null, 2))
-      return NextResponse.json({ ok: true })
+      return saved()
     } catch { /* fall through */ }
   }
   return NextResponse.json({ error: 'We couldn’t save your details just now. Your results are still on this page.' }, { status: 503 })

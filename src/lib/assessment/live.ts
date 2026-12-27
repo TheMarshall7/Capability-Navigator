@@ -41,14 +41,15 @@ export function liveResults(p: ProfileResults, careers: CareerRec[], answers: An
     const m = fresh.get(c.id)
     if (!m) return c
     const factors = { ...c.factors } as Record<MatchFactor, number>
+    const unknown = Array.from(new Set<MatchFactor>((c.unknown ?? []).filter(u => !LIVE_FACTORS.includes(u as never)).concat(m.unknown)))
     const notes = { ...c.notes } as Record<MatchFactor, string>
     for (const f of LIVE_FACTORS) { factors[f] = m.factors[f]; notes[f] = m.notes[f] }
     // what they've done with other careers nudges this one (capped at ±15)
     const career = BY_ID.get(c.id)
     const adj = career && signals.length ? personalAdjust(signals, BY_ID, career) : { delta: 0, why: [] }
-    const score = Math.max(0, Math.min(100, finalScore(factors) + adj.delta))
+    const score = Math.max(0, Math.min(100, finalScore(factors, unknown) + adj.delta))
     if (score !== c.score) moved++
-    return { ...c, factors, notes, score, ...(adj.delta ? { adjust: adj } : {}) }
+    return { ...c, factors, notes, unknown, score, ...(adj.delta ? { adjust: adj } : {}) }
   }).sort((a, b) => b.score - a.score)
   const gone = dismissedIds(signals)
   return { p: nextP, careers: nextCareers.filter(c => !gone.has(c.id)), moved, hidden: nextCareers.filter(c => gone.has(c.id)) }

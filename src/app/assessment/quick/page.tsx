@@ -27,6 +27,7 @@ import { dismissedIds, personalAdjust } from '@/lib/assessment/learning'
 import { useSignals } from '@/lib/assessment/signals-client'
 import { useModel } from '@/lib/assessment/model-client'
 import { NotForMe } from '@/components/assessment/Report'
+import { ShareCard } from '@/components/share/ShareCard'
 import { trackEvent } from '@/lib/analytics'
 
 // ── The screens ──────────────────────────────────────────────────────────────
@@ -276,7 +277,8 @@ function Results({ answers, local, onFull }: { answers: Answers; local: boolean;
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <div className="text-[12px] font-bold uppercase tracking-wider text-brand-600">Your quick results</div>
         <h1 className="font-display text-[28px] font-bold leading-tight text-ink">Here’s a first picture of you</h1>
-        <p className="mt-1.5 max-w-[640px] text-[14px] text-slate">Fixed, published scoring rules, no AI guesses. Tap any chart to explore it. These are early results: every daily question and the full assessment sharpen them, and your pathways update as they do.</p>
+        <div className="mt-3"><ShareCard type={code} careers={r.top.map(m => m.career.title)} from="quick" /></div>
+        <p className="mt-2 max-w-[640px] text-[14px] text-slate">Fixed, published scoring rules, no AI guesses. Tap any chart to explore it. These are early results: every daily question and the full assessment sharpen them, and your pathways update as they do.</p>
       </motion.div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -342,7 +344,7 @@ function Results({ answers, local, onFull }: { answers: Answers; local: boolean;
         </div>
       </motion.div>
 
-      {local && <LeadCapture top={r.top.map(m => m.career.title)} />}
+      {local && <LeadCapture top={r.top.map(m => m.career.title)} type={code} />}
       <p className="mt-4 flex items-start gap-2 text-[12px] text-slate"><Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" /> A career discovery assessment, not a validated psychometric test. The 16-type personality, People Style and Enneagram results are Youbility’s own self-assessments.</p>
     </div>
   )
@@ -358,17 +360,19 @@ function Card({ title, children, tone, colour }: { title: string; children: Reac
 }
 
 /** For people not signed in: keep their results by leaving an email. */
-function LeadCapture({ top }: { top: string[] }) {
+function LeadCapture({ top, type }: { top: string[]; type?: string | null }) {
+  const [emailed, setEmailed] = useState(false)
   const [lead, setLead] = useState({ name: '', email: '', currentRole: '', consent: false, website: '' })
   const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle')
   const [error, setError] = useState('')
   const save = async () => {
     setState('saving'); setError('')
     try {
-      const res = await fetch('/api/quick-start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...lead, topCareers: top, style: [] }) })
+      const res = await fetch('/api/quick-start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...lead, topCareers: top, style: [], type }) })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) { setError(data.error || 'Something went wrong. Please try again.'); setState('idle'); return }
       try { sessionStorage.setItem('yb-lead', JSON.stringify({ name: lead.name, email: lead.email })) } catch { /* ignore */ }
+      setEmailed(!!data.emailed)
       setState('saved')
     } catch { setError('Something went wrong. Please try again.'); setState('idle') }
   }
@@ -379,10 +383,10 @@ function LeadCapture({ top }: { top: string[] }) {
         <div className="min-w-0 flex-1">
           <div className="font-semibold text-ink">Keep these results</div>
           {state === 'saved' ? (
-            <p className="mt-1 flex items-center gap-2 text-[14px] text-emerald-700"><Check className="h-4 w-4" /> Thanks {lead.name.split(' ')[0]}, we’ve saved your details. Create your free profile with the same email to pick up where you left off.</p>
+            <p className="mt-1 flex items-center gap-2 text-[14px] text-emerald-700"><Check className="h-4 w-4" /> Thanks {lead.name.split(' ')[0]}, we’ve saved your details{emailed ? ' and emailed your results' : ', but we couldn’t email your results just now'}. Create your free profile with the same email to pick up where you left off.</p>
           ) : (
             <>
-              <p className="mt-0.5 text-[13.5px] text-slate">They’re saved on this device for now. Leave your name and email and create a free profile to keep them everywhere.</p>
+              <p className="mt-0.5 text-[13.5px] text-slate">They’re saved on this device for now. Leave your name and email to get a copy, then create a free profile to keep them everywhere.</p>
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 <Input placeholder="Your name" autoComplete="name" value={lead.name} onChange={e => setLead(l => ({ ...l, name: e.target.value }))} />
                 <Input placeholder="Email address" type="email" autoComplete="email" value={lead.email} onChange={e => setLead(l => ({ ...l, email: e.target.value }))} />
@@ -391,10 +395,10 @@ function LeadCapture({ top }: { top: string[] }) {
               <input tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={lead.website} onChange={e => setLead(l => ({ ...l, website: e.target.value }))} />
               <label className="mt-3 flex items-start gap-2 text-[12.5px] text-slate">
                 <input type="checkbox" className="mt-0.5" checked={lead.consent} onChange={e => setLead(l => ({ ...l, consent: e.target.checked }))} />
-                <span>I’m happy for Youbility to keep my name, email and these career results to contact me about my profile. I can ask for them to be deleted at any time. We never sell your data.</span>
+                <span>I’m happy for Youbility to keep my name, email and these career results, email them to me and contact me about my profile. I can ask for them to be deleted at any time. We never sell your data. <a href="/privacy" target="_blank" className="font-semibold text-brand-600">Privacy</a></span>
               </label>
               {error && <p className="mt-2 text-[13px] font-medium text-red-600">{error}</p>}
-              <div className="mt-3"><Btn onClick={save} loading={state === 'saving'}>Save my results</Btn></div>
+              <div className="mt-3"><Btn onClick={save} loading={state === 'saving'}>Save and email my results</Btn></div>
             </>
           )}
         </div>

@@ -1,8 +1,9 @@
 'use client'
 import { useEffect } from 'react'
+import { trackError } from '@/lib/track-error'
 
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  useEffect(() => { console.error('[GlobalError]', error) }, [error])
+  useEffect(() => { console.error('[GlobalError]', error); trackError(error, 'page') }, [error])
 
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center px-6 text-center">
@@ -11,7 +12,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         Something went wrong
       </h2>
       <p className="text-yb-slate mb-6 max-w-sm leading-relaxed">
-        {error.message || 'An unexpected error occurred. Please try again.'}
+        Please try again. If it keeps happening, come back a little later.
       </p>
       <div className="flex gap-3">
         <button onClick={reset}

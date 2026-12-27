@@ -11,6 +11,7 @@ import { createClient } from '@/lib/supabase-browser'
 import { Logo } from '@/components/brand/Logo'
 import { isProtected } from '@/lib/routes'
 import { NudgeBell } from '@/components/layout/NudgeBell'
+import { PERSONALITY_TYPES_ENABLED } from '@/lib/personality/enabled'
 
 
 function NavLink({
@@ -93,7 +94,7 @@ export default function Nav() {
       <NavLink href="/tools" icon={<LayoutGrid />} onNavigate={closeMenu}>Toolkit</NavLink>
       <NavLink href="/tracker" icon={<KanbanSquare />} onNavigate={closeMenu}>Tracker</NavLink>
       <NavLink href="/coach" icon={<MessageCircle />} onNavigate={closeMenu}>Coach</NavLink>
-      <NavLink href="/personalities" icon={<Drama />} onNavigate={closeMenu}>Characters</NavLink>
+      {PERSONALITY_TYPES_ENABLED && <NavLink href="/personalities" icon={<Drama />} onNavigate={closeMenu}>Characters</NavLink>}
       <NavLink href="/settings" icon={<Settings />} onNavigate={closeMenu}>Settings</NavLink>
       <button
         onClick={signOut}
@@ -109,7 +110,7 @@ export default function Nav() {
   ) : (
     <>
       <NavLink href="/assessment/quick" icon={<Sparkles />} onNavigate={closeMenu}>Career test</NavLink>
-      <NavLink href="/personalities" icon={<Drama />} onNavigate={closeMenu}>Characters</NavLink>
+      {PERSONALITY_TYPES_ENABLED && <NavLink href="/personalities" icon={<Drama />} onNavigate={closeMenu}>Characters</NavLink>}
       <NavLink href="/toolkit" icon={<LayoutGrid />} onNavigate={closeMenu}>Toolkit</NavLink>
       <NavLink href="/transitions" icon={<Users />} onNavigate={closeMenu}>Transition stories</NavLink>
       <div className="flex flex-col lg:flex-row gap-2 w-full lg:w-auto px-3 lg:px-0 lg:ml-2">

@@ -5,6 +5,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { getGeminiClient, getGeminiModel } from '@/lib/gemini-client'
 import { loadBrainDigest } from '@/lib/brain'
 import { localeLine } from '@/lib/grounding'
+import { reportError } from '@/lib/report-error'
 import {
   getTransitionStats,
   getSimilarTransitions,
@@ -269,6 +270,7 @@ Use this memory naturally (refer to their real stories and goals), but don't rec
     } catch (err) {
       clearTimeout(timeout)
       console.error('[coach API] Gemini stream failed:', err)
+      await reportError('coach reply')
       await supabase.from('coach_messages').insert({
         user_id: user.id,
         role: 'assistant',

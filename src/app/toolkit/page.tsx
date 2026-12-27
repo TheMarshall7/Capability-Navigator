@@ -55,7 +55,7 @@ export default function ToolkitPage() {
             </section>
           )
         })}
-        <p className="mt-12 text-center text-[14px] text-slate">Not sure where to start? <Link href="/personalities" className="font-semibold text-brand-600">Meet the 16 personality types</Link> or <Link href="/assessment/quick" className="font-semibold text-brand-600">take the 10-minute test</Link>.</p>
+        <p className="mt-12 text-center text-[14px] text-slate">Not sure where to start? <Link href="/assessment/quick" className="font-semibold text-brand-600">Take the 10-minute test</Link>.</p>
       </div>
     </div>
   )

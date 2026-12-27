@@ -6,6 +6,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import type { GenerateReportInput } from '@/types'
 import { assessmentDigest } from '@/lib/assessment/digest'
 import type { AssessmentRecord } from '@/lib/assessment/report-types'
+import { reportError as raiseAlert } from '@/lib/report-error'
 
 // 3 generations per user per hour
 const RATE_LIMIT = 3
@@ -74,6 +75,7 @@ export async function POST(req: NextRequest) {
 
     if (reportError) {
       console.error('[API /generate-profile] Report save failed:', reportError)
+      await raiseAlert('saving a profile')
       // Return the generated report even if we can't save it
       return NextResponse.json({ report }, { status: 200 })
     }

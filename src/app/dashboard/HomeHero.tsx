@@ -17,6 +17,7 @@ import { useMyCharacter } from '@/lib/personality/use-my-character'
 import { useItems } from '@/lib/use-items'
 import { useDaily } from '@/lib/daily'
 import { STREAK_MILESTONES, Particles, firstNameOf, greeting, lineOfTheDay } from '@/components/welcome/DailyWelcome'
+import { PERSONALITY_TYPES_ENABLED } from '@/lib/personality/enabled'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -34,7 +35,7 @@ export default function HomeHero({ name, goal, completionPct, nextStep, mileston
   const me = useMyCharacter()
   const daily = useDaily()
   const prefs = useItems<{ showCharacter?: boolean }>('prefs')
-  const wantsCharacter = prefs.items[0]?.data.showCharacter === true
+  const wantsCharacter = PERSONALITY_TYPES_ENABLED && prefs.items[0]?.data.showCharacter === true
   const showCharacter = wantsCharacter && !!me.def && !!me.look
   const [knowOpen, setKnowOpen] = useState(false)
   const first = firstNameOf(name)
@@ -76,7 +77,7 @@ export default function HomeHero({ name, goal, completionPct, nextStep, mileston
 
             {/* who you are */}
             <motion.div className="mt-4 flex flex-wrap items-center gap-2" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={t(0.4)}>
-              {me.def ? (
+              {!PERSONALITY_TYPES_ENABLED ? null : me.def ? (
                 <Link href={`/personalities/${me.def.code.toLowerCase()}`} className="inline-flex items-center gap-2 rounded-full bg-white/[0.12] py-1 pl-1 pr-3 text-[12.5px] font-semibold text-white no-underline ring-1 ring-white/20 hover:bg-white/20">
                   <TypePill code={me.def.code} /> {me.def.name}
                 </Link>
@@ -131,7 +132,7 @@ export default function HomeHero({ name, goal, completionPct, nextStep, mileston
       <KnowYourType open={knowOpen} onClose={() => setKnowOpen(false)} />
 
       {/* ── today ──────────────────────────────────────────── */}
-      <div className="mt-4 grid gap-4 md:grid-cols-[1fr_1.5fr_1fr]">
+      <div className={PERSONALITY_TYPES_ENABLED ? "mt-4 grid gap-4 md:grid-cols-[1fr_1.5fr_1fr]" : "mt-4 grid gap-4 md:grid-cols-[1.5fr_1fr]"}>
         <motion.div className="card flex flex-col p-5" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={t(0.5)}>
           <div className="flex items-center gap-2 text-[13px] font-semibold text-ink"><Target className="h-4 w-4 text-brand-600" /> Today’s focus</div>
           <div className="mt-3 font-display text-[17px] font-bold leading-snug text-ink">{focus.label}</div>
@@ -139,9 +140,9 @@ export default function HomeHero({ name, goal, completionPct, nextStep, mileston
           <Link href={focus.href} className="mt-auto inline-flex items-center gap-1 pt-4 text-[13.5px] font-semibold text-brand-600 no-underline hover:underline">Start <ArrowRight className="h-3.5 w-3.5" /></Link>
         </motion.div>
 
-        <motion.div className="card p-5" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={t(0.6)}>
+        {PERSONALITY_TYPES_ENABLED && <motion.div className="card p-5" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={t(0.6)}>
           <DailyQuestions />
-        </motion.div>
+        </motion.div>}
 
         <motion.div className="card p-5" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={t(0.7)}>
           <div className="flex items-center gap-2 text-[13px] font-semibold text-ink"><CalendarCheck className="h-4 w-4 text-brand-600" /> Your momentum</div>

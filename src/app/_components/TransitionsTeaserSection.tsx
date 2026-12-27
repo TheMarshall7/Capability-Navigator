@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import { getPublicTransitions } from '@/lib/transitions'
-import { EXAMPLE_TRANSITIONS } from '@/lib/example-transitions'
 import TransitionStoryCard from '@/components/transitions/TransitionStoryCard'
 
 export default async function TransitionsTeaserSection() {
   const recent = await getPublicTransitions({ limit: 3 })
-  const isExamples = recent.length === 0
-  const display = isExamples ? EXAMPLE_TRANSITIONS.slice(0, 3) : recent
+  // Only real, opted-in moves are ever shown. With none yet, the section stays hidden.
+  if (recent.length === 0) return null
+  const display = recent
 
   return (
     <div className="py-12 sm:py-20 px-4 sm:px-8 border-t border-yb-line-2" style={{ background: '#FFFFFF' }}>
@@ -14,7 +14,7 @@ export default async function TransitionsTeaserSection() {
         <div className="flex items-center gap-2.5 mb-5">
           <div className="w-7 h-px bg-yb-sky" />
           <span className="text-[11px] tracking-[2px] text-yb-sky font-semibold">
-            {isExamples ? 'EXAMPLE RECORDS' : 'FROM OUR USERS'}
+            FROM OUR USERS
           </span>
         </div>
         <h2
